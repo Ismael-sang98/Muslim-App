@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/blob_background.dart';
 import '../../core/widgets/glass_card.dart';
@@ -9,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import 'quran_provider.dart';
 import 'surah_screen.dart';
 import 'favorites_screen.dart';
+import 'quran_audio_screen.dart';
 
 class QuranScreen extends ConsumerStatefulWidget {
   const QuranScreen({super.key});
@@ -87,6 +89,19 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
                             fontSize: 26,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: AppLocalizations.of(context).quranAudio,
+                        icon: const Icon(
+                          Icons.headphones_rounded,
+                          color: AppTheme.lightGreen,
+                        ),
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const QuranAudioScreen(),
                           ),
                         ),
                       ),
@@ -238,7 +253,8 @@ class _ToggleChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: AppMotion.standard,
+        curve: AppMotion.curve,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
         decoration: BoxDecoration(
           color: selected ? AppTheme.primaryGreen : Colors.transparent,
@@ -267,7 +283,9 @@ class _Reprendre extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final surahName = lastRead['surahName'] as String? ?? '';
     final surahId = lastRead['surahId'] as int? ?? 1;
-    final verseIndex = lastRead['verseIndex'] as int? ?? 0;
+    final savedVerseNumber =
+        lastRead['verseNumber'] as int? ??
+        ((lastRead['verseIndex'] as int? ?? 0) + 1);
     final chaptersAsync = ref.watch(chaptersProvider);
 
     return chaptersAsync.maybeWhen(
@@ -277,15 +295,15 @@ class _Reprendre extends ConsumerWidget {
           orElse: () => <String, dynamic>{},
         );
         if (chapter.isEmpty) return const SizedBox.shrink();
+        final versesCount = chapter['verses_count'] as int? ?? 1;
+        final verseNumber = savedVerseNumber.clamp(1, versesCount);
 
         return GestureDetector(
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => SurahScreen(
-                chapter: chapter,
-                targetVerseNumber: verseIndex + 1,
-              ),
+              builder: (_) =>
+                  SurahScreen(chapter: chapter, targetVerseNumber: verseNumber),
             ),
           ),
           child: Padding(
@@ -316,7 +334,7 @@ class _Reprendre extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          '$surahName · Ayet ${verseIndex + 1}',
+                          '$surahName · Ayet $verseNumber',
                           style: GoogleFonts.poppins(
                             color: Colors.white,
                             fontSize: 14,

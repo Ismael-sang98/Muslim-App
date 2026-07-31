@@ -36,16 +36,20 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
 
         appWidgetIds.forEach { widgetId ->
             val views = RemoteViews(context.packageName, R.layout.prayer_times_widget)
-            views.setTextViewText(R.id.pt_date, widgetData.getString("date", ""))
+            val today = WidgetPrayers.todaySchedule(widgetData)
+            val next = WidgetPrayers.nextPrayer(widgetData)
+            views.setTextViewText(R.id.pt_date, WidgetPrayers.formattedTodayDate(widgetData))
             views.setTextViewText(R.id.pt_city, widgetData.getString("city", ""))
 
-            val next = WidgetPrayers.nextKey(widgetData)
             for (key in nameIds.keys) {
                 val nameId = nameIds.getValue(key)
                 val timeId = timeIds.getValue(key)
                 views.setTextViewText(nameId, widgetData.getString("p_${key}_name", key))
-                views.setTextViewText(timeId, widgetData.getString("p_${key}_time", "--:--"))
-                val highlighted = key == next
+                views.setTextViewText(
+                    timeId,
+                    today?.times?.get(key) ?: "--:--",
+                )
+                val highlighted = next?.date == today?.date && key == next?.key
                 views.setTextColor(nameId, if (highlighted) orange else whiteDim)
                 views.setTextColor(timeId, if (highlighted) orange else white)
             }
@@ -56,5 +60,7 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
             )
             appWidgetManager.updateAppWidget(widgetId, views)
         }
+
+        PrayerWidgetUpdateScheduler.schedule(context, widgetData)
     }
 }

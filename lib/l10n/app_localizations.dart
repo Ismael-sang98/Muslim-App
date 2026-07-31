@@ -367,7 +367,7 @@ abstract class AppLocalizations {
   /// No description provided for @noDataOffline.
   ///
   /// In tr, this message translates to:
-  /// **'Çevrimdışı veri yok. Lütfen internet bağlantısını kontrol edin.'**
+  /// **'Namaz vakitleri geçici olarak kullanılamıyor. Otomatik güncelleme sürüyor.'**
   String get noDataOffline;
 
   /// No description provided for @dataUpdated.
@@ -687,6 +687,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'İzin Ver'**
   String get grantPermission;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarları Aç'**
+  String get openSettings;
+
+  /// No description provided for @qiblaLocationUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenilir konumunuz alınamadı. Açık bir alanda tekrar deneyin.'**
+  String get qiblaLocationUnavailable;
+
+  /// No description provided for @qiblaLastKnownLocationWarning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son bilinen konum kullanılıyor. Yön yaklaşık olabilir.'**
+  String get qiblaLastKnownLocationWarning;
 
   /// No description provided for @noMagnetometer.
   ///
@@ -1018,6 +1036,36 @@ abstract class AppLocalizations {
   /// **'{city} seçildi'**
   String cityDetected(String city);
 
+  /// No description provided for @persistentChannelName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki Namaz'**
+  String get persistentChannelName;
+
+  /// No description provided for @persistentChannelDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki namaz vaktini gösterir'**
+  String get persistentChannelDescription;
+
+  /// No description provided for @persistentTimeRemaining.
+  ///
+  /// In tr, this message translates to:
+  /// **'{duration} kaldı'**
+  String persistentTimeRemaining(String duration);
+
+  /// No description provided for @persistentDurationHoursMinutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'{hours} sa {minutes} dk'**
+  String persistentDurationHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @persistentDurationMinutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'{minutes} dk'**
+  String persistentDurationMinutes(int minutes);
+
   /// No description provided for @notifReminderTitle.
   ///
   /// In tr, this message translates to:
@@ -1041,6 +1089,324 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{prayer} namazının vakti geldi'**
   String notifAtTimeBody(String prayer);
+
+  /// No description provided for @audioVerse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayet {number}'**
+  String audioVerse(int number);
+
+  /// No description provided for @openCurrentVerse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dinlenen ayeti aç'**
+  String get openCurrentVerse;
+
+  /// No description provided for @quranAudio.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an Sesi'**
+  String get quranAudio;
+
+  /// No description provided for @resumeListening.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son dinlemeye devam et'**
+  String get resumeListening;
+
+  /// No description provided for @fullSurahRecitation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Surelerin tam sesli okuması'**
+  String get fullSurahRecitation;
+
+  /// No description provided for @audioUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu okuyucu için mevcut değil'**
+  String get audioUnavailable;
+
+  /// No description provided for @downloadForOffline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimdışı dinlemek için indir'**
+  String get downloadForOffline;
+
+  /// No description provided for @cancelDownload.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirmeyi iptal et'**
+  String get cancelDownload;
+
+  /// No description provided for @downloadProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndiriliyor · %{percent}'**
+  String downloadProgress(int percent);
+
+  /// No description provided for @availableOffline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimdışı kullanılabilir'**
+  String get availableOffline;
+
+  /// No description provided for @deleteDownload.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilen dosyayı sil'**
+  String get deleteDownload;
+
+  /// No description provided for @downloadComplete.
+  ///
+  /// In tr, this message translates to:
+  /// **'{surah} indirildi'**
+  String downloadComplete(String surah);
+
+  /// No description provided for @downloadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirme başarısız oldu. Bağlantınızı kontrol edin.'**
+  String get downloadFailed;
+
+  /// No description provided for @downloadDeleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilen dosya silindi'**
+  String get downloadDeleted;
+
+  /// No description provided for @deleteDownloadedSurahTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilen sure silinsin mi?'**
+  String get deleteDownloadedSurahTitle;
+
+  /// No description provided for @deleteDownloadedSurahMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'{surah} için indirilen ses dosyası cihazdan silinecek.'**
+  String deleteDownloadedSurahMessage(String surah);
+
+  /// No description provided for @delete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get delete;
+
+  /// No description provided for @manageDownloads.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirmeleri yönet'**
+  String get manageDownloads;
+
+  /// No description provided for @quranDownloads.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an İndirmeleri'**
+  String get quranDownloads;
+
+  /// No description provided for @wifiOnlyDownloads.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca Wi-Fi ile indir'**
+  String get wifiOnlyDownloads;
+
+  /// No description provided for @wifiOnlyDownloadsDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mobil veri kullanımını önler'**
+  String get wifiOnlyDownloadsDescription;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümünü seç'**
+  String get selectAll;
+
+  /// No description provided for @deselectAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçimi kaldır'**
+  String get deselectAll;
+
+  /// No description provided for @selectedSurahsCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} sure seçildi'**
+  String selectedSurahsCount(int count);
+
+  /// No description provided for @confirmBatchDownloadTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirme başlatılsın mı?'**
+  String get confirmBatchDownloadTitle;
+
+  /// No description provided for @confirmBatchDownloadMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} sure indirilecek. Tahmini boyut: {size}.'**
+  String confirmBatchDownloadMessage(int count, String size);
+
+  /// No description provided for @startDownload.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlat'**
+  String get startDownload;
+
+  /// No description provided for @wifiRequiredForDownloads.
+  ///
+  /// In tr, this message translates to:
+  /// **'Wi-Fi bağlantısı gerekli. Bağlandıktan sonra tekrar deneyin.'**
+  String get wifiRequiredForDownloads;
+
+  /// No description provided for @deleteAllDownloads.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm indirmeleri sil'**
+  String get deleteAllDownloads;
+
+  /// No description provided for @confirmDeleteAllDownloads.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu okuyucu için indirilen tüm sureler cihazdan silinecek.'**
+  String get confirmDeleteAllDownloads;
+
+  /// No description provided for @allDownloadsDeleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm indirmeler silindi'**
+  String get allDownloadsDeleted;
+
+  /// No description provided for @downloadedSurahsCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} sure çevrimdışı'**
+  String downloadedSurahsCount(int count);
+
+  /// No description provided for @storageUsed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanılan alan: {size}'**
+  String storageUsed(String size);
+
+  /// No description provided for @allSurahs.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get allSurahs;
+
+  /// No description provided for @downloaded.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilenler'**
+  String get downloaded;
+
+  /// No description provided for @notDownloaded.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilmeyenler'**
+  String get notDownloaded;
+
+  /// No description provided for @downloadingNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi indiriliyor'**
+  String get downloadingNow;
+
+  /// No description provided for @estimatedSize.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahmini boyut: {size}'**
+  String estimatedSize(String size);
+
+  /// No description provided for @download.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndir'**
+  String get download;
+
+  /// No description provided for @downloadQueue.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirme sırası'**
+  String get downloadQueue;
+
+  /// No description provided for @downloadQueueCompleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} sure indirildi'**
+  String downloadQueueCompleted(int count);
+
+  /// No description provided for @waitingForWifi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Wi-Fi bağlantısı bekleniyor'**
+  String get waitingForWifi;
+
+  /// No description provided for @downloadPausedAfterError.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirme duraklatıldı — tekrar deneyin'**
+  String get downloadPausedAfterError;
+
+  /// No description provided for @downloadQueuePaused.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirme sırası duraklatıldı'**
+  String get downloadQueuePaused;
+
+  /// No description provided for @batchDownloadCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{completed}/{total} tamamlandı'**
+  String batchDownloadCount(int completed, int total);
+
+  /// No description provided for @pauseDownloads.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirmeleri duraklat'**
+  String get pauseDownloads;
+
+  /// No description provided for @resumeDownloads.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirmelere devam et'**
+  String get resumeDownloads;
+
+  /// No description provided for @cancelAllDownloads.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm indirmeleri iptal et'**
+  String get cancelAllDownloads;
+
+  /// No description provided for @loading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yükleniyor…'**
+  String get loading;
+
+  /// No description provided for @close.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get close;
+
+  /// No description provided for @downloadNotificationChannelDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arka planda çevrimdışı Kur\'an sesi indirmeleri'**
+  String get downloadNotificationChannelDescription;
+
+  /// No description provided for @downloadsCompletedNotification.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen sureler indirildi'**
+  String get downloadsCompletedNotification;
+
+  /// No description provided for @insufficientStorageForDownloads.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeterli alan yok. Gerekli: {required}, kullanılabilir: {available}.'**
+  String insufficientStorageForDownloads(String required, String available);
 }
 
 class _AppLocalizationsDelegate

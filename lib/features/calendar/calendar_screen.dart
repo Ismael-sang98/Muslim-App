@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/hive/models/horaires_jour_model.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/localized_names.dart';
 import '../../core/widgets/blob_background.dart';
@@ -62,14 +63,14 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   onBack: canPop ? () => Navigator.pop(context) : null,
                   onPrev: () {
                     _pageController.previousPage(
-                      duration: const Duration(milliseconds: 350),
-                      curve: Curves.easeInOut,
+                      duration: AppMotion.page,
+                      curve: AppMotion.emphasizedCurve,
                     );
                   },
                   onNext: () {
                     _pageController.nextPage(
-                      duration: const Duration(milliseconds: 350),
-                      curve: Curves.easeInOut,
+                      duration: AppMotion.page,
+                      curve: AppMotion.emphasizedCurve,
                     );
                   },
                 ),
@@ -90,9 +91,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                               controller: _pageController,
                               onPageChanged: (page) {
                                 setState(() => _currentPage = page);
-                                ref
-                                    .read(selectedMonthProvider.notifier)
-                                    .state = _pageToMonth(page);
+                                ref.read(selectedMonthProvider.notifier).state =
+                                    _pageToMonth(page);
                               },
                               itemBuilder: (_, page) {
                                 final month = _pageToMonth(page);
@@ -137,84 +137,91 @@ class _CalendarHeader extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              if (onBack != null)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: onBack,
-                    style: TextButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                    ),
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      size: 16,
-                    ),
-                    label: Text(
-                      '',
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  if (onBack != null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: onBack,
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
+                        icon: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 16,
+                        ),
+                        label: Text(
+                          '',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ),
                     ),
+                  Text(
+                    AppLocalizations.of(context).calendar.toUpperCase(),
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                      letterSpacing: 1.5,
+                    ),
                   ),
-                ),
-              Text(
-                AppLocalizations.of(context).calendar.toUpperCase(),
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                  letterSpacing: 1.5,
-                ),
+                  const SizedBox(
+                    width: 48,
+                  ), // Placeholder for back button space
+                ],
               ),
-              const SizedBox(width: 48), // Placeholder for back button space
-            ],
-          ),
-        ).animate().slideY(
-          begin: -0.3,
-          duration: 400.ms,
-          curve: Curves.easeOut,
-        ),
+            )
+            .animate()
+            .fadeIn(duration: AppMotion.entrance, curve: AppMotion.curve)
+            .slideY(
+              begin: -0.08,
+              duration: AppMotion.entrance,
+              curve: AppMotion.curve,
+            ),
         Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                IconButton(
-                  icon: const Icon(
-                    Icons.chevron_left,
-                    color: Colors.white,
-                    size: 28,
-                  ),
-                  onPressed: onPrev,
-                ),
-                Text(
-                  '$monthName ${selectedMonth.year}',
-                  style: GoogleFonts.spaceGrotesk(
-                    fontSize: 21,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.5,
-                    color: Colors.white,
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(
-                    Icons.chevron_right,
-                    color: Colors.white,
-                    size: 28,
-                  ),
-                  onPressed: onNext,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    IconButton(
+                      icon: const Icon(
+                        Icons.chevron_left,
+                        color: Colors.white,
+                        size: 28,
+                      ),
+                      onPressed: onPrev,
+                    ),
+                    Text(
+                      '$monthName ${selectedMonth.year}',
+                      style: GoogleFonts.spaceGrotesk(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.5,
+                        color: Colors.white,
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(
+                        Icons.chevron_right,
+                        color: Colors.white,
+                        size: 28,
+                      ),
+                      onPressed: onNext,
+                    ),
+                  ],
                 ),
               ],
-            ),
-          ],
-        ).animate().fadeIn(duration: 400.ms, delay: 200.ms),
+            )
+            .animate(delay: AppMotion.stagger(2))
+            .fadeIn(duration: AppMotion.entrance, curve: AppMotion.curve),
         const SizedBox(height: 4),
       ],
     );
@@ -320,9 +327,13 @@ class _MonthGrid extends ConsumerWidget {
                   ? () => _showDetail(context, horairesDay)
                   : null,
             )
-            .animate(delay: (30 * (index % 7)).ms)
-            .fadeIn(duration: 250.ms)
-            .scale(begin: const Offset(0.8, 0.8));
+            .animate(delay: AppMotion.stagger(index % 7, stepMilliseconds: 30))
+            .fadeIn(duration: AppMotion.standard, curve: AppMotion.curve)
+            .scale(
+              begin: const Offset(0.94, 0.94),
+              duration: AppMotion.standard,
+              curve: AppMotion.curve,
+            );
       },
     );
   }
@@ -330,6 +341,7 @@ class _MonthGrid extends ConsumerWidget {
   void _showDetail(BuildContext context, HorairesJourModel horaires) {
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: AppMotion.modalStyle,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: AppTheme.darkGreen,
@@ -361,7 +373,8 @@ class _DayCell extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: AppMotion.standard,
+        curve: AppMotion.curve,
         decoration: BoxDecoration(
           color: isToday ? AppTheme.accentOrange : Colors.transparent,
           borderRadius: BorderRadius.circular(12),

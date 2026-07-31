@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/hive/models/horaires_jour_model.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../core/services/location_city_service.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/blob_background.dart';
 import '../../core/widgets/glass_card.dart';
@@ -34,129 +35,135 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           const Positioned.fill(child: BlobBackground()),
           Column(
-        children: [
-          _SettingsHeader(cityName: cityName),
-          Expanded(
-            child: Theme(
-              data: Theme.of(context).copyWith(brightness: Brightness.dark),
-              child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-              children: [
-                // ── APPEARANCE ───────────────────────────────────────────────
-                _SettingsGroup(
-                  label: l10n.sectionAppearance,
-                  icon: Icons.palette_outlined,
-                  color: AppTheme.accentOrange,
-                  delay: 0,
-                  child: _ThemeRow(
-                    current: settings.themeMode,
-                    onSelect: (v) =>
-                        ref.read(settingsProvider.notifier).updateTheme(v),
+            children: [
+              _SettingsHeader(cityName: cityName),
+              Expanded(
+                child: Theme(
+                  data: Theme.of(context).copyWith(brightness: Brightness.dark),
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+                    children: [
+                      // ── APPEARANCE ───────────────────────────────────────────────
+                      _SettingsGroup(
+                        label: l10n.sectionAppearance,
+                        icon: Icons.palette_outlined,
+                        color: AppTheme.accentOrange,
+                        staggerIndex: 0,
+                        child: _ThemeRow(
+                          current: settings.themeMode,
+                          onSelect: (v) => ref
+                              .read(settingsProvider.notifier)
+                              .updateTheme(v),
+                        ),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      // ── LANGUAGE ─────────────────────────────────────────────────
+                      _SettingsGroup(
+                        label: l10n.sectionLanguage,
+                        icon: Icons.translate_rounded,
+                        color: const Color(0xFF00BCD4),
+                        staggerIndex: 1,
+                        child: _LanguageRow(
+                          current: settings.langue,
+                          onSelect: (v) async {
+                            await ref
+                                .read(settingsProvider.notifier)
+                                .updateLanguage(v);
+                            // Reschedule so queued notifications adopt the new language.
+                            final updated = ref.read(settingsProvider);
+                            final ps = ref.read(
+                              prayerDataProvider(updated.villeId),
+                            );
+                            if (ps is PrayerDataLoaded) {
+                              await NotificationService.scheduleMonthlyPrayers(
+                                horaires: ps.horaires,
+                                notificationsActives:
+                                    updated.notificationsActives,
+                                minutesAvantRappel: updated.minutesAvantRappel,
+                              );
+                            }
+                          },
+                        ),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      // ── LOCATION ─────────────────────────────────────────────────
+                      _SettingsGroup(
+                        label: l10n.sectionLocation,
+                        icon: Icons.location_on_outlined,
+                        color: AppTheme.primaryGreen,
+                        staggerIndex: 2,
+                        child: _LocationSection(settings: settings),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      // ── REMINDER ─────────────────────────────────────────────────
+                      _SettingsGroup(
+                        label: l10n.sectionReminder,
+                        icon: Icons.notifications_outlined,
+                        color: const Color(0xFF0077FF),
+                        staggerIndex: 3,
+                        child: _ReminderRow(
+                          current: settings.minutesAvantRappel,
+                          onSelect: (minutes) async {
+                            ref
+                                .read(settingsProvider.notifier)
+                                .updateReminderMinutes(minutes);
+                            final updated = ref.read(settingsProvider);
+                            final ps = ref.read(
+                              prayerDataProvider(updated.villeId),
+                            );
+                            if (ps is PrayerDataLoaded) {
+                              await NotificationService.scheduleMonthlyPrayers(
+                                horaires: ps.horaires,
+                                notificationsActives:
+                                    updated.notificationsActives,
+                                minutesAvantRappel: updated.minutesAvantRappel,
+                              );
+                            }
+                          },
+                        ),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      // ── NOTIFICATIONS ────────────────────────────────────────────
+                      _SettingsGroup(
+                        label: l10n.sectionNotifications,
+                        icon: Icons.access_alarm_outlined,
+                        color: const Color(0xFF9C27B0),
+                        staggerIndex: 4,
+                        child: Column(
+                          children: HorairesJourModel.prayerKeys
+                              .map(
+                                (key) => NotificationToggleTile(
+                                  prayerKey: key,
+                                  todayTime: _getTodayTime(ref, key),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      // ── ABOUT ────────────────────────────────────────────────────
+                      _SettingsGroup(
+                        label: l10n.sectionAbout,
+                        icon: Icons.info_outline_rounded,
+                        color: AppTheme.lightGreen,
+                        staggerIndex: 5,
+                        child: const _AboutRow(),
+                      ),
+                    ],
                   ),
                 ),
-
-                const SizedBox(height: 14),
-
-                // ── LANGUAGE ─────────────────────────────────────────────────
-                _SettingsGroup(
-                  label: l10n.sectionLanguage,
-                  icon: Icons.translate_rounded,
-                  color: const Color(0xFF00BCD4),
-                  delay: 60,
-                  child: _LanguageRow(
-                    current: settings.langue,
-                    onSelect: (v) async {
-                      await ref
-                          .read(settingsProvider.notifier)
-                          .updateLanguage(v);
-                      // Reschedule so queued notifications adopt the new language.
-                      final updated = ref.read(settingsProvider);
-                      final ps = ref.read(prayerDataProvider(updated.villeId));
-                      if (ps is PrayerDataLoaded) {
-                        await NotificationService.scheduleMonthlyPrayers(
-                          horaires: ps.horaires,
-                          notificationsActives: updated.notificationsActives,
-                          minutesAvantRappel: updated.minutesAvantRappel,
-                        );
-                      }
-                    },
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-
-                // ── LOCATION ─────────────────────────────────────────────────
-                _SettingsGroup(
-                  label: l10n.sectionLocation,
-                  icon: Icons.location_on_outlined,
-                  color: AppTheme.primaryGreen,
-                  delay: 80,
-                  child: _LocationSection(settings: settings),
-                ),
-
-                const SizedBox(height: 14),
-
-                // ── REMINDER ─────────────────────────────────────────────────
-                _SettingsGroup(
-                  label: l10n.sectionReminder,
-                  icon: Icons.notifications_outlined,
-                  color: const Color(0xFF0077FF),
-                  delay: 160,
-                  child: _ReminderRow(
-                    current: settings.minutesAvantRappel,
-                    onSelect: (minutes) async {
-                      ref
-                          .read(settingsProvider.notifier)
-                          .updateReminderMinutes(minutes);
-                      final updated = ref.read(settingsProvider);
-                      final ps =
-                          ref.read(prayerDataProvider(updated.villeId));
-                      if (ps is PrayerDataLoaded) {
-                        await NotificationService.scheduleMonthlyPrayers(
-                          horaires: ps.horaires,
-                          notificationsActives: updated.notificationsActives,
-                          minutesAvantRappel: updated.minutesAvantRappel,
-                        );
-                      }
-                    },
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-
-                // ── NOTIFICATIONS ────────────────────────────────────────────
-                _SettingsGroup(
-                  label: l10n.sectionNotifications,
-                  icon: Icons.access_alarm_outlined,
-                  color: const Color(0xFF9C27B0),
-                  delay: 240,
-                  child: Column(
-                    children: HorairesJourModel.prayerKeys
-                        .map(
-                          (key) => NotificationToggleTile(
-                            prayerKey: key,
-                            todayTime: _getTodayTime(ref, key),
-                          ),
-                        )
-                        .toList(),
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-
-                // ── ABOUT ────────────────────────────────────────────────────
-                _SettingsGroup(
-                  label: l10n.sectionAbout,
-                  icon: Icons.info_outline_rounded,
-                  color: AppTheme.lightGreen,
-                  delay: 320,
-                  child: const _AboutRow(),
-                ),
-              ],
-            ),
-            ),
-          ),
-        ],
+              ),
+            ],
           ),
         ],
       ),
@@ -239,65 +246,69 @@ class _SettingsGroup extends StatelessWidget {
   final String label;
   final IconData icon;
   final Color color;
-  final int delay;
+  final int staggerIndex;
   final Widget child;
 
   const _SettingsGroup({
     required this.label,
     required this.icon,
     required this.color,
-    required this.delay,
+    required this.staggerIndex,
     required this.child,
   });
 
   @override
   Widget build(BuildContext context) {
     return GlassCard(
-      radius: 20,
-      blur: 16,
-      borderColor: Colors.white.withValues(alpha: 0.14),
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-            child: Row(
-              children: [
-                Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(icon, color: color, size: 16),
+          radius: 20,
+          blur: 16,
+          borderColor: Colors.white.withValues(alpha: 0.14),
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(icon, color: color, size: 16),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      label,
+                      style: GoogleFonts.poppins(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: color,
+                        letterSpacing: 1.1,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                Text(
-                  label,
-                  style: GoogleFonts.poppins(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: color,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-              ],
-            ),
+              ),
+              Divider(
+                height: 1,
+                thickness: 1,
+                color: Colors.white.withValues(alpha: 0.10),
+              ),
+              Padding(padding: const EdgeInsets.all(16), child: child),
+            ],
           ),
-          Divider(
-            height: 1,
-            thickness: 1,
-            color: Colors.white.withValues(alpha: 0.10),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: child,
-          ),
-        ],
-      ),
-    ).animate(delay: delay.ms).fadeIn(duration: 300.ms).slideY(begin: 0.12);
+        )
+        .animate(delay: AppMotion.stagger(staggerIndex))
+        .fadeIn(duration: AppMotion.entrance, curve: AppMotion.curve)
+        .slideY(
+          begin: 0.08,
+          duration: AppMotion.entrance,
+          curve: AppMotion.curve,
+        );
   }
 }
 
@@ -326,19 +337,23 @@ class _ThemeRow extends StatelessWidget {
           child: GestureDetector(
             onTap: () => onSelect(opt.$1),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
+              duration: AppMotion.standard,
+              curve: AppMotion.curve,
               margin: const EdgeInsets.symmetric(horizontal: 4),
               padding: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppTheme.primaryGreen
-                        .withValues(alpha: isDark ? 0.20 : 0.13)
+                    ? AppTheme.primaryGreen.withValues(
+                        alpha: isDark ? 0.20 : 0.13,
+                      )
                     : isDark
-                        ? Colors.white.withValues(alpha: 0.06)
-                        : const Color(0xFFF4F4F4),
+                    ? Colors.white.withValues(alpha: 0.06)
+                    : const Color(0xFFF4F4F4),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: isSelected ? AppTheme.primaryGreen : Colors.transparent,
+                  color: isSelected
+                      ? AppTheme.primaryGreen
+                      : Colors.transparent,
                   width: 1.5,
                 ),
               ),
@@ -350,21 +365,22 @@ class _ThemeRow extends StatelessWidget {
                     color: isSelected
                         ? AppTheme.primaryGreen
                         : isDark
-                            ? Colors.white54
-                            : Colors.black38,
+                        ? Colors.white54
+                        : Colors.black38,
                   ),
                   const SizedBox(height: 6),
                   Text(
                     opt.$3,
                     style: GoogleFonts.poppins(
                       fontSize: 11,
-                      fontWeight:
-                          isSelected ? FontWeight.w600 : FontWeight.w400,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w400,
                       color: isSelected
                           ? AppTheme.primaryGreen
                           : isDark
-                              ? Colors.white54
-                              : Colors.black45,
+                          ? Colors.white54
+                          : Colors.black45,
                     ),
                   ),
                 ],
@@ -402,19 +418,23 @@ class _LanguageRow extends StatelessWidget {
           child: GestureDetector(
             onTap: () => onSelect(opt.$1),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
+              duration: AppMotion.standard,
+              curve: AppMotion.curve,
               margin: const EdgeInsets.symmetric(horizontal: 4),
               padding: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppTheme.primaryGreen
-                        .withValues(alpha: isDark ? 0.20 : 0.13)
+                    ? AppTheme.primaryGreen.withValues(
+                        alpha: isDark ? 0.20 : 0.13,
+                      )
                     : isDark
-                        ? Colors.white.withValues(alpha: 0.06)
-                        : const Color(0xFFF4F4F4),
+                    ? Colors.white.withValues(alpha: 0.06)
+                    : const Color(0xFFF4F4F4),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: isSelected ? AppTheme.primaryGreen : Colors.transparent,
+                  color: isSelected
+                      ? AppTheme.primaryGreen
+                      : Colors.transparent,
                   width: 1.5,
                 ),
               ),
@@ -426,13 +446,14 @@ class _LanguageRow extends StatelessWidget {
                     opt.$3,
                     style: GoogleFonts.poppins(
                       fontSize: 11,
-                      fontWeight:
-                          isSelected ? FontWeight.w600 : FontWeight.w400,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w400,
                       color: isSelected
                           ? AppTheme.primaryGreen
                           : isDark
-                              ? Colors.white54
-                              : Colors.black45,
+                          ? Colors.white54
+                          : Colors.black45,
                     ),
                   ),
                 ],
@@ -515,7 +536,7 @@ class _LocationSectionState extends ConsumerState<_LocationSection> {
           final province = villes.provinces.firstWhere((p) => p.id == id);
           setState(() => _pendingProvince = province);
           Navigator.pop(context);
-          Future.delayed(const Duration(milliseconds: 350), () {
+          Future.delayed(AppMotion.page, () {
             if (mounted) _openDistrictPicker();
           });
         },
@@ -551,11 +572,13 @@ class _LocationSectionState extends ConsumerState<_LocationSection> {
 
   void _applyDetected(GeoCityMatch match) {
     if (match.hasDistrict) {
-      unawaited(_updateCityAndReschedule(
-        match.districtId!,
-        match.districtNom!,
-        match.provinceNom,
-      ));
+      unawaited(
+        _updateCityAndReschedule(
+          match.districtId!,
+          match.districtNom!,
+          match.provinceNom,
+        ),
+      );
       return;
     }
     // Province only → pre-select it and let the user pick the district.
@@ -602,6 +625,7 @@ class _LocationSectionState extends ConsumerState<_LocationSection> {
   }) {
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: AppMotion.modalStyle,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: AppTheme.darkGreen,
@@ -640,8 +664,9 @@ class _LocationRow extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: AppTheme.primaryGreen
-                  .withValues(alpha: isDark ? 0.20 : 0.12),
+              color: AppTheme.primaryGreen.withValues(
+                alpha: isDark ? 0.20 : 0.12,
+              ),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: AppTheme.primaryGreen, size: 20),
@@ -718,7 +743,8 @@ class _ReminderRow extends StatelessWidget {
               child: GestureDetector(
                 onTap: () => onSelect(min),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
+                  duration: AppMotion.standard,
+                  curve: AppMotion.curve,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 22,
                     vertical: 9,
@@ -727,21 +753,22 @@ class _ReminderRow extends StatelessWidget {
                     color: isSelected
                         ? const Color(0xFF0077FF)
                         : isDark
-                            ? Colors.white.withValues(alpha: 0.08)
-                            : const Color(0xFFF0F0F0),
+                        ? Colors.white.withValues(alpha: 0.08)
+                        : const Color(0xFFF0F0F0),
                     borderRadius: BorderRadius.circular(30),
                   ),
                   child: Text(
                     AppLocalizations.of(context).minutesShort(min),
                     style: GoogleFonts.poppins(
                       fontSize: 13,
-                      fontWeight:
-                          isSelected ? FontWeight.w600 : FontWeight.w400,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w400,
                       color: isSelected
                           ? Colors.white
                           : isDark
-                              ? Colors.white54
-                              : Colors.black54,
+                          ? Colors.white54
+                          : Colors.black54,
                     ),
                   ),
                 ),
@@ -775,8 +802,9 @@ class _AboutRow extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: AppTheme.lightGreen
-                  .withValues(alpha: isDark ? 0.20 : 0.12),
+              color: AppTheme.lightGreen.withValues(
+                alpha: isDark ? 0.20 : 0.12,
+              ),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
@@ -832,9 +860,7 @@ class _SimplePickerSheetState extends State<_SimplePickerSheet> {
   @override
   Widget build(BuildContext context) {
     final filtered = widget.items
-        .where(
-          (item) => item.$2.toLowerCase().contains(_query.toLowerCase()),
-        )
+        .where((item) => item.$2.toLowerCase().contains(_query.toLowerCase()))
         .toList();
 
     return DraggableScrollableSheet(
@@ -871,8 +897,7 @@ class _SimplePickerSheetState extends State<_SimplePickerSheet> {
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                   hintText: AppLocalizations.of(context).searchHint,
-                  prefixIcon:
-                      const Icon(Icons.search, color: Colors.white70),
+                  prefixIcon: const Icon(Icons.search, color: Colors.white70),
                 ),
                 onChanged: (v) => setState(() => _query = v),
               ),
@@ -907,4 +932,3 @@ class _SimplePickerSheetState extends State<_SimplePickerSheet> {
     );
   }
 }
-

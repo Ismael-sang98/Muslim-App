@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/localized_names.dart';
 import '../../core/widgets/blob_background.dart';
@@ -53,23 +54,29 @@ class HubScreen extends StatelessWidget {
                     (e) => Padding(
                       padding: const EdgeInsets.only(bottom: 18),
                       child: _HubCard(entry: e.value)
-                          .animate(delay: (120 + 90 * e.key).ms)
-                          .fadeIn(duration: 400.ms)
+                          .animate(delay: AppMotion.stagger(e.key + 1))
+                          .fadeIn(
+                            duration: AppMotion.entrance,
+                            curve: AppMotion.curve,
+                          )
                           .slideY(
-                            begin: 0.14,
-                            duration: 400.ms,
-                            curve: Curves.easeOut,
+                            begin: 0.08,
+                            duration: AppMotion.entrance,
+                            curve: AppMotion.curve,
                           ),
                     ),
                   ),
                   const SizedBox(height: 6),
                   const _DailyHadithCard()
-                      .animate(delay: 320.ms)
-                      .fadeIn(duration: 400.ms)
+                      .animate(delay: AppMotion.stagger(3))
+                      .fadeIn(
+                        duration: AppMotion.entrance,
+                        curve: AppMotion.curve,
+                      )
                       .slideY(
-                        begin: 0.14,
-                        duration: 400.ms,
-                        curve: Curves.easeOut,
+                        begin: 0.08,
+                        duration: AppMotion.entrance,
+                        curve: AppMotion.curve,
                       ),
                 ],
               ),
@@ -238,8 +245,12 @@ class _Header extends StatelessWidget {
           ],
         )
         .animate()
-        .fadeIn(duration: 400.ms)
-        .slideX(begin: -0.08, duration: 400.ms, curve: Curves.easeOut);
+        .fadeIn(duration: AppMotion.entrance, curve: AppMotion.curve)
+        .slideX(
+          begin: -0.08,
+          duration: AppMotion.entrance,
+          curve: AppMotion.curve,
+        );
   }
 }
 

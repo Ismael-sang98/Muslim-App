@@ -5,8 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/localized_names.dart';
+import '../../core/utils/qibla_calculator.dart';
 import '../../core/widgets/blob_background.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../l10n/app_localizations.dart';
@@ -18,95 +20,165 @@ class QiblaScreen extends StatefulWidget {
   State<QiblaScreen> createState() => _QiblaScreenState();
 }
 
-enum _QiblaStatus { loading, permissionDenied, noSensor, ready }
+enum _QiblaStatus {
+  loading,
+  permissionDenied,
+  locationServiceDisabled,
+  locationUnavailable,
+  noSensor,
+  ready,
+}
 
 class _QiblaScreenState extends State<QiblaScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   _QiblaStatus _status = _QiblaStatus.loading;
   double _qiblaBearing = 0;
   double _heading = 0;
   bool _isAligned = false;
   bool _wasAligned = false;
+  bool _isInitializing = false;
+  bool _permissionDeniedForever = false;
+  bool _usingLastKnownLocation = false;
   StreamSubscription<CompassEvent>? _compassSub;
   late final AnimationController _glowAnim;
 
   @override
   void initState() {
     super.initState();
-    _glowAnim = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    )..repeat(reverse: true);
+    WidgetsBinding.instance.addObserver(this);
+    _glowAnim = AnimationController(vsync: this, duration: AppMotion.ambient)
+      ..repeat(reverse: true);
     _init();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _compassSub?.cancel();
     _glowAnim.dispose();
     super.dispose();
   }
 
-  Future<void> _init() async {
-    if (FlutterCompass.events == null) {
-      setState(() => _status = _QiblaStatus.noSensor);
-      return;
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        (_status == _QiblaStatus.permissionDenied ||
+            _status == _QiblaStatus.locationServiceDisabled ||
+            _status == _QiblaStatus.locationUnavailable)) {
+      _init();
     }
-
-    LocationPermission perm = await Geolocator.checkPermission();
-    if (perm == LocationPermission.denied) {
-      perm = await Geolocator.requestPermission();
-    }
-    if (perm == LocationPermission.denied ||
-        perm == LocationPermission.deniedForever) {
-      setState(() => _status = _QiblaStatus.permissionDenied);
-      return;
-    }
-
-    try {
-      final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-          timeLimit: Duration(seconds: 10),
-        ),
-      );
-      _qiblaBearing = _calculateQibla(pos.latitude, pos.longitude);
-    } catch (_) {
-      final last = await Geolocator.getLastKnownPosition();
-      _qiblaBearing = last != null
-          ? _calculateQibla(last.latitude, last.longitude)
-          : _calculateQibla(41.0082, 28.9784);
-    }
-
-    _compassSub = FlutterCompass.events!.listen((event) {
-      if (!mounted || event.heading == null) return;
-      final heading = event.heading!;
-      final qiblaAngle = (_qiblaBearing - heading + 360) % 360;
-      final aligned = qiblaAngle < 5 || qiblaAngle > 355;
-
-      // Single haptic pulse on transition to aligned
-      if (aligned && !_wasAligned) {
-        HapticFeedback.mediumImpact();
-      }
-      _wasAligned = aligned;
-
-      setState(() {
-        _heading = heading;
-        _isAligned = aligned;
-      });
-    });
-
-    setState(() => _status = _QiblaStatus.ready);
   }
 
-  double _calculateQibla(double lat, double lng) {
-    const mLat = 21.4225 * pi / 180;
-    const mLng = 39.8262 * pi / 180;
-    final uLat = lat * pi / 180;
-    final uLng = lng * pi / 180;
-    final x = sin(mLng - uLng) * cos(mLat);
-    final y = cos(uLat) * sin(mLat) - sin(uLat) * cos(mLat) * cos(mLng - uLng);
-    return (atan2(x, y) * 180 / pi + 360) % 360;
+  Future<void> _init() async {
+    if (_isInitializing) return;
+    _isInitializing = true;
+
+    try {
+      await _compassSub?.cancel();
+      _compassSub = null;
+      if (!mounted) return;
+
+      setState(() {
+        _status = _QiblaStatus.loading;
+        _isAligned = false;
+        _wasAligned = false;
+        _usingLastKnownLocation = false;
+      });
+
+      final compassEvents = FlutterCompass.events;
+      if (compassEvents == null) {
+        setState(() => _status = _QiblaStatus.noSensor);
+        return;
+      }
+
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!mounted) return;
+      if (!serviceEnabled) {
+        setState(() => _status = _QiblaStatus.locationServiceDisabled);
+        return;
+      }
+
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (!mounted) return;
+
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        setState(() {
+          _permissionDeniedForever =
+              permission == LocationPermission.deniedForever;
+          _status = _QiblaStatus.permissionDenied;
+        });
+        return;
+      }
+
+      Position? position;
+      var usingLastKnownLocation = false;
+      try {
+        position = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.medium,
+            timeLimit: Duration(seconds: 10),
+          ),
+        );
+      } catch (_) {
+        try {
+          position = await Geolocator.getLastKnownPosition();
+          usingLastKnownLocation = position != null;
+        } catch (_) {
+          position = null;
+        }
+      }
+      if (!mounted) return;
+
+      if (position == null) {
+        setState(() => _status = _QiblaStatus.locationUnavailable);
+        return;
+      }
+
+      final qiblaBearing = calculateQiblaBearing(
+        position.latitude,
+        position.longitude,
+      );
+
+      _compassSub = compassEvents.listen(
+        (event) {
+          if (!mounted || event.heading == null) return;
+          final heading = event.heading!;
+          final qiblaAngle = (qiblaBearing - heading + 360) % 360;
+          final aligned = qiblaAngle < 5 || qiblaAngle > 355;
+
+          // Single haptic pulse on transition to aligned
+          if (aligned && !_wasAligned) {
+            HapticFeedback.mediumImpact();
+          }
+          _wasAligned = aligned;
+
+          setState(() {
+            _heading = heading;
+            _isAligned = aligned;
+          });
+        },
+        onError: (_) {
+          if (mounted) setState(() => _status = _QiblaStatus.noSensor);
+        },
+      );
+
+      setState(() {
+        _qiblaBearing = qiblaBearing;
+        _usingLastKnownLocation = usingLastKnownLocation;
+        _permissionDeniedForever = false;
+        _status = _QiblaStatus.ready;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() => _status = _QiblaStatus.locationUnavailable);
+      }
+    } finally {
+      _isInitializing = false;
+    }
   }
 
   @override
@@ -143,9 +215,27 @@ class _QiblaScreenState extends State<QiblaScreen>
       _QiblaStatus.loading => _buildLoading(),
       _QiblaStatus.permissionDenied => _buildError(
         icon: Icons.location_off_rounded,
-        message: AppLocalizations.of(context).locationPermissionNeeded,
-        buttonLabel: AppLocalizations.of(context).grantPermission,
-        onTap: () async => Geolocator.openAppSettings(),
+        message: _permissionDeniedForever
+            ? AppLocalizations.of(context).locationOpenSettings
+            : AppLocalizations.of(context).locationPermissionNeeded,
+        buttonLabel: _permissionDeniedForever
+            ? AppLocalizations.of(context).openSettings
+            : AppLocalizations.of(context).grantPermission,
+        onTap: _permissionDeniedForever
+            ? () async => Geolocator.openAppSettings()
+            : _init,
+      ),
+      _QiblaStatus.locationServiceDisabled => _buildError(
+        icon: Icons.location_disabled_rounded,
+        message: AppLocalizations.of(context).locationServiceOff,
+        buttonLabel: AppLocalizations.of(context).openSettings,
+        onTap: () async => Geolocator.openLocationSettings(),
+      ),
+      _QiblaStatus.locationUnavailable => _buildError(
+        icon: Icons.gps_off_rounded,
+        message: AppLocalizations.of(context).qiblaLocationUnavailable,
+        buttonLabel: AppLocalizations.of(context).retry,
+        onTap: _init,
       ),
       _QiblaStatus.noSensor => _buildError(
         icon: Icons.sensors_off_rounded,
@@ -311,7 +401,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                                         BoxShadow(
                                           color: _isAligned
                                               ? AppTheme.primaryGreen
-                                                  .withValues(alpha: 0.6)
+                                                    .withValues(alpha: 0.6)
                                               : Colors.black45,
                                           blurRadius: 8,
                                           spreadRadius: 2,
@@ -333,19 +423,57 @@ class _QiblaScreenState extends State<QiblaScreen>
                     _buildStatusBadge(),
 
                     SizedBox(height: gap * 0.35),
-                    Text(
-                      '${AppLocalizations.of(context).kaabaMecca}  21.42°N  39.82°E',
-                      style: GoogleFonts.poppins(
-                        fontSize: 11,
-                        color: Colors.white24,
-                        letterSpacing: 0.5,
+                    if (_usingLastKnownLocation)
+                      _buildLocationWarning()
+                    else
+                      Text(
+                        '${AppLocalizations.of(context).kaabaMecca}  21.42°N  39.82°E',
+                        style: GoogleFonts.poppins(
+                          fontSize: 11,
+                          color: Colors.white24,
+                          letterSpacing: 0.5,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLocationWarning() {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 330),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: Colors.amber.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.amber.withValues(alpha: 0.25)),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.location_history_rounded,
+              color: Colors.amber,
+              size: 18,
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Text(
+                AppLocalizations.of(context).qiblaLastKnownLocationWarning,
+                style: GoogleFonts.poppins(
+                  fontSize: 10.5,
+                  height: 1.35,
+                  color: Colors.white60,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -389,8 +517,8 @@ class _QiblaScreenState extends State<QiblaScreen>
 
   Widget _buildStatusBadge() {
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeInOut,
+      duration: AppMotion.standard,
+      curve: AppMotion.curve,
       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 13),
       decoration: BoxDecoration(
         color: _isAligned
@@ -417,7 +545,14 @@ class _QiblaScreenState extends State<QiblaScreen>
         mainAxisSize: MainAxisSize.min,
         children: [
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
+            duration: AppMotion.standard,
+            switchInCurve: AppMotion.curve,
+            switchOutCurve: AppMotion.exitCurve,
+            transitionBuilder: (child, animation) =>
+                AppMotion.fadeScaleTransition(
+                  animation: animation,
+                  child: child,
+                ),
             child: Icon(
               _isAligned
                   ? Icons.check_circle_rounded
@@ -429,7 +564,14 @@ class _QiblaScreenState extends State<QiblaScreen>
           ),
           const SizedBox(width: 9),
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
+            duration: AppMotion.standard,
+            switchInCurve: AppMotion.curve,
+            switchOutCurve: AppMotion.exitCurve,
+            transitionBuilder: (child, animation) =>
+                AppMotion.fadeScaleTransition(
+                  animation: animation,
+                  child: child,
+                ),
             child: Text(
               _isAligned
                   ? AppLocalizations.of(context).facingQibla

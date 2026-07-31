@@ -6,6 +6,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../theme/app_motion.dart';
+
 class UpdateService {
   static const _repoOwner = 'Ismael-sang98';
   static const _repoName = 'Muslim-App';
@@ -14,7 +16,10 @@ class UpdateService {
     try {
       final info = await PackageInfo.fromPlatform();
       final current = info.version;
-      dev.log('UpdateService — version actuelle : $current', name: 'UpdateService');
+      dev.log(
+        'UpdateService — version actuelle : $current',
+        name: 'UpdateService',
+      );
 
       final res = await Dio().get(
         'https://api.github.com/repos/$_repoOwner/$_repoName/releases/latest',
@@ -27,10 +32,16 @@ class UpdateService {
 
       final tagName = res.data['tag_name'] as String? ?? '';
       final latest = tagName.replaceFirst(RegExp(r'^v'), '');
-      dev.log('UpdateService — dernière version GitHub : $latest', name: 'UpdateService');
+      dev.log(
+        'UpdateService — dernière version GitHub : $latest',
+        name: 'UpdateService',
+      );
 
       if (latest.isEmpty || !_isNewer(latest, current)) {
-        dev.log('UpdateService — pas de mise à jour (latest=$latest, current=$current)', name: 'UpdateService');
+        dev.log(
+          'UpdateService — pas de mise à jour (latest=$latest, current=$current)',
+          name: 'UpdateService',
+        );
         return;
       }
 
@@ -48,6 +59,7 @@ class UpdateService {
 
       showDialog(
         context: context,
+        animationStyle: AppMotion.modalStyle,
         builder: (_) => AlertDialog(
           title: Text(
             'Güncelleme mevcut 🎉',
@@ -85,7 +97,12 @@ class UpdateService {
         ),
       );
     } catch (e, st) {
-      dev.log('UpdateService — erreur : $e', name: 'UpdateService', error: e, stackTrace: st);
+      dev.log(
+        'UpdateService — erreur : $e',
+        name: 'UpdateService',
+        error: e,
+        stackTrace: st,
+      );
     }
   }
 

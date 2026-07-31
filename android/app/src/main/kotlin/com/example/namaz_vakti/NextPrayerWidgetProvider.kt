@@ -19,11 +19,9 @@ class NextPrayerWidgetProvider : HomeWidgetProvider() {
         appWidgetIds: IntArray,
         widgetData: SharedPreferences
     ) {
-        // Recompute the next prayer from the six saved times so the widget
-        // stays correct at each system refresh, even while the app is closed.
-        val nextKey = WidgetPrayers.nextKey(widgetData)
-        val name = widgetData.getString("p_${nextKey}_name", "—")
-        val time = widgetData.getString("p_${nextKey}_time", "--:--")
+        val next = WidgetPrayers.nextPrayer(widgetData)
+        val name = next?.let { widgetData.getString("p_${it.key}_name", "—") } ?: "—"
+        val time = next?.time ?: "--:--"
 
         appWidgetIds.forEach { widgetId ->
             val views = RemoteViews(context.packageName, R.layout.next_prayer_widget).apply {
@@ -44,5 +42,7 @@ class NextPrayerWidgetProvider : HomeWidgetProvider() {
             }
             appWidgetManager.updateAppWidget(widgetId, views)
         }
+
+        PrayerWidgetUpdateScheduler.schedule(context, widgetData)
     }
 }

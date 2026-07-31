@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/blob_background.dart';
 import '../../core/widgets/glass_card.dart';
@@ -49,16 +50,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   void _nextStep() {
     ref.read(onboardingProvider.notifier).nextStep();
     _pageController.nextPage(
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeInOut,
+      duration: AppMotion.page,
+      curve: AppMotion.emphasizedCurve,
     );
   }
 
   Future<void> _startOnboarding() async {
     ref.read(onboardingProvider.notifier).nextStep();
     _pageController.nextPage(
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeInOut,
+      duration: AppMotion.page,
+      curve: AppMotion.emphasizedCurve,
     );
     await ref.read(onboardingProvider.notifier).completeOnboarding();
   }
@@ -87,18 +88,34 @@ class _SplashPage extends StatelessWidget {
           Column(
             children: [
               const Spacer(),
-              Image.asset(
-                'assets/Logo.png',
-                height: 280,
-                fit: BoxFit.contain,
-              ).animate().fadeIn(duration: 600.ms).slideY(begin: -0.15),
+              Image.asset('assets/Logo.png', height: 280, fit: BoxFit.contain)
+                  .animate()
+                  .fadeIn(duration: AppMotion.entrance, curve: AppMotion.curve)
+                  .slideY(
+                    begin: -0.08,
+                    duration: AppMotion.entrance,
+                    curve: AppMotion.curve,
+                  ),
               const Spacer(),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 28),
-                child: _OnboardingButton(
-                  label: AppLocalizations.of(context).startApp.toUpperCase(),
-                  onPressed: onNext,
-                ).animate().fadeIn(delay: 400.ms).slideY(begin: 0.2),
+                child:
+                    _OnboardingButton(
+                          label: AppLocalizations.of(
+                            context,
+                          ).startApp.toUpperCase(),
+                          onPressed: onNext,
+                        )
+                        .animate(delay: AppMotion.stagger(3))
+                        .fadeIn(
+                          duration: AppMotion.entrance,
+                          curve: AppMotion.curve,
+                        )
+                        .slideY(
+                          begin: 0.08,
+                          duration: AppMotion.entrance,
+                          curve: AppMotion.curve,
+                        ),
               ),
               const Spacer(),
             ],
@@ -141,11 +158,15 @@ class _CityPage extends ConsumerWidget {
               children: [
                 const Spacer(),
                 Center(
-                  child: Image.asset(
-                    'assets/Logo.png',
-                    height: 180,
-                    fit: BoxFit.contain,
-                  ).animate().fadeIn(duration: 400.ms),
+                  child:
+                      Image.asset(
+                        'assets/Logo.png',
+                        height: 180,
+                        fit: BoxFit.contain,
+                      ).animate().fadeIn(
+                        duration: AppMotion.entrance,
+                        curve: AppMotion.curve,
+                      ),
                 ),
                 const Spacer(),
                 // Auto-detect city from GPS
@@ -204,9 +225,14 @@ class _CityPage extends ConsumerWidget {
                 ),
                 const Spacer(),
                 _OnboardingButton(
-                  label: l10n.continueButton,
-                  onPressed: state.canComplete ? onNext : null,
-                ).animate().fadeIn(delay: 300.ms),
+                      label: l10n.continueButton,
+                      onPressed: state.canComplete ? onNext : null,
+                    )
+                    .animate(delay: AppMotion.stagger(3))
+                    .fadeIn(
+                      duration: AppMotion.entrance,
+                      curve: AppMotion.curve,
+                    ),
                 const Spacer(),
               ],
             ),
@@ -263,6 +289,7 @@ class _CityPage extends ConsumerWidget {
   }) {
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: AppMotion.modalStyle,
       isScrollControlled: true,
       backgroundColor: AppTheme.darkGreen,
       shape: const RoundedRectangleBorder(
@@ -297,7 +324,10 @@ class _LoadingPage extends StatelessWidget {
                   color: Colors.white,
                 ),
                 textAlign: TextAlign.center,
-              ).animate().fadeIn(duration: 500.ms),
+              ).animate().fadeIn(
+                duration: AppMotion.entrance,
+                curve: AppMotion.curve,
+              ),
               const SizedBox(height: 28),
               const SizedBox(
                     width: 70,
@@ -307,9 +337,13 @@ class _LoadingPage extends StatelessWidget {
                       strokeWidth: 3,
                     ),
                   )
-                  .animate()
-                  .fadeIn(delay: 200.ms)
-                  .scale(begin: const Offset(0.5, 0.5)),
+                  .animate(delay: AppMotion.fast)
+                  .fadeIn(duration: AppMotion.entrance, curve: AppMotion.curve)
+                  .scale(
+                    begin: const Offset(0.92, 0.92),
+                    duration: AppMotion.entrance,
+                    curve: AppMotion.curve,
+                  ),
               const Spacer(),
               const SizedBox(height: 20),
             ],
@@ -453,8 +487,7 @@ class _PickerSheetState extends State<_PickerSheet> {
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                   hintText: AppLocalizations.of(context).searchHint,
-                  prefixIcon:
-                      const Icon(Icons.search, color: Colors.white70),
+                  prefixIcon: const Icon(Icons.search, color: Colors.white70),
                 ),
                 onChanged: (v) => setState(() => _query = v),
               ),

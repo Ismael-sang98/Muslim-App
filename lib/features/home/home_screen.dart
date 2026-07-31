@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../core/hive/models/horaires_jour_model.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/hijri_converter.dart';
 import '../../core/utils/localized_names.dart';
@@ -47,9 +48,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (!mounted) return;
     final settings = ref.read(settingsProvider);
     final villeId = settings.villeId;
-    final next = ref.read(nextPrayerProvider(villeId));
+    final prayerState = ref.read(prayerDataProvider(villeId));
     final today = ref.read(todayHorairesProvider(villeId));
-    if (next == null || today == null) return;
+    if (prayerState is! PrayerDataLoaded || today == null) return;
 
     final l10n = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
@@ -62,8 +63,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     HomeWidgetService.update(
       prayers: prayers,
       label: l10n.nextPrayer,
+      cityId: villeId,
       city: settings.villeNom,
       date: dateStr,
+      languageCode: lang,
+      schedule: prayerState.horaires,
     );
   }
 
@@ -77,8 +81,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       final villeId = ref.read(settingsProvider).villeId;
-      ref.invalidate(nextPrayerProvider(villeId));
-      ref.invalidate(currentPrayerProvider(villeId));
+      ref.read(currentTimeProvider.notifier).refresh();
+      ref.read(prayerDataProvider(villeId).notifier).refreshIfNeeded();
       ref.invalidate(exactAlarmGrantedProvider);
       _rescheduleNotifications(villeId);
       _pushWidget();
@@ -103,19 +107,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final villeId = settings.villeId;
     final prayerState = ref.watch(prayerDataProvider(villeId));
 
-    // Keep both home-screen widgets in sync when the next prayer changes.
+    // Keep the home-screen widgets and persistent notification in sync when
+    // the next prayer or its remaining time changes.
     ref.listen(nextPrayerProvider(villeId), (_, next) {
       if (next != null) _pushWidget();
+      final latest = ref.read(prayerDataProvider(villeId));
+      if (latest is PrayerDataLoaded) {
+        NotificationService.updatePersistentNotification(latest.horaires);
+      }
     });
 
     return GradientScaffold(
       body: switch (prayerState) {
         PrayerDataLoading() => _buildShimmer(),
-        PrayerDataError(:final message) => _buildError(
-          context,
-          message,
-          villeId,
-        ),
+        PrayerDataError(:final message) => _buildError(context, message),
         PrayerDataLoaded(:final horaires) => _buildContent(
           context,
           horaires,
@@ -135,11 +140,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final today = ref.watch(todayHorairesProvider(villeId));
     final nextPrayer = ref.watch(nextPrayerProvider(villeId));
     final currentPrayer = ref.watch(currentPrayerProvider(villeId));
-    final prayerState = ref.watch(prayerDataProvider(villeId));
-    final freshness = prayerState is PrayerDataLoaded
-        ? prayerState.freshness
-        : null;
-
     final exactAlarmGranted = ref.watch(exactAlarmGrantedProvider);
 
     return Stack(
@@ -161,7 +161,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               // ── Dark green header ──────────────────────────────────────────────
               _HomeHeader(
                 today: today,
-                freshness: freshness,
                 villeNom: settings.villeNom as String,
                 onRefresh: () {
                   HapticFeedback.lightImpact();
@@ -283,7 +282,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
   }
 
-  Widget _buildError(BuildContext context, String message, String villeId) {
+  Widget _buildError(BuildContext context, String message) {
     final l10n = AppLocalizations.of(context);
     final localized = switch (message) {
       'no_city' => l10n.cityNotSelected,
@@ -298,7 +297,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                Icons.wifi_off,
+                Icons.schedule_rounded,
                 size: 64,
                 color: Colors.white.withValues(alpha: 0.5),
               ),
@@ -307,13 +306,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 localized,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(color: Colors.white70),
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton.icon(
-                onPressed: () =>
-                    ref.read(prayerDataProvider(villeId).notifier).refresh(),
-                icon: const Icon(Icons.refresh),
-                label: Text(l10n.retry),
               ),
             ],
           ),
@@ -327,13 +319,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
 class _HomeHeader extends StatelessWidget {
   final HorairesJourModel? today;
-  final DataFreshness? freshness;
   final String villeNom;
   final VoidCallback onRefresh;
 
   const _HomeHeader({
     required this.today,
-    required this.freshness,
     required this.villeNom,
     required this.onRefresh,
   });
@@ -385,8 +375,6 @@ class _HomeHeader extends StatelessWidget {
                   ],
                 ),
               ),
-              if (freshness != null && freshness != DataFreshness.fresh)
-                _FreshnessBadge(freshness: freshness!),
               //A jouter
               if (villeNom.isNotEmpty)
                 Row(
@@ -411,8 +399,12 @@ class _HomeHeader extends StatelessWidget {
           ),
         )
         .animate()
-        .fadeIn(duration: 400.ms)
-        .slideY(begin: -0.2, duration: 400.ms, curve: Curves.easeOut);
+        .fadeIn(duration: AppMotion.entrance, curve: AppMotion.curve)
+        .slideY(
+          begin: -0.08,
+          duration: AppMotion.entrance,
+          curve: AppMotion.curve,
+        );
   }
 }
 
@@ -473,51 +465,16 @@ class _PrayerListPanel extends StatelessWidget {
                       isNext: nextPrayerKey == key,
                     ),
                   )
-                  .animate(delay: (50 * i).ms)
-                  .fadeIn(duration: 300.ms)
-                  .slideX(begin: 0.15);
+                  .animate(delay: AppMotion.stagger(i))
+                  .fadeIn(duration: AppMotion.entrance, curve: AppMotion.curve)
+                  .slideX(
+                    begin: 0.08,
+                    duration: AppMotion.entrance,
+                    curve: AppMotion.curve,
+                  );
             }),
           ],
         ),
-      ),
-    );
-  }
-}
-
-// ── Freshness badge ────────────────────────────────────────────────────────────
-
-class _FreshnessBadge extends StatelessWidget {
-  final DataFreshness freshness;
-  const _FreshnessBadge({required this.freshness});
-
-  @override
-  Widget build(BuildContext context) {
-    final isStale = freshness == DataFreshness.stale;
-    return Container(
-      margin: const EdgeInsets.only(right: 4, top: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: isStale
-            ? Colors.orange.withValues(alpha: 0.9)
-            : Colors.grey.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isStale ? Icons.warning_amber : Icons.wifi_off,
-            size: 11,
-            color: Colors.white,
-          ),
-          const SizedBox(width: 3),
-          Text(
-            isStale
-                ? AppLocalizations.of(context).badgeStale
-                : AppLocalizations.of(context).badgeOffline,
-            style: GoogleFonts.poppins(fontSize: 10, color: Colors.white),
-          ),
-        ],
       ),
     );
   }

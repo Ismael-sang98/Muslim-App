@@ -33,6 +33,7 @@
 #### 🕌 Namaz Vakitleri
 - **Resmi Diyanet Vakitleri** — Türkiye'nin tüm il ve ilçeleri için API üzerinden alınan veriler
 - **Akıllı Bildirimler** — Her namaz için 10, 20 veya 30 dakika önce hatırlatma + tam vakitte bildirim
+- **Kalıcı Sonraki Namaz Bildirimi** — uygulama kapalıyken bile sıradaki namazı ve kalan süreyi otomatik olarak günceller
 - **Geri Sayım** — Sonraki namaza kalan süreyi gerçek zamanlı gösteren sayaç
 - **Şehir Seçimi** — Türkiye'nin tüm il ve ilçeleri; **GPS ile otomatik konum algılama** (« Konumumu kullan »)
 - **Çevrimdışı Önbellek** — İnternet bağlantısı olmadan erişim için veriler önbelleğe alınır
@@ -46,6 +47,12 @@
 - **114 Sure** — Tam Kuran metni Arapça (Scheherazade New) ile
 - **Çok Dilli Mealler** — Türkçe, İngilizce ve Fransızca meal desteği
 - **Ayet Sesli Okuma** — Seçilen sure ve ayetleri kari sesiyle dinleme
+- **Eksiksiz Ayet Oynatıcı** — sure ve ayet adı, ilerleme, geçen/toplam süre ve okunan ayete doğrudan dönme düğmesi
+- **Tam Sure Oynatıcı** — ayet oynatıcısından ayrı olarak 114 surenin tamamını sure bazında dinleme
+- **Arka Planda Oynatma** — telefon kilitliyken veya uygulamadan çıkıldığında ses devam eder; bildirim ve kilit ekranından kontrol edilebilir
+- **Otomatik Geçiş** — bir sure bittiğinde sonraki sure otomatik başlar
+- **Çevrimdışı İndirmeler** — bir veya birden fazla sureyi indir; Wi-Fi sınırı, ilerleme, duraklatma/devam ettirme ve silme seçenekleri
+- **Sesli Dinlemeye Devam** — son dinlenen sure, kari ve tam oynatma konumu saklanır; ses listesi de aynı sureye geri döner
 - **Tam Ayet Navigasyonu** — Arama, favoriler ve günün ayeti doğrudan hedef ayete yönlendirir
 - **Kaldığın Yere Devam** — Kapattığın sure ve ayetten okumaya devam et
 - **Favoriler** — Beğenilen ayetleri kaydet, tek tıkla geri dön
@@ -72,6 +79,7 @@
 
 #### 🧭 Kıble Pusulası
 - **Canlı Manyetik Pusula** — GPS konumundan Kabe yönünü gösteren animasyonlu pusula
+- **Kesintisiz Çevrimdışı Mod** — ağ kullanılamadığında yön yerel olarak hesaplanır ve kullanıcı akışı kesilmez
 - **Hizalama Geri Bildirimi** — Kıbleye döndüğünde titreşim ve yeşil parlama efekti
 - **Paysage / Dikey Mod** — Her ekran boyutuna uyumlu duyarlı tasarım
 
@@ -91,6 +99,8 @@
 - **Altın Vurgu** — başlıklar, ince kenarlıklar ve aktif ikonlarda; asla dolgu olarak değil
 - **Space Grotesk** — önemli rakamlar için (saat, takvim tarihleri, Kıble dereceleri)
 - **Sade Okuma** — Kuran metni arkasında dingin bir zemin; akıcı kaydırma için uzun listelerde bulanıklık yoktur
+- **Birleşik Hareket Sistemi** — sayfa geçişleri, kartlar, listeler, diyaloglar ve alt paneller aynı merkezi süre ve eğrileri kullanır
+- **Performans Odaklı** — ses akışları yalnızca aktif oynatıcı tarafından dinlenir; Kuran içerik önbelleği LRU sınırıyla kontrol altında tutulur
 
 ### Kurulum
 
@@ -110,10 +120,11 @@ flutter run
 lib/
 ├── core/
 │   ├── api/              # HTTP servisi (Dio) — Diyanet + Kuran + Hadis API
+│   ├── audio/            # Arka plan oynatma, indirme ve sesli dinleme konumu
 │   ├── config/           # API anahtarları (gitignore'da)
 │   ├── hive/             # Veri modelleri ve yerel depolama (Hive)
 │   ├── notifications/    # Bildirim servisi (çok dilli)
-│   ├── theme/            # Açık/koyu temalar (AppTheme)
+│   ├── theme/            # Temalar + merkezi animasyon sistemi (AppTheme/AppMotion)
 │   ├── utils/            # Hicri dönüştürücü, yerelleştirilmiş adlar
 │   └── widgets/          # Paylaşılan widget'lar
 ├── features/
@@ -139,6 +150,8 @@ flutter test
 
 - **Hadis API servisi** — `.min.json → .json` fallback, timeout, hata yönetimi, dil repli, dereceler ve bölümlerin ayrıştırılması (mocktail)
 - **Güvenilirlik** — Hicri dönüşümü, namaz vakti ayrıştırma, yerelleştirme yardımcıları
+- **Kuran Güvenilirliği** — önbellek doğrulama ve temizleme, ses dosyası doğrulama, dinleme konumu ve kayıtlı içerik kurtarma
+- **Yön Hesaplamaları** — namaz takvimi doğrulama ve çevrimdışı Kıble açısı
 
 ### Android İzinleri
 
@@ -146,11 +159,16 @@ flutter test
 |---|---|
 | `INTERNET` | API üzerinden vakitleri ve Kuran verilerini almak için |
 | `ACCESS_FINE_LOCATION` | Kıble yönü ve otomatik şehir algılama için GPS konumu |
+| `ACCESS_COARSE_LOCATION` | Yaklaşık konum yedeği |
 | `VIBRATE` | Kıble hizalandığında titreşim |
 | `RECEIVE_BOOT_COMPLETED` | Yeniden başlatma sonrası bildirimleri yeniden planlamak için |
 | `POST_NOTIFICATIONS` | Bildirimleri göstermek için (Android 13+) |
 | `SCHEDULE_EXACT_ALARM` | Bildirimler için kesin alarmlar |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Arka planda bildirim güvenilirliği |
+| `WAKE_LOCK` | Arka planda ses oynatma ve indirme güvenilirliği |
+| `FOREGROUND_SERVICE` | Arka plan ses ve indirme servisleri için temel izin |
+| `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Uygulama arka plandayken Kuran oynatma |
+| `FOREGROUND_SERVICE_DATA_SYNC` | Kalıcı çevrimdışı Kuran indirmeleri |
 
 ---
 
@@ -165,6 +183,7 @@ flutter test
 #### 🕌 Prayer Times
 - **Official Diyanet Prayer Times** — Data fetched via API for all provinces and districts in Turkey
 - **Smart Notifications** — Configurable reminder 10, 20 or 30 minutes before each prayer + notification at the exact time
+- **Persistent Next-prayer Notification** — automatically keeps the next prayer and remaining time current, even when the app is closed
 - **Live Countdown** — Real-time timer to the next prayer
 - **City Selection** — All provinces and districts in Turkey; **automatic GPS location detection** ("Use my location")
 - **Offline Cache** — Data cached for access without an internet connection
@@ -178,6 +197,12 @@ flutter test
 - **114 Surahs** — Full Quran in Arabic (Scheherazade New font)
 - **Multi-language Translations** — Turkish, English and French
 - **Verse Audio Playback** — Listen to individual verses with reciter audio
+- **Complete Verse Player** — Surah and verse name, progress, elapsed/total time and a button that opens the currently playing verse
+- **Full-surah Player** — A separate player for listening to all 114 surahs as complete tracks
+- **Background Playback** — Audio continues with the phone locked or outside the app, with notification and lock-screen controls
+- **Automatic Queue** — The next surah starts automatically when the current one ends
+- **Offline Downloads** — Download one or multiple surahs with Wi-Fi-only mode, progress, pause/resume and deletion controls
+- **Resume Listening** — Restores the last reciter, surah and exact playback position; the list also returns to that surah
 - **Precise Verse Navigation** — Search (e.g. "2:255"), favorites and daily verse all scroll directly to the target verse
 - **Resume Reading** — Continues from the exact surah and verse where you left off
 - **Favorites** — Save verses and return to them with one tap
@@ -204,6 +229,7 @@ flutter test
 
 #### 🧭 Qibla Compass
 - **Live Magnetic Compass** — Animated compass pointing to the Kaaba from your GPS position
+- **Seamless Offline Mode** — Falls back to local direction calculation when the network is unavailable without interrupting the user
 - **Alignment Feedback** — Haptic vibration + green glow when facing the Qibla
 - **Responsive Layout** — Adapts to portrait and landscape orientations
 
@@ -223,6 +249,8 @@ flutter test
 - **Gold accent** — on titles, thin borders and active icons only; never as a fill
 - **Space Grotesk** — for important numerals (time, calendar dates, Qibla degrees)
 - **Sober reading** — a calm background behind the Quran text; no blur on scrolling lists to keep performance smooth
+- **Unified motion system** — page transitions, cards, lists, dialogs and bottom sheets share centralized timings and curves
+- **Performance-conscious** — audio streams are observed only by the active player and Quran content uses a bounded LRU cache
 
 ### Installation
 
@@ -242,10 +270,11 @@ flutter run
 lib/
 ├── core/
 │   ├── api/              # HTTP service (Dio) — Diyanet + Quran + Hadith API
+│   ├── audio/            # Background playback, downloads and listening resume
 │   ├── config/           # API keys (gitignored)
 │   ├── hive/             # Data models and local storage (Hive)
 │   ├── notifications/    # Notification service (localized)
-│   ├── theme/            # Light/dark themes (AppTheme)
+│   ├── theme/            # Themes + centralized motion system (AppTheme/AppMotion)
 │   ├── utils/            # Hijri converter, localized names
 │   └── widgets/          # Shared widgets
 ├── features/
@@ -271,6 +300,8 @@ flutter test
 
 - **Hadith API service** — `.min.json → .json` fallback, timeout, error handling, language fallback, grade & chapter parsing (mocktail)
 - **Reliability** — Hijri conversion, prayer-time parsing, localization utilities
+- **Quran reliability** — cache validation and eviction, audio-file validation, resume bookmark and stored-content recovery
+- **Navigation calculations** — prayer schedule validation and offline Qibla bearing
 
 ### Tech Stack
 
@@ -281,7 +312,8 @@ flutter test
 | [Hive](https://pub.dev/packages/hive) | Local database |
 | [Dio](https://pub.dev/packages/dio) | HTTP client |
 | [flutter_localizations + intl](https://docs.flutter.dev/ui/accessibility-and-internationalization/internationalization) | Internationalization (TR/EN/FR) |
-| [just_audio](https://pub.dev/packages/just_audio) | Verse-by-verse audio playback |
+| [just_audio](https://pub.dev/packages/just_audio) | Verse and full-surah audio playback |
+| [audio_service](https://pub.dev/packages/audio_service) | Background playback and lock-screen media controls |
 | [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications) | Scheduled (localized) notifications |
 | [home_widget](https://pub.dev/packages/home_widget) | Home-screen widgets (Android) |
 | [timezone](https://pub.dev/packages/timezone) | Timezone handling (Europe/Istanbul) |
@@ -325,11 +357,16 @@ flutter build apk --release
 |---|---|
 | `INTERNET` | Fetching prayer times and Quran data via API |
 | `ACCESS_FINE_LOCATION` | GPS location for Qibla direction and automatic city detection |
+| `ACCESS_COARSE_LOCATION` | Approximate-location fallback |
 | `VIBRATE` | Haptic feedback when aligned with Qibla |
 | `RECEIVE_BOOT_COMPLETED` | Reschedule notifications after device reboot |
 | `POST_NOTIFICATIONS` | Display notifications (Android 13+) |
 | `SCHEDULE_EXACT_ALARM` | Precise alarms for notifications |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Background notification reliability |
+| `WAKE_LOCK` | Reliable background audio playback and downloads |
+| `FOREGROUND_SERVICE` | Base permission for background audio and download services |
+| `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Quran playback while the app is in the background |
+| `FOREGROUND_SERVICE_DATA_SYNC` | Persistent offline Quran downloads |
 
 ---
 
@@ -344,6 +381,7 @@ flutter build apk --release
 #### 🕌 Horaires de prière
 - **Horaires officiels Diyanet** — données récupérées via API pour toutes les provinces et districts de Turquie
 - **Notifications intelligentes** — rappel configurable 10, 20 ou 30 minutes avant chaque prière + notification à l'heure exacte
+- **Notification persistante « prochaine prière »** — maintient automatiquement à jour la prochaine prière et le temps restant, même lorsque l'application est fermée
 - **Compte à rebours en direct** — minuterie en temps réel jusqu'à la prochaine prière
 - **Sélection de la ville** — toutes les provinces et districts de Turquie ; **détection automatique par GPS** (« Utiliser ma position »)
 - **Cache hors-ligne** — les données sont mises en cache pour un accès sans connexion
@@ -357,6 +395,12 @@ flutter build apk --release
 - **114 sourates** — texte arabe intégral (police Scheherazade New)
 - **Traductions multilingues** — turc, anglais et français
 - **Lecture audio des versets** — écoutez les versets avec la voix d'un récitant
+- **Lecteur de versets complet** — nom de la sourate et du verset, progression, temps écoulé/durée et bouton ouvrant directement le verset en cours
+- **Lecteur de sourates complètes** — lecteur séparé permettant d'écouter les 114 sourates sous forme de pistes complètes
+- **Lecture en arrière-plan** — l'audio continue lorsque le téléphone est verrouillé ou hors de l'application, avec commandes dans la notification et sur l'écran de verrouillage
+- **Enchaînement automatique** — la sourate suivante démarre à la fin de la sourate en cours
+- **Téléchargements hors-ligne** — téléchargez une ou plusieurs sourates avec option Wi-Fi, progression, pause/reprise et suppression
+- **Reprise de l'écoute** — restaure le dernier récitateur, la sourate et la position exacte ; la liste revient également sur cette sourate
 - **Navigation précise vers un verset** — la recherche (ex. « 2:255 »), les favoris et le verset du jour défilent directement jusqu'au verset cible
 - **Reprendre la lecture** — continue exactement depuis la sourate et le verset où vous vous étiez arrêté
 - **Favoris** — sauvegardez des versets et revenez-y en un tap
@@ -383,6 +427,7 @@ flutter build apk --release
 
 #### 🧭 Boussole Qibla
 - **Boussole magnétique en direct** — boussole animée pointant vers la Kaaba depuis votre position GPS
+- **Mode hors-ligne transparent** — bascule vers le calcul local de la direction lorsque le réseau est indisponible, sans interrompre l'utilisateur
 - **Retour haptique** — vibration + halo vert lorsque vous êtes orienté vers la Qibla
 - **Layout adaptatif** — fonctionne en portrait et paysage
 
@@ -402,6 +447,8 @@ flutter build apk --release
 - **Accent or** — sur les titres, fines bordures et icônes actives uniquement ; jamais en fond
 - **Space Grotesk** — pour les chiffres importants (heure, dates du calendrier, degrés Qibla)
 - **Lecture sobre** — fond calme derrière le texte du Coran ; pas de flou sur les listes qui défilent pour des performances fluides
+- **Animations harmonisées** — transitions de pages, cartes, listes, dialogues et panneaux utilisent des durées et courbes centralisées
+- **Performances maîtrisées** — les flux audio ne sont écoutés que par le lecteur actif et le cache du contenu coranique est limité avec une stratégie LRU
 
 ### Installation
 
@@ -421,10 +468,11 @@ flutter run
 lib/
 ├── core/
 │   ├── api/              # Service HTTP (Dio) — API Diyanet + Coran + Hadith
+│   ├── audio/            # Lecture en arrière-plan, téléchargements et reprise audio
 │   ├── config/           # Clés API (gitignored)
 │   ├── hive/             # Modèles de données et persistance locale (Hive)
 │   ├── notifications/    # Service de notifications (localisé)
-│   ├── theme/            # Thèmes clair/sombre (AppTheme)
+│   ├── theme/            # Thèmes + animations centralisées (AppTheme/AppMotion)
 │   ├── utils/            # Convertisseur hijri, noms localisés
 │   └── widgets/          # Widgets partagés
 ├── features/
@@ -450,6 +498,8 @@ flutter test
 
 - **Service API Hadith** — repli `.min.json → .json`, timeout, gestion d'erreurs, repli de langue, parsing des grades et chapitres (mocktail)
 - **Fiabilité** — conversion hijri, parsing des horaires de prière, utilitaires de localisation
+- **Fiabilité du Coran** — validation et éviction du cache, validation des fichiers audio, reprise d'écoute et récupération du contenu stocké
+- **Calculs de navigation** — validation des calendriers de prière et direction Qibla hors-ligne
 
 ### Stack technique
 
@@ -460,7 +510,8 @@ flutter test
 | [Hive](https://pub.dev/packages/hive) | Base de données locale |
 | [Dio](https://pub.dev/packages/dio) | Client HTTP |
 | [flutter_localizations + intl](https://docs.flutter.dev/ui/accessibility-and-internationalization/internationalization) | Internationalisation (TR/EN/FR) |
-| [just_audio](https://pub.dev/packages/just_audio) | Lecture audio verset par verset |
+| [just_audio](https://pub.dev/packages/just_audio) | Lecture audio par verset et par sourate complète |
+| [audio_service](https://pub.dev/packages/audio_service) | Lecture en arrière-plan et contrôles sur l'écran verrouillé |
 | [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications) | Notifications planifiées (localisées) |
 | [home_widget](https://pub.dev/packages/home_widget) | Widgets d'écran d'accueil (Android) |
 | [timezone](https://pub.dev/packages/timezone) | Gestion du fuseau horaire (Europe/Istanbul) |
@@ -504,11 +555,16 @@ flutter build apk --release
 |---|---|
 | `INTERNET` | Récupération des horaires et des données Coran via API |
 | `ACCESS_FINE_LOCATION` | Position GPS pour la Qibla et la détection automatique de la ville |
+| `ACCESS_COARSE_LOCATION` | Repli sur une position approximative |
 | `VIBRATE` | Retour haptique quand la Qibla est alignée |
 | `RECEIVE_BOOT_COMPLETED` | Replanification des notifications après redémarrage |
 | `POST_NOTIFICATIONS` | Affichage des notifications (Android 13+) |
 | `SCHEDULE_EXACT_ALARM` | Alarmes précises pour les notifications |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Fiabilité des notifications en arrière-plan |
+| `WAKE_LOCK` | Fiabilité de la lecture audio et des téléchargements en arrière-plan |
+| `FOREGROUND_SERVICE` | Autorisation de base des services audio et de téléchargement en arrière-plan |
+| `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Lecture du Coran lorsque l'application est en arrière-plan |
+| `FOREGROUND_SERVICE_DATA_SYNC` | Téléchargements persistants des sourates hors-ligne |
 
 ---
 

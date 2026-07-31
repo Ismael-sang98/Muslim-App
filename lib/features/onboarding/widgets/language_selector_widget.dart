@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 
 class LanguageSelectorWidget extends StatelessWidget {
@@ -27,8 +28,8 @@ class LanguageSelectorWidget extends StatelessWidget {
         onTap();
       },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOut,
+        duration: AppMotion.standard,
+        curve: AppMotion.curve,
         width: 100,
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
         decoration: BoxDecoration(
@@ -52,8 +53,7 @@ class LanguageSelectorWidget extends StatelessWidget {
               label,
               style: GoogleFonts.poppins(
                 fontSize: 13,
-                fontWeight:
-                    isSelected ? FontWeight.w600 : FontWeight.w300,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w300,
                 color: Colors.white,
               ),
               textAlign: TextAlign.center,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/notifications/notification_service.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../home/home_provider.dart';
 import '../settings_provider.dart';
@@ -59,15 +60,16 @@ class NotificationToggleTile extends ConsumerWidget {
         children: [
           // Icon bubble
           AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
+            duration: AppMotion.standard,
+            curve: AppMotion.curve,
             width: 42,
             height: 42,
             decoration: BoxDecoration(
               color: isEnabled
                   ? color.withValues(alpha: isDark ? 0.22 : 0.13)
                   : isDark
-                      ? Colors.white.withValues(alpha: 0.05)
-                      : Colors.grey.withValues(alpha: 0.08),
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.grey.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
@@ -75,8 +77,8 @@ class NotificationToggleTile extends ConsumerWidget {
               color: isEnabled
                   ? color
                   : isDark
-                      ? Colors.white30
-                      : Colors.grey.shade400,
+                  ? Colors.white30
+                  : Colors.grey.shade400,
               size: 20,
             ),
           ),

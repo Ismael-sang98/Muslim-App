@@ -9,6 +9,12 @@ import '../hive/models/horaires_jour_model.dart';
 import '../utils/localized_names.dart';
 import '../../l10n/app_localizations.dart';
 
+typedef _UpcomingPrayer = ({
+  String key,
+  String time,
+  tz.TZDateTime scheduledAt,
+});
+
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -17,10 +23,13 @@ class NotificationService {
   static const String _channelName = 'Namaz Bildirimleri';
 
   static const String _persistentChannelId = 'prayer_persistent';
-  static const String _persistentChannelName = 'Sonraki Namaz';
   static const int _persistentId = 999999;
+  static String? _persistentChannelLanguage;
 
   static const _batteryChannel = MethodChannel('namaz_vakti/battery');
+  static const _persistentNotificationChannel = MethodChannel(
+    'namaz_vakti/persistent_notification',
+  );
 
   static Future<void> init() async {
     const androidSettings = AndroidInitializationSettings(
@@ -38,8 +47,10 @@ class NotificationService {
     // Crée les canaux Android explicitement dès le démarrage
     // → visibles dans Paramètres > Notifications dès le premier lancement
     if (Platform.isAndroid) {
-      final impl = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final impl = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       await impl?.createNotificationChannel(
         const AndroidNotificationChannel(
           _channelId,
@@ -49,16 +60,32 @@ class NotificationService {
           enableVibration: true,
         ),
       );
-      await impl?.createNotificationChannel(
-        const AndroidNotificationChannel(
-          _persistentChannelId,
-          _persistentChannelName,
-          importance: Importance.low,
-          playSound: false,
-          enableVibration: false,
-        ),
-      );
+      await _ensurePersistentChannel();
     }
+  }
+
+  static Future<void> _ensurePersistentChannel() async {
+    if (!Platform.isAndroid) return;
+    final settings = HiveService.getOrCreateSettings();
+    if (_persistentChannelLanguage == settings.langue) return;
+
+    final l10n = _l10n;
+    final impl = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    await impl?.createNotificationChannel(
+      AndroidNotificationChannel(
+        _persistentChannelId,
+        l10n.persistentChannelName,
+        description: l10n.persistentChannelDescription,
+        importance: Importance.low,
+        playSound: false,
+        enableVibration: false,
+        showBadge: false,
+      ),
+    );
+    _persistentChannelLanguage = settings.langue;
   }
 
   static Future<bool> requestPermission() async {
@@ -179,10 +206,15 @@ class NotificationService {
 
         // IDs unique par année/mois/jour/prière — dernier chiffre 0=rappel 1=heure exacte
         final baseId =
-            (year % 100) * 100000 + month * 10000 + day * 100 + prayerIndex * 10;
+            (year % 100) * 100000 +
+            month * 10000 +
+            day * 100 +
+            prayerIndex * 10;
 
         // Reminder notification (X minutes before)
-        final reminderTz = prayerTz.subtract(Duration(minutes: minutesAvantRappel));
+        final reminderTz = prayerTz.subtract(
+          Duration(minutes: minutesAvantRappel),
+        );
         if (reminderTz.isAfter(nowTz)) {
           try {
             await _plugin.zonedSchedule(
@@ -269,46 +301,62 @@ class NotificationService {
   }
 
   static Future<void> updatePersistentNotification(
-      List<HorairesJourModel> horaires) async {
+    List<HorairesJourModel> horaires,
+  ) async {
     if (!Platform.isAndroid) return;
 
-    final now = DateTime.now();
-    final todayStr =
-        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-
-    HorairesJourModel? today;
-    try {
-      today = horaires.firstWhere((h) => h.date == todayStr);
-    } catch (_) {
+    final istanbulTz = tz.getLocation('Europe/Istanbul');
+    final now = tz.TZDateTime.now(istanbulTz);
+    final upcoming = _upcomingPrayers(horaires, now: now, location: istanbulTz);
+    if (upcoming.isEmpty) {
+      try {
+        await _persistentNotificationChannel.invokeMethod<void>('clear');
+      } catch (_) {
+        await _plugin.cancel(_persistentId);
+      }
       return;
     }
 
-    final reference = DateTime(now.year, now.month, now.day);
-    String? nextKey;
-    String? nextTime;
-
-    for (final key in HorairesJourModel.prayerKeys) {
-      final dt = today.timeAsDateTime(key, reference);
-      if (dt.isAfter(now)) {
-        nextKey = key;
-        nextTime = today.timeForPrayer(key);
-        break;
-      }
-    }
-
-    nextKey ??= 'imsak';
-    nextTime ??= today.imsak;
-
     final l10n = _l10n;
+    final settings = HiveService.getOrCreateSettings();
+    final next = upcoming.first;
+    final duration = _formatRemaining(next.scheduledAt.difference(now), l10n);
+    final city = settings.villeNom.trim();
+    final body = city.isEmpty
+        ? l10n.persistentTimeRemaining(duration)
+        : '${l10n.persistentTimeRemaining(duration)}  •  $city';
+    await _ensurePersistentChannel();
+
+    try {
+      await _persistentNotificationChannel.invokeMethod<void>('sync', {
+        'entries': [
+          for (final prayer in upcoming)
+            {
+              'title': '🕌 ${prayerName(l10n, prayer.key)}  •  ${prayer.time}',
+              'scheduledAtMillis': prayer.scheduledAt.millisecondsSinceEpoch,
+            },
+        ],
+        'city': city,
+        'channelName': l10n.persistentChannelName,
+        'channelDescription': l10n.persistentChannelDescription,
+      });
+      return;
+    } catch (error) {
+      developer.log(
+        'Native persistent notification unavailable; using Flutter fallback',
+        error: error,
+        name: 'NotificationService',
+      );
+    }
 
     await _plugin.show(
       _persistentId,
-      '🕌 ${prayerName(l10n, nextKey)} — $nextTime',
-      l10n.nextPrayer,
-      const NotificationDetails(
+      '🕌 ${prayerName(l10n, next.key)}  •  ${next.time}',
+      body,
+      NotificationDetails(
         android: AndroidNotificationDetails(
           _persistentChannelId,
-          _persistentChannelName,
+          l10n.persistentChannelName,
           importance: Importance.low,
           priority: Priority.low,
           ongoing: true,
@@ -316,23 +364,83 @@ class NotificationService {
           showWhen: false,
           playSound: false,
           enableVibration: false,
-          icon: '@mipmap/ic_launcher',
+          silent: true,
+          onlyAlertOnce: true,
+          channelShowBadge: false,
+          color: const Color(0xFF2EA85D),
+          icon: 'ic_notification_mosque',
+          category: AndroidNotificationCategory.event,
         ),
       ),
     );
   }
 
+  static List<_UpcomingPrayer> _upcomingPrayers(
+    List<HorairesJourModel> horaires, {
+    required tz.TZDateTime now,
+    required tz.Location location,
+  }) {
+    final upcoming = <_UpcomingPrayer>[];
+
+    for (final schedule in horaires) {
+      final dateParts = schedule.date.split('-');
+      if (dateParts.length != 3) continue;
+      final year = int.tryParse(dateParts[0]);
+      final month = int.tryParse(dateParts[1]);
+      final day = int.tryParse(dateParts[2]);
+      if (year == null || month == null || day == null) continue;
+
+      for (final key in HorairesJourModel.prayerKeys) {
+        final time = schedule.timeForPrayer(key);
+        final timeParts = time.split(':');
+        if (timeParts.length != 2) continue;
+        final hour = int.tryParse(timeParts[0]);
+        final minute = int.tryParse(timeParts[1]);
+        if (hour == null || minute == null) continue;
+        if (hour < 0 || hour > 23 || minute < 0 || minute > 59) continue;
+
+        final scheduledAt = tz.TZDateTime(
+          location,
+          year,
+          month,
+          day,
+          hour,
+          minute,
+        );
+        if (!scheduledAt.isAfter(now)) continue;
+        upcoming.add((key: key, time: time, scheduledAt: scheduledAt));
+      }
+    }
+
+    upcoming.sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
+    return upcoming;
+  }
+
+  static String _formatRemaining(Duration remaining, AppLocalizations l10n) {
+    final totalMinutes = ((remaining.inSeconds + 59) ~/ 60).clamp(0, 1440);
+    final hours = totalMinutes ~/ 60;
+    final minutes = totalMinutes % 60;
+    if (hours > 0) {
+      return l10n.persistentDurationHoursMinutes(hours, minutes);
+    }
+    return l10n.persistentDurationMinutes(minutes);
+  }
+
   static Future<bool> canScheduleExactAlarms() async {
     if (!Platform.isAndroid) return true;
-    final impl = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final impl = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     return await impl?.canScheduleExactNotifications() ?? false;
   }
 
   static Future<void> requestExactAlarmPermission() async {
     if (!Platform.isAndroid) return;
-    final impl = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final impl = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     await impl?.requestExactAlarmsPermission();
   }
 

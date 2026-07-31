@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_motion.dart';
 import '../onboarding_provider.dart';
 
 class ProvinceSelectorWidget extends ConsumerStatefulWidget {
@@ -37,14 +38,11 @@ class _ProvinceSelectorWidgetState
       onTap: () => _showPicker(context, villesAsync),
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           border: Border.all(
-              color: Theme.of(context)
-                  .colorScheme
-                  .outline
-                  .withValues(alpha: 0.4)),
+            color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.4),
+          ),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -57,10 +55,9 @@ class _ProvinceSelectorWidgetState
                 style: TextStyle(
                   fontSize: 15,
                   color: widget.selectedName == null
-                      ? Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.5)
+                      ? Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.5)
                       : null,
                 ),
               ),
@@ -76,6 +73,7 @@ class _ProvinceSelectorWidgetState
     _searchController.clear();
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: AppMotion.modalStyle,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -86,23 +84,24 @@ class _ProvinceSelectorWidgetState
         async: async,
         itemBuilder: (villesAsync) {
           return villesAsync.when(
-            loading: () =>
-                [const Center(child: CircularProgressIndicator())],
+            loading: () => [const Center(child: CircularProgressIndicator())],
             error: (e, _) => [Center(child: Text('Hata: $e'))],
             data: (villes) {
-              final query =
-                  _searchController.text.toLowerCase();
+              final query = _searchController.text.toLowerCase();
               final filtered = villes.provinces
-                  .where((p) =>
-                      p.nom.toLowerCase().contains(query))
+                  .where((p) => p.nom.toLowerCase().contains(query))
                   .toList();
-              return filtered.map((p) => ListTile(
-                    title: Text(p.nom),
-                    onTap: () {
-                      widget.onSelected(p.id, p.nom);
-                      Navigator.pop(context);
-                    },
-                  )).toList();
+              return filtered
+                  .map(
+                    (p) => ListTile(
+                      title: Text(p.nom),
+                      onTap: () {
+                        widget.onSelected(p.id, p.nom);
+                        Navigator.pop(context);
+                      },
+                    ),
+                  )
+                  .toList();
             },
           );
         },
@@ -146,36 +145,29 @@ class _DistrictSelectorWidgetState
     final isEnabled = widget.provinceId != null;
 
     return InkWell(
-      onTap:
-          isEnabled ? () => _showPicker(context, villesAsync) : null,
+      onTap: isEnabled ? () => _showPicker(context, villesAsync) : null,
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           border: Border.all(
             color: isEnabled
-                ? Theme.of(context)
-                    .colorScheme
-                    .outline
-                    .withValues(alpha: 0.4)
-                : Theme.of(context)
-                    .colorScheme
-                    .outline
-                    .withValues(alpha: 0.2),
+                ? Theme.of(context).colorScheme.outline.withValues(alpha: 0.4)
+                : Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
           ),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
-            Icon(Icons.pin_drop,
-                size: 20,
-                color: isEnabled
-                    ? null
-                    : Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.3)),
+            Icon(
+              Icons.pin_drop,
+              size: 20,
+              color: isEnabled
+                  ? null
+                  : Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.3),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -183,21 +175,21 @@ class _DistrictSelectorWidgetState
                 style: TextStyle(
                   fontSize: 15,
                   color: !isEnabled || widget.selectedName == null
-                      ? Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.4)
+                      ? Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.4)
                       : null,
                 ),
               ),
             ),
-            Icon(Icons.arrow_drop_down,
-                color: isEnabled
-                    ? null
-                    : Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.3)),
+            Icon(
+              Icons.arrow_drop_down,
+              color: isEnabled
+                  ? null
+                  : Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.3),
+            ),
           ],
         ),
       ),
@@ -208,6 +200,7 @@ class _DistrictSelectorWidgetState
     _searchController.clear();
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: AppMotion.modalStyle,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -218,28 +211,28 @@ class _DistrictSelectorWidgetState
         async: async,
         itemBuilder: (villesAsync) {
           return villesAsync.when(
-            loading: () =>
-                [const Center(child: CircularProgressIndicator())],
+            loading: () => [const Center(child: CircularProgressIndicator())],
             error: (e, _) => [Center(child: Text('Hata: $e'))],
             data: (villes) {
               final province = villes.provinces.firstWhere(
                 (p) => p.id == widget.provinceId,
-                orElse: () => const Province(
-                    id: '', nom: '', districts: []),
+                orElse: () => const Province(id: '', nom: '', districts: []),
               );
-              final query =
-                  _searchController.text.toLowerCase();
+              final query = _searchController.text.toLowerCase();
               final filtered = province.districts
-                  .where((d) =>
-                      d.nom.toLowerCase().contains(query))
+                  .where((d) => d.nom.toLowerCase().contains(query))
                   .toList();
-              return filtered.map((d) => ListTile(
-                    title: Text(d.nom),
-                    onTap: () {
-                      widget.onSelected(d.id, d.nom);
-                      Navigator.pop(context);
-                    },
-                  )).toList();
+              return filtered
+                  .map(
+                    (d) => ListTile(
+                      title: Text(d.nom),
+                      onTap: () {
+                        widget.onSelected(d.id, d.nom);
+                        Navigator.pop(context);
+                      },
+                    ),
+                  )
+                  .toList();
             },
           );
         },

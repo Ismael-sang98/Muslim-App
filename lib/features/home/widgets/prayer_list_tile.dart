@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/localized_names.dart';
 import '../../../l10n/app_localizations.dart';
@@ -21,7 +22,8 @@ class PrayerListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
+      duration: AppMotion.standard,
+      curve: AppMotion.curve,
       height: 55,
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
       decoration: BoxDecoration(
@@ -69,5 +71,4 @@ class PrayerListTile extends StatelessWidget {
     }
     return t;
   }
-
 }

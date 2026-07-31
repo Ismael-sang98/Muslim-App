@@ -146,7 +146,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get noDataOffline =>
-      'Çevrimdışı veri yok. Lütfen internet bağlantısını kontrol edin.';
+      'Namaz vakitleri geçici olarak kullanılamıyor. Otomatik güncelleme sürüyor.';
 
   @override
   String get dataUpdated => 'Veriler güncellendi';
@@ -314,6 +314,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get grantPermission => 'İzin Ver';
+
+  @override
+  String get openSettings => 'Ayarları Aç';
+
+  @override
+  String get qiblaLocationUnavailable =>
+      'Güvenilir konumunuz alınamadı. Açık bir alanda tekrar deneyin.';
+
+  @override
+  String get qiblaLastKnownLocationWarning =>
+      'Son bilinen konum kullanılıyor. Yön yaklaşık olabilir.';
 
   @override
   String get noMagnetometer => 'Bu cihazda manyetometre sensörü bulunamadı.';
@@ -494,6 +505,27 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get persistentChannelName => 'Sonraki Namaz';
+
+  @override
+  String get persistentChannelDescription => 'Sonraki namaz vaktini gösterir';
+
+  @override
+  String persistentTimeRemaining(String duration) {
+    return '$duration kaldı';
+  }
+
+  @override
+  String persistentDurationHoursMinutes(int hours, int minutes) {
+    return '$hours sa $minutes dk';
+  }
+
+  @override
+  String persistentDurationMinutes(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
   String notifReminderTitle(String prayer) {
     return '🕌 $prayer Vakti';
   }
@@ -511,5 +543,193 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String notifAtTimeBody(String prayer) {
     return '$prayer namazının vakti geldi';
+  }
+
+  @override
+  String audioVerse(int number) {
+    return 'Ayet $number';
+  }
+
+  @override
+  String get openCurrentVerse => 'Dinlenen ayeti aç';
+
+  @override
+  String get quranAudio => 'Kur\'an Sesi';
+
+  @override
+  String get resumeListening => 'Son dinlemeye devam et';
+
+  @override
+  String get fullSurahRecitation => 'Surelerin tam sesli okuması';
+
+  @override
+  String get audioUnavailable => 'Bu okuyucu için mevcut değil';
+
+  @override
+  String get downloadForOffline => 'Çevrimdışı dinlemek için indir';
+
+  @override
+  String get cancelDownload => 'İndirmeyi iptal et';
+
+  @override
+  String downloadProgress(int percent) {
+    return 'İndiriliyor · %$percent';
+  }
+
+  @override
+  String get availableOffline => 'Çevrimdışı kullanılabilir';
+
+  @override
+  String get deleteDownload => 'İndirilen dosyayı sil';
+
+  @override
+  String downloadComplete(String surah) {
+    return '$surah indirildi';
+  }
+
+  @override
+  String get downloadFailed =>
+      'İndirme başarısız oldu. Bağlantınızı kontrol edin.';
+
+  @override
+  String get downloadDeleted => 'İndirilen dosya silindi';
+
+  @override
+  String get deleteDownloadedSurahTitle => 'İndirilen sure silinsin mi?';
+
+  @override
+  String deleteDownloadedSurahMessage(String surah) {
+    return '$surah için indirilen ses dosyası cihazdan silinecek.';
+  }
+
+  @override
+  String get delete => 'Sil';
+
+  @override
+  String get manageDownloads => 'İndirmeleri yönet';
+
+  @override
+  String get quranDownloads => 'Kur\'an İndirmeleri';
+
+  @override
+  String get wifiOnlyDownloads => 'Yalnızca Wi-Fi ile indir';
+
+  @override
+  String get wifiOnlyDownloadsDescription => 'Mobil veri kullanımını önler';
+
+  @override
+  String get selectAll => 'Tümünü seç';
+
+  @override
+  String get deselectAll => 'Seçimi kaldır';
+
+  @override
+  String selectedSurahsCount(int count) {
+    return '$count sure seçildi';
+  }
+
+  @override
+  String get confirmBatchDownloadTitle => 'İndirme başlatılsın mı?';
+
+  @override
+  String confirmBatchDownloadMessage(int count, String size) {
+    return '$count sure indirilecek. Tahmini boyut: $size.';
+  }
+
+  @override
+  String get startDownload => 'Başlat';
+
+  @override
+  String get wifiRequiredForDownloads =>
+      'Wi-Fi bağlantısı gerekli. Bağlandıktan sonra tekrar deneyin.';
+
+  @override
+  String get deleteAllDownloads => 'Tüm indirmeleri sil';
+
+  @override
+  String get confirmDeleteAllDownloads =>
+      'Bu okuyucu için indirilen tüm sureler cihazdan silinecek.';
+
+  @override
+  String get allDownloadsDeleted => 'Tüm indirmeler silindi';
+
+  @override
+  String downloadedSurahsCount(int count) {
+    return '$count sure çevrimdışı';
+  }
+
+  @override
+  String storageUsed(String size) {
+    return 'Kullanılan alan: $size';
+  }
+
+  @override
+  String get allSurahs => 'Tümü';
+
+  @override
+  String get downloaded => 'İndirilenler';
+
+  @override
+  String get notDownloaded => 'İndirilmeyenler';
+
+  @override
+  String get downloadingNow => 'Şimdi indiriliyor';
+
+  @override
+  String estimatedSize(String size) {
+    return 'Tahmini boyut: $size';
+  }
+
+  @override
+  String get download => 'İndir';
+
+  @override
+  String get downloadQueue => 'İndirme sırası';
+
+  @override
+  String downloadQueueCompleted(int count) {
+    return '$count sure indirildi';
+  }
+
+  @override
+  String get waitingForWifi => 'Wi-Fi bağlantısı bekleniyor';
+
+  @override
+  String get downloadPausedAfterError =>
+      'İndirme duraklatıldı — tekrar deneyin';
+
+  @override
+  String get downloadQueuePaused => 'İndirme sırası duraklatıldı';
+
+  @override
+  String batchDownloadCount(int completed, int total) {
+    return '$completed/$total tamamlandı';
+  }
+
+  @override
+  String get pauseDownloads => 'İndirmeleri duraklat';
+
+  @override
+  String get resumeDownloads => 'İndirmelere devam et';
+
+  @override
+  String get cancelAllDownloads => 'Tüm indirmeleri iptal et';
+
+  @override
+  String get loading => 'Yükleniyor…';
+
+  @override
+  String get close => 'Kapat';
+
+  @override
+  String get downloadNotificationChannelDescription =>
+      'Arka planda çevrimdışı Kur\'an sesi indirmeleri';
+
+  @override
+  String get downloadsCompletedNotification => 'Seçilen sureler indirildi';
+
+  @override
+  String insufficientStorageForDownloads(String required, String available) {
+    return 'Yeterli alan yok. Gerekli: $required, kullanılabilir: $available.';
   }
 }

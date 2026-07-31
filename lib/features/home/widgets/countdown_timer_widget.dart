@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../home_provider.dart';
 import '../../settings/settings_provider.dart';
@@ -76,9 +77,14 @@ class _CountdownTimerWidgetState extends ConsumerState<CountdownTimerWidget> {
         ),
         child: Center(
           child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            transitionBuilder: (child, anim) =>
-                FadeTransition(opacity: anim, child: child),
+            duration: AppMotion.standard,
+            switchInCurve: AppMotion.curve,
+            switchOutCurve: AppMotion.exitCurve,
+            transitionBuilder: (child, animation) =>
+                AppMotion.fadeScaleTransition(
+                  animation: animation,
+                  child: child,
+                ),
             child: Text(
               timeStr,
               key: ValueKey(timeStr),

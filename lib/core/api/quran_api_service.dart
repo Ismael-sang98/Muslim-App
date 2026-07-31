@@ -7,14 +7,14 @@ class QuranApiService {
   final Dio _dio;
 
   QuranApiService()
-      : _dio = Dio(
-          BaseOptions(
-            baseUrl: QuranConfig.baseUrl,
-            connectTimeout: const Duration(seconds: 10),
-            receiveTimeout: const Duration(seconds: 15),
-            headers: {'X-Auth-Token': QuranConfig.apiKey},
-          ),
-        );
+    : _dio = Dio(
+        BaseOptions(
+          baseUrl: QuranConfig.baseUrl,
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 15),
+          headers: {'X-Auth-Token': QuranConfig.apiKey},
+        ),
+      );
 
   Future<List<Map<String, dynamic>>> fetchChapters() async {
     try {
@@ -33,7 +33,8 @@ class QuranApiService {
       final response = await _dio.get(
         '/verses/by_chapter/$chapterId',
         queryParameters: {
-          'translations': '${QuranConfig.trId},${QuranConfig.frId},${QuranConfig.enId}',
+          'translations':
+              '${QuranConfig.trId},${QuranConfig.frId},${QuranConfig.enId}',
           'fields': 'text_uthmani,verse_key',
           'per_page': 300,
         },
@@ -52,7 +53,8 @@ class QuranApiService {
       final response = await _dio.get(
         '/verses/random',
         queryParameters: {
-          'translations': '${QuranConfig.trId},${QuranConfig.frId},${QuranConfig.enId}',
+          'translations':
+              '${QuranConfig.trId},${QuranConfig.frId},${QuranConfig.enId}',
           'fields': 'text_uthmani,verse_key',
         },
       );
@@ -63,15 +65,57 @@ class QuranApiService {
     }
   }
 
-  Future<String?> fetchSurahAudioUrl(int chapterId, {int recitationId = 7}) async {
+  Future<List<Map<String, dynamic>>> fetchChapterReciters({
+    String language = 'en',
+  }) async {
     try {
       final response = await _dio.get(
-        '/chapter_recitations/$recitationId',
-        queryParameters: {'chapter_number': chapterId},
+        '/resources/chapter_reciters',
+        queryParameters: {'language': language},
       );
-      final files = response.data['audio_files'] as List? ?? [];
-      if (files.isEmpty) return null;
-      return files.first['audio_url'] as String?;
+      return (response.data['reciters'] as List? ?? [])
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+    } on DioException {
+      // The legacy api.quran.com resource endpoint can return an HTML 503
+      // while its compatible qari catalogue and chapter files remain online.
+      try {
+        final response = await _dio.get('/audio/qaris');
+        final data = response.data;
+        if (data is! List) throw const FormatException();
+        return data
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      } on DioException catch (fallbackError) {
+        _handleDioError(fallbackError);
+      }
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchChapterAudioFiles(
+    int chapterReciterId,
+  ) async {
+    try {
+      final response = await _dio.get('/chapter_recitations/$chapterReciterId');
+      return (response.data['audio_files'] as List? ?? [])
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+    } on DioException catch (e) {
+      _handleDioError(e);
+    }
+  }
+
+  Future<String?> fetchSurahAudioUrl(
+    int chapterId, {
+    required int chapterReciterId,
+  }) async {
+    try {
+      final response = await _dio.get(
+        '/chapter_recitations/$chapterReciterId/$chapterId',
+      );
+      final audioFile = response.data['audio_file'] as Map?;
+      return audioFile?['audio_url'] as String?;
     } on DioException catch (e) {
       _handleDioError(e);
     }
@@ -88,7 +132,10 @@ class QuranApiService {
     }
   }
 
-  Future<Map<String, String>> fetchChapterAudio(int chapterId, {int recitationId = 7}) async {
+  Future<Map<String, String>> fetchChapterAudio(
+    int chapterId, {
+    int recitationId = 7,
+  }) async {
     try {
       const cdnBase = 'https://verses.quran.com/';
       final response = await _dio.get(
@@ -105,7 +152,10 @@ class QuranApiService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> search(String query, int translationId) async {
+  Future<List<Map<String, dynamic>>> search(
+    String query,
+    int translationId,
+  ) async {
     try {
       final response = await _dio.get(
         '/search',
@@ -117,9 +167,7 @@ class QuranApiService {
       );
       final data = response.data as Map<String, dynamic>;
       final results = data['search']?['results'] as List? ?? [];
-      return results
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList();
+      return results.map((e) => Map<String, dynamic>.from(e as Map)).toList();
     } on DioException catch (e) {
       _handleDioError(e);
     }

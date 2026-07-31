@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/api/hadith_api_service.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/blob_background.dart';
 import '../../core/widgets/glass_card.dart';
@@ -73,45 +74,47 @@ class _HadithDetailScreenState extends ConsumerState<HadithDetailScreen> {
         children: [
           const Positioned.fill(child: BlobBackground()),
           SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            _DetailHeader(
-              collectionName: widget.collectionName,
-              position: _currentIndex + 1,
-              total: widget.hadiths.length,
-            ),
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: widget.hadiths.length,
-                onPageChanged: (i) {
-                  setState(() => _currentIndex = i);
-                  _saveProgress();
-                },
-                itemBuilder: (_, i) => _DetailPage(
-                  item: widget.hadiths[i],
-                  edition: widget.edition,
+            bottom: false,
+            child: Column(
+              children: [
+                _DetailHeader(
                   collectionName: widget.collectionName,
-                  sectionName: widget._sectionNameFor(widget.hadiths[i].number),
+                  position: _currentIndex + 1,
+                  total: widget.hadiths.length,
                 ),
-              ),
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: widget.hadiths.length,
+                    onPageChanged: (i) {
+                      setState(() => _currentIndex = i);
+                      _saveProgress();
+                    },
+                    itemBuilder: (_, i) => _DetailPage(
+                      item: widget.hadiths[i],
+                      edition: widget.edition,
+                      collectionName: widget.collectionName,
+                      sectionName: widget._sectionNameFor(
+                        widget.hadiths[i].number,
+                      ),
+                    ),
+                  ),
+                ),
+                _DetailNavBar(
+                  hasPrev: _currentIndex > 0,
+                  hasNext: _currentIndex < widget.hadiths.length - 1,
+                  onPrev: () => _pageController.previousPage(
+                    duration: AppMotion.page,
+                    curve: AppMotion.emphasizedCurve,
+                  ),
+                  onNext: () => _pageController.nextPage(
+                    duration: AppMotion.page,
+                    curve: AppMotion.emphasizedCurve,
+                  ),
+                ),
+              ],
             ),
-            _DetailNavBar(
-              hasPrev: _currentIndex > 0,
-              hasNext: _currentIndex < widget.hadiths.length - 1,
-              onPrev: () => _pageController.previousPage(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOut,
-              ),
-              onNext: () => _pageController.nextPage(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOut,
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
         ],
       ),
     );
@@ -190,6 +193,7 @@ class _DetailPage extends ConsumerWidget {
   void _openFontSizeSheet(BuildContext context, WidgetRef ref) {
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: AppMotion.modalStyle,
       backgroundColor: AppTheme.darkGreen,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -262,148 +266,148 @@ class _DetailPage extends ConsumerWidget {
         borderColor: Colors.white.withValues(alpha: 0.16),
         padding: const EdgeInsets.all(20),
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.primaryGreen.withValues(alpha: 0.50),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '${item.number}',
+                        style: GoogleFonts.poppins(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.lightWhite,
+                        ),
+                      ),
                     ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryGreen.withValues(alpha: 0.50),
-                      borderRadius: BorderRadius.circular(8),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      tooltip: 'Yazı boyutu',
+                      icon: const Icon(
+                        Icons.format_size_rounded,
+                        color: Colors.white,
+                      ),
+                      onPressed: () => _openFontSizeSheet(context, ref),
                     ),
-                    child: Text(
-                      '${item.number}',
-                      style: GoogleFonts.poppins(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.lightWhite,
+                  ],
+                ),
+                if (item.grade.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.lightGreen.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        item.grade,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: AppTheme.lightGreen,
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    tooltip: 'Yazı boyutu',
-                    icon: const Icon(
-                      Icons.format_size_rounded,
-                      color: Colors.white,
+                ],
+              ],
+            ),
+            if (sectionName != null && sectionName!.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Icon(
+                    Icons.menu_book_rounded,
+                    size: 14,
+                    color: AppTheme.accentOrange,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      sectionName!,
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.accentOrange,
+                      ),
                     ),
-                    onPressed: () => _openFontSizeSheet(context, ref),
                   ),
                 ],
               ),
-              if (item.grade.isNotEmpty) ...[
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.lightGreen.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      item.grade,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.poppins(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        color: AppTheme.lightGreen,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
             ],
-          ),
-          if (sectionName != null && sectionName!.isNotEmpty) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 20),
+            SelectableText(
+              item.text,
+              textAlign: TextAlign.justify,
+              style: GoogleFonts.poppins(
+                fontSize: fontSize + 1,
+                height: 1.7,
+                color: Colors.white.withValues(alpha: 0.92),
+              ),
+            ),
+            const SizedBox(height: 28),
             Row(
               children: [
-                Icon(
-                  Icons.menu_book_rounded,
-                  size: 14,
-                  color: AppTheme.accentOrange,
+                _ActionButton(
+                  icon: isFav ? Icons.star_rounded : Icons.star_border_rounded,
+                  label: isFav
+                      ? AppLocalizations.of(context).favorited
+                      : AppLocalizations.of(context).favorite,
+                  color: isFav ? AppTheme.accentOrange : Colors.white70,
+                  onTap: () => ref
+                      .read(hadithFavoritesProvider.notifier)
+                      .toggle(
+                        HadithFavorite(
+                          edition: edition,
+                          collectionName: collectionName,
+                          number: item.number,
+                          text: item.text,
+                          grade: item.grade,
+                        ),
+                      ),
                 ),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    sectionName!,
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: AppTheme.accentOrange,
-                    ),
-                  ),
+                const SizedBox(width: 10),
+                _ActionButton(
+                  icon: Icons.copy_rounded,
+                  label: AppLocalizations.of(context).copy,
+                  color: Colors.white70,
+                  onTap: () {
+                    Clipboard.setData(ClipboardData(text: _shareText()));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(AppLocalizations.of(context).copied),
+                        duration: const Duration(seconds: 1),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(width: 10),
+                _ActionButton(
+                  icon: Icons.share_rounded,
+                  label: AppLocalizations.of(context).share,
+                  color: Colors.white70,
+                  onTap: () =>
+                      SharePlus.instance.share(ShareParams(text: _shareText())),
                 ),
               ],
             ),
           ],
-          const SizedBox(height: 20),
-          SelectableText(
-            item.text,
-            textAlign: TextAlign.justify,
-            style: GoogleFonts.poppins(
-              fontSize: fontSize + 1,
-              height: 1.7,
-              color: Colors.white.withValues(alpha: 0.92),
-            ),
-          ),
-          const SizedBox(height: 28),
-          Row(
-            children: [
-              _ActionButton(
-                icon: isFav ? Icons.star_rounded : Icons.star_border_rounded,
-                label: isFav
-                    ? AppLocalizations.of(context).favorited
-                    : AppLocalizations.of(context).favorite,
-                color: isFav ? AppTheme.accentOrange : Colors.white70,
-                onTap: () => ref
-                    .read(hadithFavoritesProvider.notifier)
-                    .toggle(
-                      HadithFavorite(
-                        edition: edition,
-                        collectionName: collectionName,
-                        number: item.number,
-                        text: item.text,
-                        grade: item.grade,
-                      ),
-                    ),
-              ),
-              const SizedBox(width: 10),
-              _ActionButton(
-                icon: Icons.copy_rounded,
-                label: AppLocalizations.of(context).copy,
-                color: Colors.white70,
-                onTap: () {
-                  Clipboard.setData(ClipboardData(text: _shareText()));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(AppLocalizations.of(context).copied),
-                      duration: const Duration(seconds: 1),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(width: 10),
-              _ActionButton(
-                icon: Icons.share_rounded,
-                label: AppLocalizations.of(context).share,
-                color: Colors.white70,
-                onTap: () =>
-                    SharePlus.instance.share(ShareParams(text: _shareText())),
-              ),
-            ],
-          ),
-        ],
         ),
       ),
     );

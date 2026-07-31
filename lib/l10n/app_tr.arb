@@ -58,7 +58,7 @@
   "notificationSound": "Bildirim Sesi",
   "theme": "Tema",
   "about": "Hakkında",
-  "noDataOffline": "Çevrimdışı veri yok. Lütfen internet bağlantısını kontrol edin.",
+  "noDataOffline": "Namaz vakitleri geçici olarak kullanılamıyor. Otomatik güncelleme sürüyor.",
   "dataUpdated": "Veriler güncellendi",
   "prayerReminder": "{prayer} vakti {minutes} dakika sonra",
   "@prayerReminder": {
@@ -136,6 +136,9 @@
   "qibla": "Kıble",
   "locationPermissionNeeded": "Konum iznine ihtiyaç var.\nKıble yönünü hesaplamak için izin verin.",
   "grantPermission": "İzin Ver",
+  "openSettings": "Ayarları Aç",
+  "qiblaLocationUnavailable": "Güvenilir konumunuz alınamadı. Açık bir alanda tekrar deneyin.",
+  "qiblaLastKnownLocationWarning": "Son bilinen konum kullanılıyor. Yön yaklaşık olabilir.",
   "noMagnetometer": "Bu cihazda manyetometre sensörü bulunamadı.",
   "kaabaMecca": "Kâbe • Mekke",
   "kaabaDirection": "KÂBE YÖNÜ",
@@ -212,6 +215,35 @@
       }
     }
   },
+  "persistentChannelName": "Sonraki Namaz",
+  "persistentChannelDescription": "Sonraki namaz vaktini gösterir",
+  "persistentTimeRemaining": "{duration} kaldı",
+  "@persistentTimeRemaining": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "persistentDurationHoursMinutes": "{hours} sa {minutes} dk",
+  "@persistentDurationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "persistentDurationMinutes": "{minutes} dk",
+  "@persistentDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "notifReminderTitle": "🕌 {prayer} Vakti",
   "@notifReminderTitle": {
     "placeholders": {
@@ -245,6 +277,130 @@
       "prayer": {
         "type": "String"
       }
+    }
+  },
+  "audioVerse": "Ayet {number}",
+  "@audioVerse": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "openCurrentVerse": "Dinlenen ayeti aç",
+  "quranAudio": "Kur'an Sesi",
+  "resumeListening": "Son dinlemeye devam et",
+  "fullSurahRecitation": "Surelerin tam sesli okuması",
+  "audioUnavailable": "Bu okuyucu için mevcut değil",
+  "downloadForOffline": "Çevrimdışı dinlemek için indir",
+  "cancelDownload": "İndirmeyi iptal et",
+  "downloadProgress": "İndiriliyor · %{percent}",
+  "@downloadProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "availableOffline": "Çevrimdışı kullanılabilir",
+  "deleteDownload": "İndirilen dosyayı sil",
+  "downloadComplete": "{surah} indirildi",
+  "@downloadComplete": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadFailed": "İndirme başarısız oldu. Bağlantınızı kontrol edin.",
+  "downloadDeleted": "İndirilen dosya silindi",
+  "deleteDownloadedSurahTitle": "İndirilen sure silinsin mi?",
+  "deleteDownloadedSurahMessage": "{surah} için indirilen ses dosyası cihazdan silinecek.",
+  "@deleteDownloadedSurahMessage": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
+  "delete": "Sil",
+  "manageDownloads": "İndirmeleri yönet",
+  "quranDownloads": "Kur'an İndirmeleri",
+  "wifiOnlyDownloads": "Yalnızca Wi-Fi ile indir",
+  "wifiOnlyDownloadsDescription": "Mobil veri kullanımını önler",
+  "selectAll": "Tümünü seç",
+  "deselectAll": "Seçimi kaldır",
+  "selectedSurahsCount": "{count} sure seçildi",
+  "@selectedSurahsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "confirmBatchDownloadTitle": "İndirme başlatılsın mı?",
+  "confirmBatchDownloadMessage": "{count} sure indirilecek. Tahmini boyut: {size}.",
+  "@confirmBatchDownloadMessage": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "size": {"type": "String"}
+    }
+  },
+  "startDownload": "Başlat",
+  "wifiRequiredForDownloads": "Wi-Fi bağlantısı gerekli. Bağlandıktan sonra tekrar deneyin.",
+  "deleteAllDownloads": "Tüm indirmeleri sil",
+  "confirmDeleteAllDownloads": "Bu okuyucu için indirilen tüm sureler cihazdan silinecek.",
+  "allDownloadsDeleted": "Tüm indirmeler silindi",
+  "downloadedSurahsCount": "{count} sure çevrimdışı",
+  "@downloadedSurahsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "storageUsed": "Kullanılan alan: {size}",
+  "@storageUsed": {
+    "placeholders": {
+      "size": {"type": "String"}
+    }
+  },
+  "allSurahs": "Tümü",
+  "downloaded": "İndirilenler",
+  "notDownloaded": "İndirilmeyenler",
+  "downloadingNow": "Şimdi indiriliyor",
+  "estimatedSize": "Tahmini boyut: {size}",
+  "@estimatedSize": {
+    "placeholders": {
+      "size": {"type": "String"}
+    }
+  },
+  "download": "İndir",
+  "downloadQueue": "İndirme sırası",
+  "downloadQueueCompleted": "{count} sure indirildi",
+  "@downloadQueueCompleted": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "waitingForWifi": "Wi-Fi bağlantısı bekleniyor",
+  "downloadPausedAfterError": "İndirme duraklatıldı — tekrar deneyin",
+  "downloadQueuePaused": "İndirme sırası duraklatıldı",
+  "batchDownloadCount": "{completed}/{total} tamamlandı",
+  "@batchDownloadCount": {
+    "placeholders": {
+      "completed": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "pauseDownloads": "İndirmeleri duraklat",
+  "resumeDownloads": "İndirmelere devam et",
+  "cancelAllDownloads": "Tüm indirmeleri iptal et",
+  "loading": "Yükleniyor…",
+  "close": "Kapat",
+  "downloadNotificationChannelDescription": "Arka planda çevrimdışı Kur'an sesi indirmeleri",
+  "downloadsCompletedNotification": "Seçilen sureler indirildi",
+  "insufficientStorageForDownloads": "Yeterli alan yok. Gerekli: {required}, kullanılabilir: {available}.",
+  "@insufficientStorageForDownloads": {
+    "placeholders": {
+      "required": {"type": "String"},
+      "available": {"type": "String"}
     }
   }
 }

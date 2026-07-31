@@ -1,4 +1,8 @@
+import 'dart:convert';
+
 import 'package:hive_flutter/hive_flutter.dart';
+
+import '../utils/quran_cache_utils.dart';
 import 'models/settings_model.dart';
 import 'models/horaires_jour_model.dart';
 import 'models/prayer_cache_model.dart';
@@ -7,7 +11,11 @@ class HiveService {
   static const String _settingsBoxName = 'settings';
   static const String _cacheBoxName = 'prayer_cache';
 
-  static const String _quranCacheBoxName  = 'quran_cache';
+  static const String _quranCacheBoxName = 'quran_cache';
+  static const String _quranContentCacheBoxName = 'quran_content_cache';
+  static const String _quranContentLruKey = '__surah_content_lru_v1';
+  static const String _quranContentEvictionsKey = '__surah_evictions_v1';
+  static const int quranSurahCacheLimit = 18;
   static const String _hadithCacheBoxName = 'hadith_cache';
   static const String _hadithFavoritesBoxName = 'hadith_favorites';
   static const String _hadithProgressBoxName = 'hadith_progress';
@@ -25,7 +33,11 @@ class HiveService {
     Hive.registerAdapter(PrayerCacheModelAdapter());
     await Hive.openBox<SettingsModel>(_settingsBoxName);
     await Hive.openBox<PrayerCacheModel>(_cacheBoxName);
-    await Hive.openBox<String>(_quranCacheBoxName);
+    final quranBox = await Hive.openBox<String>(_quranCacheBoxName);
+    final quranContentBox = await Hive.openLazyBox<String>(
+      _quranContentCacheBoxName,
+    );
+    await _prepareQuranContentCache(quranBox, quranContentBox);
     final hadithBox = await Hive.openBox<String>(_hadithCacheBoxName);
     await Hive.openBox<String>(_hadithFavoritesBoxName);
     await Hive.openBox<String>(_hadithProgressBoxName);
@@ -63,12 +75,48 @@ class HiveService {
     return cacheBox.get(key);
   }
 
+  static List<PrayerCacheModel> getCachesForCity(String villeId) {
+    final result = <PrayerCacheModel>[];
+    for (final cache in cacheBox.values) {
+      try {
+        if (cache.villeId == villeId) result.add(cache);
+      } catch (_) {
+        // Ignore a damaged entry; valid monthly caches remain usable.
+      }
+    }
+    return result;
+  }
+
   static Future<void> clearCache() async {
     await cacheBox.clear();
   }
 
-  static Box<String> get quranCacheBox =>
-      Hive.box<String>(_quranCacheBoxName);
+  static Box<String> get quranCacheBox => Hive.box<String>(_quranCacheBoxName);
+
+  static LazyBox<String> get quranContentCacheBox =>
+      Hive.lazyBox<String>(_quranContentCacheBoxName);
+
+  static Future<String?> readQuranSurahCache(int chapterId) async {
+    if (chapterId < 1 || chapterId > 114) return null;
+    final value = await quranContentCacheBox.get(_surahContentKey(chapterId));
+    if (value != null) await _touchQuranSurahCache(chapterId);
+    return value;
+  }
+
+  static Future<void> saveQuranSurahCache(int chapterId, String value) async {
+    if (chapterId < 1 || chapterId > 114 || value.isEmpty) return;
+    await quranContentCacheBox.put(_surahContentKey(chapterId), value);
+    await _touchQuranSurahCache(chapterId);
+  }
+
+  static Future<void> deleteQuranSurahCache(int chapterId) async {
+    if (chapterId < 1 || chapterId > 114) return;
+    await quranContentCacheBox.delete(_surahContentKey(chapterId));
+    final order = _readQuranContentOrder()
+      ..removeWhere((id) => id == chapterId);
+    await quranCacheBox.put(_quranContentLruKey, jsonEncode(order));
+    await _recordQuranContentEvictions(1);
+  }
 
   static Box<String> get hadithCacheBox =>
       Hive.box<String>(_hadithCacheBoxName);
@@ -78,4 +126,124 @@ class HiveService {
 
   static Box<String> get hadithProgressBox =>
       Hive.box<String>(_hadithProgressBoxName);
+
+  static String _surahContentKey(int chapterId) => 'surah_${chapterId}_v3';
+
+  static int? _chapterIdFromSurahContentKey(Object? key) {
+    if (key is! String) return null;
+    final match = RegExp(r'^surah_(\d+)_v3$').firstMatch(key);
+    final chapterId = int.tryParse(match?.group(1) ?? '');
+    return chapterId != null && chapterId >= 1 && chapterId <= 114
+        ? chapterId
+        : null;
+  }
+
+  static List<int> _readQuranContentOrder() {
+    final raw = quranCacheBox.get(_quranContentLruKey);
+    if (raw == null) return <int>[];
+    try {
+      final decoded = jsonDecode(raw);
+      return decoded is List
+          ? boundedSurahCacheOrder(decoded, limit: quranSurahCacheLimit)
+          : <int>[];
+    } catch (_) {
+      return <int>[];
+    }
+  }
+
+  static Future<void> _touchQuranSurahCache(int chapterId) async {
+    final previous = _readQuranContentOrder();
+    final updated = boundedSurahCacheOrder(
+      previous,
+      accessedChapterId: chapterId,
+      limit: quranSurahCacheLimit,
+    );
+    final retained = updated.toSet();
+    var evicted = 0;
+    for (final oldChapterId in previous) {
+      if (retained.contains(oldChapterId)) continue;
+      await quranContentCacheBox.delete(_surahContentKey(oldChapterId));
+      evicted++;
+    }
+    await quranCacheBox.put(_quranContentLruKey, jsonEncode(updated));
+    if (evicted > 0) await _recordQuranContentEvictions(evicted);
+  }
+
+  static Future<void> _recordQuranContentEvictions(int count) async {
+    if (count <= 0) return;
+    final previous =
+        int.tryParse(quranCacheBox.get(_quranContentEvictionsKey) ?? '') ?? 0;
+    final total = previous + count;
+    if (total < 6) {
+      await quranCacheBox.put(_quranContentEvictionsKey, total.toString());
+      return;
+    }
+    await quranCacheBox.put(_quranContentEvictionsKey, '0');
+    await quranContentCacheBox.compact();
+  }
+
+  static Future<void> _prepareQuranContentCache(
+    Box<String> quranBox,
+    LazyBox<String> contentBox,
+  ) async {
+    List<int> order;
+    try {
+      final raw = quranBox.get(_quranContentLruKey);
+      final decoded = raw == null ? const <Object?>[] : jsonDecode(raw);
+      order = decoded is List
+          ? boundedSurahCacheOrder(decoded, limit: 114)
+          : <int>[];
+    } catch (_) {
+      order = <int>[];
+    }
+
+    for (final key in contentBox.keys) {
+      final chapterId = _chapterIdFromSurahContentKey(key);
+      if (chapterId == null || order.contains(chapterId)) continue;
+      order = boundedSurahCacheOrder(
+        order,
+        accessedChapterId: chapterId,
+        limit: 114,
+      );
+    }
+
+    final legacyKeys = quranBox.keys
+        .where((key) => _chapterIdFromSurahContentKey(key) != null)
+        .toList();
+    for (final key in legacyKeys) {
+      final chapterId = _chapterIdFromSurahContentKey(key)!;
+      final value = quranBox.get(key);
+      if (value == null || value.isEmpty) continue;
+      order = boundedSurahCacheOrder(
+        order,
+        accessedChapterId: chapterId,
+        limit: 114,
+      );
+    }
+
+    final bounded = boundedSurahCacheOrder(order, limit: quranSurahCacheLimit);
+    final retained = bounded.toSet();
+    var migrated = 0;
+    for (final key in legacyKeys) {
+      final chapterId = _chapterIdFromSurahContentKey(key)!;
+      final value = quranBox.get(key);
+      if (retained.contains(chapterId) && value != null && value.isNotEmpty) {
+        await contentBox.put(key, value);
+      }
+      await quranBox.delete(key);
+      migrated++;
+    }
+
+    var evicted = 0;
+    for (final key in contentBox.keys.toList()) {
+      final chapterId = _chapterIdFromSurahContentKey(key);
+      if (chapterId == null || retained.contains(chapterId)) continue;
+      await contentBox.delete(key);
+      evicted++;
+    }
+    await quranBox.put(_quranContentLruKey, jsonEncode(bounded));
+    await quranBox.put(_quranContentEvictionsKey, '0');
+    if (migrated > 0) await quranBox.compact();
+    if (evicted > 0) await contentBox.compact();
+  }
 }

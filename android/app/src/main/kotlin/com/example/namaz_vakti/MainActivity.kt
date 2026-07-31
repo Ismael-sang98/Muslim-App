@@ -4,12 +4,14 @@ import android.content.Intent
 import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
-import io.flutter.embedding.android.FlutterActivity
+import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+class MainActivity : AudioServiceActivity() {
     private val batteryChannel = "namaz_vakti/battery"
+    private val persistentNotificationChannel = "namaz_vakti/persistent_notification"
+    private val quranDownloadsChannel = "namaz_vakti/quran_downloads"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -34,5 +36,57 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            persistentNotificationChannel,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "sync" -> {
+                    val arguments = call.arguments as? Map<*, *>
+                    if (arguments == null) {
+                        result.error("invalid_arguments", "Missing notification data", null)
+                    } else {
+                        PersistentPrayerNotificationManager.sync(this, arguments)
+                        result.success(null)
+                    }
+                }
+                "clear" -> {
+                    PersistentPrayerNotificationManager.clear(this)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            quranDownloadsChannel,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "start" -> {
+                    val arguments = call.arguments as? Map<*, *>
+                    if (arguments == null) {
+                        result.error("invalid_arguments", "Missing download data", null)
+                    } else {
+                        result.success(QuranDownloadManager.start(this, arguments))
+                    }
+                }
+                "pause" -> {
+                    QuranDownloadManager.pause(this)
+                    result.success(null)
+                }
+                "resume" -> {
+                    QuranDownloadManager.resume(this)
+                    result.success(null)
+                }
+                "cancel" -> {
+                    QuranDownloadManager.cancel(this)
+                    result.success(null)
+                }
+                "getState" -> result.success(QuranDownloadManager.state(this))
+                else -> result.notImplemented()
+            }
+        }
     }
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/hive/models/horaires_jour_model.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/localized_names.dart';
 import '../../../l10n/app_localizations.dart';
@@ -30,10 +31,8 @@ class _ProgressBarWidgetState extends State<ProgressBarWidget>
   @override
   void initState() {
     super.initState();
-    _glowCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat(reverse: true);
+    _glowCtrl = AnimationController(vsync: this, duration: AppMotion.ambient)
+      ..repeat(reverse: true);
 
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
@@ -55,10 +54,14 @@ class _ProgressBarWidgetState extends State<ProgressBarWidget>
 
     final now = DateTime.now();
     final reference = DateTime(now.year, now.month, now.day);
-    final currentDt =
-        widget.horaires.timeAsDateTime(widget.currentPrayerKey!, reference);
-    final nextDt =
-        widget.horaires.timeAsDateTime(widget.nextPrayerKey!, reference);
+    final currentDt = widget.horaires.timeAsDateTime(
+      widget.currentPrayerKey!,
+      reference,
+    );
+    final nextDt = widget.horaires.timeAsDateTime(
+      widget.nextPrayerKey!,
+      reference,
+    );
 
     final totalSeconds = nextDt.difference(currentDt).inSeconds;
     final elapsedSeconds = now.difference(currentDt).inSeconds;
@@ -81,9 +84,7 @@ class _ProgressBarWidgetState extends State<ProgressBarWidget>
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: 0.25),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.08),
-          ),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         ),
         child: Column(
           children: [
@@ -132,10 +133,14 @@ class _ProgressBarWidgetState extends State<ProgressBarWidget>
                     const barHeight = 8.0;
                     const dotSize = 16.0;
                     final totalWidth = constraints.maxWidth;
-                    final fillWidth =
-                        (totalWidth * progress).clamp(barHeight, totalWidth);
-                    final dotLeft =
-                        (fillWidth - dotSize / 2).clamp(0.0, totalWidth - dotSize);
+                    final fillWidth = (totalWidth * progress).clamp(
+                      barHeight,
+                      totalWidth,
+                    );
+                    final dotLeft = (fillWidth - dotSize / 2).clamp(
+                      0.0,
+                      totalWidth - dotSize,
+                    );
 
                     return SizedBox(
                       height: dotSize,
@@ -151,7 +156,9 @@ class _ProgressBarWidgetState extends State<ProgressBarWidget>
                             child: Container(
                               decoration: BoxDecoration(
                                 color: Colors.white.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(barHeight / 2),
+                                borderRadius: BorderRadius.circular(
+                                  barHeight / 2,
+                                ),
                               ),
                             ),
                           ),
@@ -164,8 +171,9 @@ class _ProgressBarWidgetState extends State<ProgressBarWidget>
                             height: barHeight,
                             child: Container(
                               decoration: BoxDecoration(
-                                borderRadius:
-                                    BorderRadius.circular(barHeight / 2),
+                                borderRadius: BorderRadius.circular(
+                                  barHeight / 2,
+                                ),
                                 gradient: const LinearGradient(
                                   colors: [
                                     AppTheme.primaryGreen,
@@ -174,8 +182,9 @@ class _ProgressBarWidgetState extends State<ProgressBarWidget>
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AppTheme.accentOrange
-                                        .withValues(alpha: 0.45 * glow),
+                                    color: AppTheme.accentOrange.withValues(
+                                      alpha: 0.45 * glow,
+                                    ),
                                     blurRadius: 10,
                                     spreadRadius: 1,
                                   ),
@@ -196,8 +205,9 @@ class _ProgressBarWidgetState extends State<ProgressBarWidget>
                                 color: Colors.white,
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AppTheme.accentOrange
-                                        .withValues(alpha: 0.85 * glow),
+                                    color: AppTheme.accentOrange.withValues(
+                                      alpha: 0.85 * glow,
+                                    ),
                                     blurRadius: 10,
                                     spreadRadius: 2,
                                   ),
@@ -217,7 +227,6 @@ class _ProgressBarWidgetState extends State<ProgressBarWidget>
       ),
     );
   }
-
 }
 
 class _PrayerLabel extends StatelessWidget {

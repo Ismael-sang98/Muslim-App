@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
+import 'core/audio/quran_audio_handler.dart';
 import 'core/hive/hive_service.dart';
 import 'core/hive/models/settings_model.dart';
 import 'core/notifications/notification_service.dart';
+import 'core/theme/app_motion.dart';
 import 'core/theme/app_theme.dart';
 import 'features/onboarding/onboarding_provider.dart';
 import 'features/onboarding/onboarding_screen.dart';
@@ -31,6 +33,9 @@ Future<void> main() async {
 
   // 3. Notifications
   await NotificationService.init();
+
+  // 4. Quran media session (background and lock-screen playback).
+  await initializeQuranAudioService();
 
   runApp(const ProviderScope(child: NamazVaktiApp()));
 }
@@ -67,6 +72,8 @@ class NamazVaktiApp extends ConsumerWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
+      themeAnimationDuration: AppMotion.standard,
+      themeAnimationCurve: AppMotion.curve,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -105,11 +112,12 @@ class _MainShellState extends ConsumerState<MainShell> {
       backgroundColor: Colors.transparent,
       extendBody: true,
       body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
-        transitionBuilder: (child, animation) => FadeTransition(
-          opacity: CurvedAnimation(parent: animation, curve: Curves.easeIn),
-          child: child,
-        ),
+        duration: AppMotion.page,
+        reverseDuration: AppMotion.page,
+        switchInCurve: AppMotion.curve,
+        switchOutCurve: AppMotion.exitCurve,
+        transitionBuilder: (child, animation) =>
+            AppMotion.fadeScaleTransition(animation: animation, child: child),
         child: IndexedStack(
           key: ValueKey(currentIndex),
           index: currentIndex,
@@ -167,7 +175,8 @@ class _CustomBottomNav extends StatelessWidget {
                 height: 61,
                 child: Center(
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
+                    duration: AppMotion.fast,
+                    curve: AppMotion.curve,
                     child: Icon(
                       icons[i],
                       size: 25,

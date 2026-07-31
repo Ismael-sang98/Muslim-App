@@ -8,6 +8,7 @@ import '../../core/api/api_exceptions.dart';
 import '../../core/api/hadith_api_service.dart';
 import '../../core/config/hadith_editions.dart';
 import '../../core/hive/hive_service.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/blob_background.dart';
 import '../../core/widgets/gradient_scaffold.dart';
@@ -138,6 +139,7 @@ class _HadithHeader extends ConsumerWidget {
   void _openFontSizeSheet(BuildContext context, WidgetRef ref) {
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: AppMotion.modalStyle,
       backgroundColor: AppTheme.darkGreen,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -274,7 +276,8 @@ class _CollectionChips extends ConsumerWidget {
                   ref.read(selectedHadithCollectionProvider.notifier).state =
                       coll,
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
+                duration: AppMotion.standard,
+                curve: AppMotion.curve,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
                   color: isSelected
@@ -408,6 +411,7 @@ class _EditionBody extends ConsumerWidget {
         void openChapters() {
           showModalBottomSheet(
             context: context,
+            sheetAnimationStyle: AppMotion.modalStyle,
             isScrollControlled: true,
             backgroundColor: AppTheme.darkGreen,
             shape: const RoundedRectangleBorder(

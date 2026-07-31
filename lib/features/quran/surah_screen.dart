@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/quran_colors.dart';
 import '../../core/widgets/gradient_scaffold.dart';
 import '../../l10n/app_localizations.dart';
+import 'full_surah_audio_provider.dart';
 import 'quran_provider.dart';
 
 class SurahScreen extends ConsumerStatefulWidget {
@@ -23,11 +25,15 @@ class _SurahScreenState extends ConsumerState<SurahScreen>
     with TickerProviderStateMixin {
   late final ScrollController _scrollController;
   late final AnimationController _enterController;
-  int _estimatedVerseIndex = 0;
+  int _lastSavedVerseNumber = 1;
   late final bool _showBismillah;
   final Map<String, GlobalKey> _verseKeys = {};
+  int? _targetVerseNumber;
   bool _hasScrolled = false;
+  bool _audioNavigationPending = false;
   double _listCacheExtent = 250.0;
+  List<Map<String, dynamic>>? _verseOrderSource;
+  List<String> _cachedVerseOrder = const [];
   Timer? _saveTimer;
 
   @override
@@ -40,32 +46,40 @@ class _SurahScreenState extends ConsumerState<SurahScreen>
 
     // Pre-position the controller so the ListView renders near the target verse
     // on first attach, making the GlobalKey available for _scrollToVerse.
-    final target = widget.targetVerseNumber;
+    final versesCount = widget.chapter['verses_count'] as int? ?? 1;
+    final target = widget.targetVerseNumber?.clamp(1, versesCount);
+    _targetVerseNumber = target;
+    _lastSavedVerseNumber = target ?? 1;
     final bismillahOffset = _showBismillah ? 280.0 : 0.0;
     if (target != null && target > 1) {
-      // Large cacheExtent so the target verse is guaranteed to be rendered even
-      // when the 280px/verse estimate diverges from actual card heights.
-      // 120px safety margin per verse covers heights up to ~400px average.
-      _listCacheExtent = ((target - 1) * 120.0).clamp(250.0, double.maxFinite);
+      // Keep only a small window around the estimated resume position. The old
+      // target-dependent value could retain dozens of heavy verse cards at
+      // once on long surahs such as Al-Baqarah.
+      _listCacheExtent = 1200.0;
     }
     _scrollController = ScrollController(
       initialScrollOffset: (target != null && target > 1)
-          ? ((target - 1) * 280.0 + bismillahOffset).clamp(0.0, double.maxFinite)
+          ? ((target - 1) * 280.0 + bismillahOffset).clamp(
+              0.0,
+              double.maxFinite,
+            )
           : 0.0,
     );
 
     _enterController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: AppMotion.entrance,
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref.read(lastReadProvider.notifier).save(
-        surahId: chapterId,
-        surahName: surahName,
-        verseIndex: (widget.targetVerseNumber ?? 1) - 1,
-      );
+      ref
+          .read(lastReadProvider.notifier)
+          .save(
+            surahId: chapterId,
+            surahName: surahName,
+            verseNumber: _targetVerseNumber ?? 1,
+          );
       _enterController.forward();
     });
 
@@ -74,7 +88,10 @@ class _SurahScreenState extends ConsumerState<SurahScreen>
     // variable card heights or a large initialScrollOffset.
     _scrollController.addListener(() {
       _saveTimer?.cancel();
-      _saveTimer = Timer(const Duration(milliseconds: 400), _saveCurrentPosition);
+      _saveTimer = Timer(
+        const Duration(milliseconds: 400),
+        _saveCurrentPosition,
+      );
     });
   }
 
@@ -98,10 +115,9 @@ class _SurahScreenState extends ConsumerState<SurahScreen>
       }
     }
     if (bestNum != null) {
-      final idx = bestNum - 1;
-      if (idx != _estimatedVerseIndex) {
-        _estimatedVerseIndex = idx;
-        ref.read(lastReadProvider.notifier).updateVerseIndex(idx);
+      if (bestNum != _lastSavedVerseNumber) {
+        _lastSavedVerseNumber = bestNum;
+        ref.read(lastReadProvider.notifier).updateVerseNumber(bestNum);
       }
     }
   }
@@ -109,6 +125,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen>
   @override
   void dispose() {
     _saveTimer?.cancel();
+    _saveCurrentPosition();
     _scrollController.dispose();
     _enterController.dispose();
     super.dispose();
@@ -116,33 +133,82 @@ class _SurahScreenState extends ConsumerState<SurahScreen>
 
   void _navigateToChapter(
     Map<String, dynamic> chapter, {
-    required bool isNext,
+    int? targetVerseNumber,
   }) {
     Navigator.pushReplacement(
       context,
       PageRouteBuilder(
-        pageBuilder: (_, _, _) => SurahScreen(chapter: chapter),
-        transitionsBuilder: (_, anim, _, child) => SlideTransition(
-          position: Tween(
-            begin: Offset(isNext ? 1.0 : -1.0, 0),
-            end: Offset.zero,
-          ).animate(CurvedAnimation(parent: anim, curve: Curves.easeInOut)),
-          child: child,
-        ),
-        transitionDuration: const Duration(milliseconds: 300),
+        pageBuilder: (_, _, _) =>
+            SurahScreen(chapter: chapter, targetVerseNumber: targetVerseNumber),
+        transitionsBuilder: (_, animation, _, child) =>
+            AppMotion.fadeSlideTransition(animation: animation, child: child),
+        transitionDuration: AppMotion.page,
+        reverseTransitionDuration: AppMotion.page,
       ),
     );
   }
 
-  Future<void> _scrollToVerse(String verseKey, {bool resetCache = false}) async {
+  Future<void> _followAudioToChapter(int chapterId) async {
+    if (_audioNavigationPending) return;
+    _audioNavigationPending = true;
+    try {
+      final chapters = await ref.read(chaptersProvider.future);
+      if (!mounted) return;
+      final index = chapters.indexWhere(
+        (chapter) => chapter['id'] == chapterId,
+      );
+      if (index < 0) return;
+      _navigateToChapter(chapters[index]);
+    } finally {
+      _audioNavigationPending = false;
+    }
+  }
+
+  Future<void> _openAudioVerse(AudioState audio) async {
+    final verseKey = audio.currentVerseKey;
+    final audioChapterId = audio.chapterId;
+    if (verseKey == null || audioChapterId == null) return;
+    final verseNumber = int.tryParse(verseKey.split(':').last);
+    if (verseNumber == null) return;
+
+    final currentChapterId = widget.chapter['id'] as int;
+    if (audioChapterId == currentChapterId &&
+        _verseKeys[verseKey]?.currentContext != null) {
+      await _scrollToVerse(verseKey);
+      return;
+    }
+
+    final chapters = await ref.read(chaptersProvider.future);
+    if (!mounted) return;
+    final index = chapters.indexWhere(
+      (chapter) => chapter['id'] == audioChapterId,
+    );
+    if (index < 0) return;
+    _navigateToChapter(chapters[index], targetVerseNumber: verseNumber);
+  }
+
+  List<String> _verseOrderFor(List<Map<String, dynamic>> verses) {
+    if (identical(_verseOrderSource, verses)) return _cachedVerseOrder;
+    _verseOrderSource = verses;
+    _cachedVerseOrder = verses
+        .map((verse) => verse['verse_key'] as String? ?? '')
+        .where((key) => key.isNotEmpty)
+        .toList(growable: false);
+    return _cachedVerseOrder;
+  }
+
+  Future<void> _scrollToVerse(
+    String verseKey, {
+    bool resetCache = false,
+  }) async {
     await Future.delayed(const Duration(milliseconds: 80));
     if (!mounted) return;
     final key = _verseKeys[verseKey];
     if (key?.currentContext != null) {
       await Scrollable.ensureVisible(
         key!.currentContext!,
-        duration: const Duration(milliseconds: 450),
-        curve: Curves.easeInOut,
+        duration: AppMotion.scroll,
+        curve: AppMotion.emphasizedCurve,
         alignment: 0.15,
       );
       // Release the large cacheExtent now that initial navigation is done.
@@ -155,6 +221,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen>
   void _showReciterSheet(BuildContext ctx) {
     showModalBottomSheet(
       context: ctx,
+      sheetAnimationStyle: AppMotion.modalStyle,
       backgroundColor: const Color(0xFF1A2F1A),
       isScrollControlled: true,
       constraints: BoxConstraints(
@@ -169,29 +236,37 @@ class _SurahScreenState extends ConsumerState<SurahScreen>
 
   @override
   Widget build(BuildContext context) {
+    final chapterId = widget.chapter['id'] as int;
     ref.listen<AudioState>(audioProvider, (prev, next) {
+      if (next.chapterId != null &&
+          next.chapterId != chapterId &&
+          prev?.chapterId == chapterId) {
+        unawaited(_followAudioToChapter(next.chapterId!));
+        return;
+      }
       if (next.currentVerseKey != null &&
+          next.chapterId == chapterId &&
           next.currentVerseKey != prev?.currentVerseKey) {
         _scrollToVerse(next.currentVerseKey!);
       }
     });
 
-    final chapterId = widget.chapter['id'] as int;
     final lang = ref.watch(selectedQuranLanguageProvider);
     final fontSize = ref.watch(arabicFontSizeProvider);
     final translationFontSize = (fontSize * 15.0 / 24.0).clamp(10.0, 22.0);
     final versesAsync = ref.watch(surahVersesProvider(chapterId));
     final chaptersAsync = ref.watch(chaptersProvider);
+    final isAudioActive = ref.watch(audioProvider.select((s) => s.isActive));
 
     // Scroll to target verse once the FutureProvider has resolved.
     // _hasScrolled prevents re-scrolling on subsequent rebuilds.
     if (!_hasScrolled &&
         versesAsync.hasValue &&
-        widget.targetVerseNumber != null &&
-        widget.targetVerseNumber! > 1) {
+        _targetVerseNumber != null &&
+        _targetVerseNumber! > 1) {
       _hasScrolled = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _scrollToVerse('$chapterId:${widget.targetVerseNumber}', resetCache: true);
+        _scrollToVerse('$chapterId:$_targetVerseNumber', resetCache: true);
       });
     }
 
@@ -258,140 +333,154 @@ class _SurahScreenState extends ConsumerState<SurahScreen>
             ),
             Expanded(
               child: Stack(
-        children: [
-          versesAsync.when(
-            loading: () => const Center(
-              child: CircularProgressIndicator(color: AppTheme.primaryGreen),
-            ),
-            error: (e, _) => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.wifi_off, color: Colors.white38, size: 48),
-                    const SizedBox(height: 16),
-                    Text(
-                      AppLocalizations.of(context).connectionErrorRetry,
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.poppins(
-                        color: Colors.white54,
-                        fontSize: 14,
+                children: [
+                  versesAsync.when(
+                    loading: () => const Center(
+                      child: CircularProgressIndicator(
+                        color: AppTheme.primaryGreen,
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-            data: (verses) {
-              final verseOrder = verses
-                  .map((v) => v['verse_key'] as String? ?? '')
-                  .where((k) => k.isNotEmpty)
-                  .toList();
-              final extraItems = (_showBismillah ? 1 : 0) + 1;
-              return ListView.builder(
-                controller: _scrollController,
-                // ignore: deprecated_member_use
-                cacheExtent: _listCacheExtent,
-                padding: const EdgeInsets.only(bottom: 120),
-                itemCount: verses.length + extraItems,
-                itemBuilder: (context, index) {
-                  if (_showBismillah && index == 0) {
-                    return _BismillahHeader(fontSize: fontSize);
-                  }
-                  final verseIndex = _showBismillah ? index - 1 : index;
-                  if (verseIndex == verses.length) {
-                    return _NavFooter(
-                      prevChapter: prevChapter,
-                      nextChapter: nextChapter,
-                      onPrev: prevChapter != null
-                          ? () =>
-                                _navigateToChapter(prevChapter!, isNext: false)
-                          : null,
-                      onNext: nextChapter != null
-                          ? () => _navigateToChapter(nextChapter!, isNext: true)
-                          : null,
-                    );
-                  }
-                  final verse = verses[verseIndex];
-                  final verseNumber =
-                      verse['verse_number'] as int? ?? (verseIndex + 1);
-                  final verseKey =
-                      verse['verse_key'] as String? ??
-                      '$chapterId:$verseNumber';
-                  final arabicText = verse['text_uthmani'] as String? ?? '';
-                  final translation = translationText(verse, lang);
-                  final trText = translationText(verse, 'tr');
-
-                  // Staggered entrance animation
-                  final cappedIdx = verseIndex.clamp(0, 10);
-                  final begin = cappedIdx * 0.07;
-                  final end = (begin + 0.30).clamp(0.0, 1.0);
-                  final anim = CurvedAnimation(
-                    parent: _enterController,
-                    curve: Interval(begin, end, curve: Curves.easeOut),
-                  );
-                  final itemKey = _verseKeys.putIfAbsent(verseKey, GlobalKey.new);
-
-                  return FadeTransition(
-                    key: itemKey,
-                    opacity: anim,
-                    child: SlideTransition(
-                      position: Tween(
-                        begin: const Offset(0, 0.08),
-                        end: Offset.zero,
-                      ).animate(anim),
-                      child: _VerseItem(
-                        surahId: chapterId,
-                        surahName:
-                            widget.chapter['name_simple'] as String? ?? '',
-                        number: verseNumber,
-                        verseKey: verseKey,
-                        arabic: arabicText,
-                        translation: translation,
-                        trText: trText,
-                        fontSize: fontSize,
-                        translationFontSize: translationFontSize,
-                        verseOrder: verseOrder,
+                    error: (e, _) => Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.wifi_off,
+                              color: Colors.white38,
+                              size: 48,
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              AppLocalizations.of(context).connectionErrorRetry,
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.poppins(
+                                color: Colors.white54,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  );
-                },
-              );
-            },
-          ),
-          Positioned(
-            right: 16,
-            bottom: 40,
-            child: Column(
-              children: [
-                _FloatingFontBtn(
-                  icon: Icons.add,
-                  onTap: () =>
-                      ref.read(arabicFontSizeProvider.notifier).increase(),
-                ),
-                const SizedBox(height: 8),
-                _FloatingFontBtn(
-                  icon: Icons.remove,
-                  onTap: () =>
-                      ref.read(arabicFontSizeProvider.notifier).decrease(),
-                ),
-              ],
-            ),
-          ),
-          Consumer(
-            builder: (_, cRef, child) {
-              final audio = cRef.watch(audioProvider);
-              if (!audio.isActive) return const SizedBox.shrink();
-              return Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: _MiniAudioBar(audio: audio),
-              );
-            },
-          ),
-        ],
+                    data: (verses) {
+                      final verseOrder = _verseOrderFor(verses);
+                      final extraItems = (_showBismillah ? 1 : 0) + 1;
+                      return ListView.builder(
+                        controller: _scrollController,
+                        // ignore: deprecated_member_use
+                        cacheExtent: _listCacheExtent,
+                        padding: EdgeInsets.only(
+                          bottom: isAudioActive ? 210 : 120,
+                        ),
+                        itemCount: verses.length + extraItems,
+                        itemBuilder: (context, index) {
+                          if (_showBismillah && index == 0) {
+                            return _BismillahHeader(fontSize: fontSize);
+                          }
+                          final verseIndex = _showBismillah ? index - 1 : index;
+                          if (verseIndex == verses.length) {
+                            return _NavFooter(
+                              prevChapter: prevChapter,
+                              nextChapter: nextChapter,
+                              onPrev: prevChapter != null
+                                  ? () => _navigateToChapter(prevChapter!)
+                                  : null,
+                              onNext: nextChapter != null
+                                  ? () => _navigateToChapter(nextChapter!)
+                                  : null,
+                            );
+                          }
+                          final verse = verses[verseIndex];
+                          final verseNumber =
+                              verse['verse_number'] as int? ?? (verseIndex + 1);
+                          final verseKey =
+                              verse['verse_key'] as String? ??
+                              '$chapterId:$verseNumber';
+                          final arabicText =
+                              verse['text_uthmani'] as String? ?? '';
+                          final translation = translationText(verse, lang);
+                          final trText = translationText(verse, 'tr');
+
+                          // Staggered entrance animation
+                          final cappedIdx = verseIndex.clamp(0, 10);
+                          final begin = cappedIdx * 0.07;
+                          final end = (begin + 0.30).clamp(0.0, 1.0);
+                          final anim = CurvedAnimation(
+                            parent: _enterController,
+                            curve: Interval(begin, end, curve: AppMotion.curve),
+                          );
+                          final itemKey = _verseKeys.putIfAbsent(
+                            verseKey,
+                            GlobalKey.new,
+                          );
+
+                          return FadeTransition(
+                            key: itemKey,
+                            opacity: anim,
+                            child: SlideTransition(
+                              position: Tween(
+                                begin: const Offset(0, 0.08),
+                                end: Offset.zero,
+                              ).animate(anim),
+                              child: _VerseItem(
+                                surahId: chapterId,
+                                surahName:
+                                    widget.chapter['name_simple'] as String? ??
+                                    '',
+                                number: verseNumber,
+                                verseKey: verseKey,
+                                arabic: arabicText,
+                                translation: translation,
+                                trText: trText,
+                                fontSize: fontSize,
+                                translationFontSize: translationFontSize,
+                                verseOrder: verseOrder,
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                  Positioned(
+                    right: 16,
+                    bottom: isAudioActive ? 170 : 40,
+                    child: Column(
+                      children: [
+                        _FloatingFontBtn(
+                          icon: Icons.add,
+                          onTap: () => ref
+                              .read(arabicFontSizeProvider.notifier)
+                              .increase(),
+                        ),
+                        const SizedBox(height: 8),
+                        _FloatingFontBtn(
+                          icon: Icons.remove,
+                          onTap: () => ref
+                              .read(arabicFontSizeProvider.notifier)
+                              .decrease(),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Consumer(
+                    builder: (_, cRef, child) {
+                      final audio = cRef.watch(audioProvider);
+                      if (!audio.isActive) return const SizedBox.shrink();
+                      return Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: _MiniAudioBar(
+                          audio: audio,
+                          onOpenVerse: () => unawaited(_openAudioVerse(audio)),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
             ),
           ],
@@ -578,6 +667,7 @@ class _VerseItem extends ConsumerWidget {
     final isFav = ref.read(favoritesProvider.notifier).isFavorite(verseKey);
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: AppMotion.modalStyle,
       backgroundColor: const Color(0xFF1A2F1A),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -680,17 +770,20 @@ class _VerseItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isFav = ref
-        .watch(favoritesProvider)
-        .any((f) => f['verseKey'] == verseKey);
+    final isFav = ref.watch(
+      favoritesProvider.select(
+        (favorites) => favorites.any((item) => item['verseKey'] == verseKey),
+      ),
+    );
     final isActive = ref.watch(
-        audioProvider.select((s) => s.currentVerseKey == verseKey));
+      audioProvider.select((s) => s.currentVerseKey == verseKey),
+    );
 
     return GestureDetector(
       onLongPress: () => _showOptions(context, ref),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
+        duration: AppMotion.standard,
+        curve: AppMotion.curve,
         margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -736,6 +829,7 @@ class _VerseItem extends ConsumerWidget {
                     _AudioBtn(
                       verseKey: verseKey,
                       surahId: surahId,
+                      surahName: surahName,
                       verseOrder: verseOrder,
                     ),
                     if (isFav) ...[
@@ -795,36 +889,50 @@ class _VerseItem extends ConsumerWidget {
 class _AudioBtn extends ConsumerWidget {
   final String verseKey;
   final int surahId;
+  final String surahName;
   final List<String> verseOrder;
 
   const _AudioBtn({
     required this.verseKey,
     required this.surahId,
+    required this.surahName,
     required this.verseOrder,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final audio = ref.watch(audioProvider);
+    final playback = ref.watch(
+      audioProvider.select((audio) {
+        final isCurrent = audio.currentVerseKey == verseKey;
+        return (
+          isCurrent: isCurrent,
+          isLoading: isCurrent && audio.isLoading,
+          isPlaying: isCurrent && audio.isPlaying,
+        );
+      }),
+    );
     final reciterId = ref.watch(selectedReciterProvider);
     final audioUrls = ref.watch(chapterAudioProvider((surahId, reciterId)));
-    final isCurrent = audio.currentVerseKey == verseKey;
-    final isLoading = isCurrent && audio.isLoading;
-    final isUrlsLoading = audioUrls.isLoading && !isCurrent;
-    final isPlaying = isCurrent && audio.isPlaying;
+    final isUrlsLoading = audioUrls.isLoading && !playback.isCurrent;
 
     return GestureDetector(
-      onTap: () {
-        if (isCurrent) {
-          ref.read(audioProvider.notifier).togglePause();
+      onTap: () async {
+        if (playback.isCurrent) {
+          await ref.read(audioProvider.notifier).togglePause();
         } else {
           final urls = audioUrls.valueOrNull;
           if (urls != null) {
-            ref.read(audioProvider.notifier).playChapter(
-              startVerseKey: verseKey,
-              urls: urls,
-              verseOrder: verseOrder,
-            );
+            await ref.read(fullSurahAudioProvider.notifier).stop();
+            await ref
+                .read(audioProvider.notifier)
+                .playChapter(
+                  startVerseKey: verseKey,
+                  chapterId: surahId,
+                  reciterId: reciterId,
+                  surahName: surahName,
+                  urls: urls,
+                  verseOrder: verseOrder,
+                );
           }
         }
       },
@@ -832,12 +940,12 @@ class _AudioBtn extends ConsumerWidget {
         width: 30,
         height: 30,
         decoration: BoxDecoration(
-          color: isCurrent
+          color: playback.isCurrent
               ? AppTheme.primaryGreen
               : AppTheme.primaryGreen.withValues(alpha: 0.18),
           shape: BoxShape.circle,
         ),
-        child: (isLoading || isUrlsLoading)
+        child: (playback.isLoading || isUrlsLoading)
             ? const Padding(
                 padding: EdgeInsets.all(7),
                 child: CircularProgressIndicator(
@@ -846,7 +954,9 @@ class _AudioBtn extends ConsumerWidget {
                 ),
               )
             : Icon(
-                isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                playback.isPlaying
+                    ? Icons.pause_rounded
+                    : Icons.play_arrow_rounded,
                 size: 18,
                 color: Colors.white,
               ),
@@ -857,60 +967,267 @@ class _AudioBtn extends ConsumerWidget {
 
 // ── Mini audio bar (bottom of screen) ────────────────────────────────────────
 
-class _MiniAudioBar extends ConsumerWidget {
+class _MiniAudioBar extends ConsumerStatefulWidget {
   final AudioState audio;
-  const _MiniAudioBar({required this.audio});
+  final VoidCallback onOpenVerse;
+
+  const _MiniAudioBar({required this.audio, required this.onOpenVerse});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MiniAudioBar> createState() => _MiniAudioBarState();
+}
+
+class _MiniAudioBarState extends ConsumerState<_MiniAudioBar> {
+  double? _dragMilliseconds;
+
+  @override
+  Widget build(BuildContext context) {
+    final audio = widget.audio;
+    final l10n = AppLocalizations.of(context);
+    final position =
+        ref.watch(audioPositionProvider).valueOrNull ?? Duration.zero;
+    final duration =
+        ref.watch(audioDurationProvider).valueOrNull ?? Duration.zero;
+    final durationMilliseconds = duration.inMilliseconds;
+    final maxMilliseconds = durationMilliseconds > 0
+        ? durationMilliseconds.toDouble()
+        : 1.0;
+    final currentMilliseconds =
+        (_dragMilliseconds ?? position.inMilliseconds.toDouble()).clamp(
+          0.0,
+          maxMilliseconds,
+        );
+    final shownPosition = Duration(milliseconds: currentMilliseconds.round());
+    final verseNumber =
+        int.tryParse(audio.currentVerseKey?.split(':').last ?? '') ?? 0;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      margin: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
       decoration: BoxDecoration(
-        color: AppTheme.darkGreen.withValues(alpha: 0.97),
+        gradient: LinearGradient(
+          colors: [
+            AppTheme.darkGreen.withValues(alpha: 0.99),
+            AppTheme.primaryGreen.withValues(alpha: 0.94),
+          ],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
         boxShadow: const [
-          BoxShadow(color: Colors.black45, blurRadius: 12, offset: Offset(0, -2)),
+          BoxShadow(
+            color: Colors.black45,
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
         ],
       ),
       child: SafeArea(
         top: false,
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.headphones_rounded, color: AppTheme.lightGreen, size: 18),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                audio.currentVerseKey ?? '',
-                style: GoogleFonts.poppins(color: Colors.white, fontSize: 13),
+            Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: audio.isLoading
+                        ? const SizedBox(
+                            width: 17,
+                            height: 17,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.headphones_rounded,
+                            color: AppTheme.lightGreen,
+                            size: 20,
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        audio.surahName.isEmpty ? 'Quran' : audio.surahName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        l10n.audioVerse(verseNumber),
+                        style: GoogleFonts.poppins(
+                          color: Colors.white60,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.openCurrentVerse,
+                  icon: const Icon(
+                    Icons.auto_stories_rounded,
+                    color: AppTheme.lightGreen,
+                    size: 21,
+                  ),
+                  onPressed: widget.onOpenVerse,
+                  visualDensity: VisualDensity.compact,
+                ),
+                IconButton(
+                  icon: const Icon(
+                    Icons.stop_rounded,
+                    color: Colors.white60,
+                    size: 21,
+                  ),
+                  onPressed: () => ref.read(audioProvider.notifier).stop(),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ],
+            ),
+            SizedBox(
+              height: 30,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 36,
+                    child: Text(
+                      _formatAudioDuration(shownPosition),
+                      style: GoogleFonts.poppins(
+                        color: Colors.white60,
+                        fontSize: 9,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        trackHeight: 3,
+                        activeTrackColor: AppTheme.lightGreen,
+                        inactiveTrackColor: Colors.white24,
+                        thumbColor: Colors.white,
+                        thumbShape: const RoundSliderThumbShape(
+                          enabledThumbRadius: 5,
+                        ),
+                        overlayShape: const RoundSliderOverlayShape(
+                          overlayRadius: 12,
+                        ),
+                      ),
+                      child: Slider(
+                        min: 0,
+                        max: maxMilliseconds,
+                        value: currentMilliseconds,
+                        onChanged: durationMilliseconds <= 0
+                            ? null
+                            : (value) =>
+                                  setState(() => _dragMilliseconds = value),
+                        onChangeEnd: durationMilliseconds <= 0
+                            ? null
+                            : (value) {
+                                setState(() => _dragMilliseconds = null);
+                                unawaited(
+                                  ref
+                                      .read(audioProvider.notifier)
+                                      .seek(
+                                        Duration(milliseconds: value.round()),
+                                      ),
+                                );
+                              },
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 36,
+                    child: Text(
+                      _formatAudioDuration(duration),
+                      textAlign: TextAlign.right,
+                      style: GoogleFonts.poppins(
+                        color: Colors.white60,
+                        fontSize: 9,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.skip_previous_rounded, color: Colors.white),
-              onPressed: () => ref.read(audioProvider.notifier).playPrevious(),
-              visualDensity: VisualDensity.compact,
-            ),
-            IconButton(
-              icon: Icon(
-                audio.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                color: Colors.white,
-              ),
-              onPressed: () => ref.read(audioProvider.notifier).togglePause(),
-              visualDensity: VisualDensity.compact,
-            ),
-            IconButton(
-              icon: const Icon(Icons.skip_next_rounded, color: Colors.white),
-              onPressed: () => ref.read(audioProvider.notifier).playNext(),
-              visualDensity: VisualDensity.compact,
-            ),
-            IconButton(
-              icon: const Icon(Icons.stop_rounded, color: Colors.white54),
-              onPressed: () => ref.read(audioProvider.notifier).stop(),
-              visualDensity: VisualDensity.compact,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  tooltip: l10n.previous,
+                  icon: const Icon(
+                    Icons.skip_previous_rounded,
+                    color: Colors.white,
+                  ),
+                  onPressed: () =>
+                      ref.read(audioProvider.notifier).playPrevious(),
+                  visualDensity: VisualDensity.compact,
+                ),
+                const SizedBox(width: 12),
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    padding: EdgeInsets.zero,
+                    icon: Icon(
+                      audio.isPlaying
+                          ? Icons.pause_rounded
+                          : Icons.play_arrow_rounded,
+                      color: AppTheme.darkGreen,
+                      size: 25,
+                    ),
+                    onPressed: () =>
+                        ref.read(audioProvider.notifier).togglePause(),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                IconButton(
+                  tooltip: l10n.next,
+                  icon: const Icon(
+                    Icons.skip_next_rounded,
+                    color: Colors.white,
+                  ),
+                  onPressed: () => ref.read(audioProvider.notifier).playNext(),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ],
             ),
           ],
         ),
       ),
     );
   }
+}
+
+String _formatAudioDuration(Duration duration) {
+  final totalSeconds = duration.inSeconds < 0 ? 0 : duration.inSeconds;
+  final hours = totalSeconds ~/ 3600;
+  final minutes = (totalSeconds % 3600) ~/ 60;
+  final seconds = totalSeconds % 60;
+  String twoDigits(int value) => value.toString().padLeft(2, '0');
+  if (hours > 0) {
+    return '$hours:${twoDigits(minutes)}:${twoDigits(seconds)}';
+  }
+  return '${twoDigits(minutes)}:${twoDigits(seconds)}';
 }
 
 // ── Reciter selection bottom sheet ────────────────────────────────────────────
@@ -970,7 +1287,9 @@ class _ReciterSheet extends ConsumerWidget {
                     name,
                     style: GoogleFonts.poppins(
                       color: isSelected ? AppTheme.lightGreen : Colors.white,
-                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.normal,
                     ),
                   ),
                   subtitle: style.isNotEmpty
@@ -983,8 +1302,10 @@ class _ReciterSheet extends ConsumerWidget {
                         )
                       : null,
                   trailing: isSelected
-                      ? const Icon(Icons.check_circle_rounded,
-                          color: AppTheme.lightGreen)
+                      ? const Icon(
+                          Icons.check_circle_rounded,
+                          color: AppTheme.lightGreen,
+                        )
                       : null,
                   onTap: () {
                     ref.read(audioProvider.notifier).stop();

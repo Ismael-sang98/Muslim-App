@@ -146,7 +146,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noDataOffline =>
-      'Pas de données hors-ligne. Veuillez vérifier votre connexion internet.';
+      'Les horaires sont temporairement indisponibles. La mise à jour automatique continue.';
 
   @override
   String get dataUpdated => 'Données mises à jour';
@@ -314,6 +314,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get grantPermission => 'Autoriser';
+
+  @override
+  String get openSettings => 'Ouvrir les réglages';
+
+  @override
+  String get qiblaLocationUnavailable =>
+      'Impossible d\'obtenir une position fiable. Réessayez dans un endroit dégagé.';
+
+  @override
+  String get qiblaLastKnownLocationWarning =>
+      'Dernière position connue utilisée. La direction peut être approximative.';
 
   @override
   String get noMagnetometer =>
@@ -497,6 +508,28 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get persistentChannelName => 'Prochaine prière';
+
+  @override
+  String get persistentChannelDescription =>
+      'Affiche l\'heure de la prochaine prière';
+
+  @override
+  String persistentTimeRemaining(String duration) {
+    return 'Dans $duration';
+  }
+
+  @override
+  String persistentDurationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String persistentDurationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
   String notifReminderTitle(String prayer) {
     return '🕌 Prière $prayer';
   }
@@ -514,5 +547,195 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String notifAtTimeBody(String prayer) {
     return 'C\'est l\'heure de la prière $prayer';
+  }
+
+  @override
+  String audioVerse(int number) {
+    return 'Verset $number';
+  }
+
+  @override
+  String get openCurrentVerse => 'Ouvrir le verset en cours';
+
+  @override
+  String get quranAudio => 'Audio du Coran';
+
+  @override
+  String get resumeListening => 'Reprendre l’écoute';
+
+  @override
+  String get fullSurahRecitation => 'Lecture complète des sourates';
+
+  @override
+  String get audioUnavailable => 'Indisponible pour ce récitateur';
+
+  @override
+  String get downloadForOffline => 'Télécharger pour écouter hors ligne';
+
+  @override
+  String get cancelDownload => 'Annuler le téléchargement';
+
+  @override
+  String downloadProgress(int percent) {
+    return 'Téléchargement · $percent %';
+  }
+
+  @override
+  String get availableOffline => 'Disponible hors ligne';
+
+  @override
+  String get deleteDownload => 'Supprimer le fichier téléchargé';
+
+  @override
+  String downloadComplete(String surah) {
+    return '$surah a été téléchargée';
+  }
+
+  @override
+  String get downloadFailed =>
+      'Échec du téléchargement. Vérifiez votre connexion.';
+
+  @override
+  String get downloadDeleted => 'Fichier téléchargé supprimé';
+
+  @override
+  String get deleteDownloadedSurahTitle => 'Supprimer la sourate téléchargée ?';
+
+  @override
+  String deleteDownloadedSurahMessage(String surah) {
+    return 'L’audio téléchargé de $surah sera supprimé de cet appareil.';
+  }
+
+  @override
+  String get delete => 'Supprimer';
+
+  @override
+  String get manageDownloads => 'Gérer les téléchargements';
+
+  @override
+  String get quranDownloads => 'Téléchargements du Coran';
+
+  @override
+  String get wifiOnlyDownloads => 'Télécharger uniquement en Wi-Fi';
+
+  @override
+  String get wifiOnlyDownloadsDescription =>
+      'Évite d’utiliser les données mobiles';
+
+  @override
+  String get selectAll => 'Tout sélectionner';
+
+  @override
+  String get deselectAll => 'Désélectionner';
+
+  @override
+  String selectedSurahsCount(int count) {
+    return '$count sourates sélectionnées';
+  }
+
+  @override
+  String get confirmBatchDownloadTitle => 'Commencer le téléchargement ?';
+
+  @override
+  String confirmBatchDownloadMessage(int count, String size) {
+    return '$count sourates seront téléchargées. Taille estimée : $size.';
+  }
+
+  @override
+  String get startDownload => 'Commencer';
+
+  @override
+  String get wifiRequiredForDownloads =>
+      'Une connexion Wi-Fi est nécessaire. Réessayez après vous être connecté.';
+
+  @override
+  String get deleteAllDownloads => 'Supprimer tous les téléchargements';
+
+  @override
+  String get confirmDeleteAllDownloads =>
+      'Toutes les sourates téléchargées pour ce récitateur seront supprimées de cet appareil.';
+
+  @override
+  String get allDownloadsDeleted =>
+      'Tous les téléchargements ont été supprimés';
+
+  @override
+  String downloadedSurahsCount(int count) {
+    return '$count sourates hors ligne';
+  }
+
+  @override
+  String storageUsed(String size) {
+    return 'Espace utilisé : $size';
+  }
+
+  @override
+  String get allSurahs => 'Toutes';
+
+  @override
+  String get downloaded => 'Téléchargées';
+
+  @override
+  String get notDownloaded => 'Non téléchargées';
+
+  @override
+  String get downloadingNow => 'Téléchargement en cours';
+
+  @override
+  String estimatedSize(String size) {
+    return 'Taille estimée : $size';
+  }
+
+  @override
+  String get download => 'Télécharger';
+
+  @override
+  String get downloadQueue => 'File de téléchargement';
+
+  @override
+  String downloadQueueCompleted(int count) {
+    return '$count sourates téléchargées';
+  }
+
+  @override
+  String get waitingForWifi => 'En attente d’une connexion Wi-Fi';
+
+  @override
+  String get downloadPausedAfterError => 'Téléchargement en pause — réessayez';
+
+  @override
+  String get downloadQueuePaused => 'File de téléchargement en pause';
+
+  @override
+  String batchDownloadCount(int completed, int total) {
+    return '$completed/$total terminés';
+  }
+
+  @override
+  String get pauseDownloads => 'Mettre les téléchargements en pause';
+
+  @override
+  String get resumeDownloads => 'Reprendre les téléchargements';
+
+  @override
+  String get cancelAllDownloads => 'Annuler tous les téléchargements';
+
+  @override
+  String get loading => 'Chargement…';
+
+  @override
+  String get close => 'Fermer';
+
+  @override
+  String get downloadNotificationChannelDescription =>
+      'Téléchargements audio du Coran hors ligne en arrière-plan';
+
+  @override
+  String get downloadsCompletedNotification =>
+      'Les sourates sélectionnées ont été téléchargées';
+
+  @override
+  String insufficientStorageForDownloads(String required, String available) {
+    return 'Espace insuffisant. Nécessaire : $required, disponible : $available.';
   }
 }

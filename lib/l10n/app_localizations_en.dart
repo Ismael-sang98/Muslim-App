@@ -146,7 +146,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noDataOffline =>
-      'No offline data. Please check your internet connection.';
+      'Prayer times are temporarily unavailable. Automatic update is in progress.';
 
   @override
   String get dataUpdated => 'Data updated';
@@ -314,6 +314,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get grantPermission => 'Grant Permission';
+
+  @override
+  String get openSettings => 'Open Settings';
+
+  @override
+  String get qiblaLocationUnavailable =>
+      'Couldn\'t get a reliable location. Try again in an open area.';
+
+  @override
+  String get qiblaLastKnownLocationWarning =>
+      'Using your last known location. The direction may be approximate.';
 
   @override
   String get noMagnetometer => 'No magnetometer sensor found on this device.';
@@ -492,6 +503,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get persistentChannelName => 'Next Prayer';
+
+  @override
+  String get persistentChannelDescription => 'Shows the next prayer time';
+
+  @override
+  String persistentTimeRemaining(String duration) {
+    return 'In $duration';
+  }
+
+  @override
+  String persistentDurationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String persistentDurationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
   String notifReminderTitle(String prayer) {
     return '🕌 $prayer Time';
   }
@@ -509,5 +541,191 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String notifAtTimeBody(String prayer) {
     return 'It\'s time for $prayer prayer';
+  }
+
+  @override
+  String audioVerse(int number) {
+    return 'Verse $number';
+  }
+
+  @override
+  String get openCurrentVerse => 'Open the verse being played';
+
+  @override
+  String get quranAudio => 'Quran Audio';
+
+  @override
+  String get resumeListening => 'Resume listening';
+
+  @override
+  String get fullSurahRecitation => 'Complete surah recitation';
+
+  @override
+  String get audioUnavailable => 'Unavailable for this reciter';
+
+  @override
+  String get downloadForOffline => 'Download for offline listening';
+
+  @override
+  String get cancelDownload => 'Cancel download';
+
+  @override
+  String downloadProgress(int percent) {
+    return 'Downloading · $percent%';
+  }
+
+  @override
+  String get availableOffline => 'Available offline';
+
+  @override
+  String get deleteDownload => 'Delete downloaded file';
+
+  @override
+  String downloadComplete(String surah) {
+    return '$surah downloaded';
+  }
+
+  @override
+  String get downloadFailed => 'Download failed. Check your connection.';
+
+  @override
+  String get downloadDeleted => 'Downloaded file deleted';
+
+  @override
+  String get deleteDownloadedSurahTitle => 'Delete downloaded surah?';
+
+  @override
+  String deleteDownloadedSurahMessage(String surah) {
+    return 'The downloaded audio for $surah will be removed from this device.';
+  }
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get manageDownloads => 'Manage downloads';
+
+  @override
+  String get quranDownloads => 'Quran Downloads';
+
+  @override
+  String get wifiOnlyDownloads => 'Download over Wi-Fi only';
+
+  @override
+  String get wifiOnlyDownloadsDescription => 'Prevents mobile data usage';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get deselectAll => 'Clear selection';
+
+  @override
+  String selectedSurahsCount(int count) {
+    return '$count surahs selected';
+  }
+
+  @override
+  String get confirmBatchDownloadTitle => 'Start downloading?';
+
+  @override
+  String confirmBatchDownloadMessage(int count, String size) {
+    return '$count surahs will be downloaded. Estimated size: $size.';
+  }
+
+  @override
+  String get startDownload => 'Start';
+
+  @override
+  String get wifiRequiredForDownloads =>
+      'A Wi-Fi connection is required. Try again after connecting.';
+
+  @override
+  String get deleteAllDownloads => 'Delete all downloads';
+
+  @override
+  String get confirmDeleteAllDownloads =>
+      'All surahs downloaded for this reciter will be removed from this device.';
+
+  @override
+  String get allDownloadsDeleted => 'All downloads deleted';
+
+  @override
+  String downloadedSurahsCount(int count) {
+    return '$count surahs offline';
+  }
+
+  @override
+  String storageUsed(String size) {
+    return 'Storage used: $size';
+  }
+
+  @override
+  String get allSurahs => 'All';
+
+  @override
+  String get downloaded => 'Downloaded';
+
+  @override
+  String get notDownloaded => 'Not downloaded';
+
+  @override
+  String get downloadingNow => 'Downloading now';
+
+  @override
+  String estimatedSize(String size) {
+    return 'Estimated size: $size';
+  }
+
+  @override
+  String get download => 'Download';
+
+  @override
+  String get downloadQueue => 'Download queue';
+
+  @override
+  String downloadQueueCompleted(int count) {
+    return '$count surahs downloaded';
+  }
+
+  @override
+  String get waitingForWifi => 'Waiting for Wi-Fi';
+
+  @override
+  String get downloadPausedAfterError => 'Download paused — try again';
+
+  @override
+  String get downloadQueuePaused => 'Download queue paused';
+
+  @override
+  String batchDownloadCount(int completed, int total) {
+    return '$completed/$total completed';
+  }
+
+  @override
+  String get pauseDownloads => 'Pause downloads';
+
+  @override
+  String get resumeDownloads => 'Resume downloads';
+
+  @override
+  String get cancelAllDownloads => 'Cancel all downloads';
+
+  @override
+  String get loading => 'Loading…';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get downloadNotificationChannelDescription =>
+      'Offline Quran audio downloads in the background';
+
+  @override
+  String get downloadsCompletedNotification => 'Selected surahs downloaded';
+
+  @override
+  String insufficientStorageForDownloads(String required, String available) {
+    return 'Not enough storage. Required: $required, available: $available.';
   }
 }
