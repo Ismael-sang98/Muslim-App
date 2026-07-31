@@ -515,7 +515,7 @@ class _ResumeListeningCard extends StatelessWidget {
                           AppLocalizations.of(context).resumeListening,
                           style: GoogleFonts.poppins(
                             color: AppTheme.lightGreen,
-                            fontSize: 11,
+                            fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -525,7 +525,7 @@ class _ResumeListeningCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.poppins(
                             color: Colors.white,
-                            fontSize: 13,
+                            fontSize: 15,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -536,7 +536,7 @@ class _ResumeListeningCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.poppins(
                               color: Colors.white54,
-                              fontSize: 9,
+                              fontSize: 11,
                             ),
                           ),
                       ],
@@ -636,7 +636,7 @@ class _ReciterSelector extends StatelessWidget {
           value: validSelectedId,
           hint: Text(
             AppLocalizations.of(context).reciter,
-            style: GoogleFonts.poppins(color: Colors.white54, fontSize: 13),
+            style: GoogleFonts.poppins(color: Colors.white54, fontSize: 15),
           ),
           isExpanded: true,
           dropdownColor: const Color(0xFF153624),
@@ -714,17 +714,18 @@ class _AudioSurahTile extends ConsumerWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: isCurrent
-                    ? AppTheme.primaryGreen
-                    : AppTheme.primaryGreen.withValues(alpha: 0.18),
+                color: AppTheme.primaryGreen.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
+                border: Border.all(
+                  color: AppTheme.primaryGreen.withValues(alpha: 0.4),
+                ),
               ),
               child: Center(
                 child: Text(
                   '${track.chapterId}',
                   style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontSize: 13,
+                    fontSize: 15,
+                    color: AppTheme.lightGreen,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -739,7 +740,7 @@ class _AudioSurahTile extends ConsumerWidget {
                     track.name,
                     style: GoogleFonts.poppins(
                       color: canPlay ? Colors.white : Colors.white38,
-                      fontSize: 14,
+                      fontSize: 15,
                       fontWeight: isCurrent ? FontWeight.w600 : FontWeight.w500,
                     ),
                   ),
@@ -757,7 +758,7 @@ class _AudioSurahTile extends ConsumerWidget {
                       color: isDownloaded || isCurrent
                           ? AppTheme.lightGreen
                           : Colors.white38,
-                      fontSize: 10,
+                      fontSize: 12,
                     ),
                   ),
                 ],
@@ -767,8 +768,8 @@ class _AudioSurahTile extends ConsumerWidget {
               track.arabicName,
               style: TextStyle(
                 fontFamily: 'Lateef',
-                color: canPlay ? Colors.white70 : Colors.white24,
-                fontSize: 23,
+                color: Colors.white,
+                fontSize: 25,
               ),
             ),
             const SizedBox(width: 4),
@@ -946,7 +947,7 @@ class _FullSurahPlayerState extends ConsumerState<_FullSurahPlayer> {
                 const Icon(
                   Icons.album_rounded,
                   color: AppTheme.lightGreen,
-                  size: 32,
+                  size: 35,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -959,7 +960,7 @@ class _FullSurahPlayerState extends ConsumerState<_FullSurahPlayer> {
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.poppins(
                           color: Colors.white,
-                          fontSize: 13,
+                          fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -969,14 +970,18 @@ class _FullSurahPlayerState extends ConsumerState<_FullSurahPlayer> {
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.poppins(
                           color: Colors.white54,
-                          fontSize: 10,
+                          fontSize: 13,
                         ),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.stop_rounded, color: Colors.white60),
+                  icon: const Icon(
+                    Icons.stop_rounded,
+                    color: Colors.white60,
+                    size: 30,
+                  ),
                   onPressed: () =>
                       ref.read(fullSurahAudioProvider.notifier).stop(),
                 ),
@@ -990,7 +995,7 @@ class _FullSurahPlayerState extends ConsumerState<_FullSurahPlayer> {
                   ),
                   style: GoogleFonts.poppins(
                     color: Colors.white60,
-                    fontSize: 9,
+                    fontSize: 11,
                   ),
                 ),
                 Expanded(
@@ -1031,7 +1036,7 @@ class _FullSurahPlayerState extends ConsumerState<_FullSurahPlayer> {
                   _formatDuration(duration),
                   style: GoogleFonts.poppins(
                     color: Colors.white60,
-                    fontSize: 9,
+                    fontSize: 11,
                   ),
                 ),
               ],
@@ -1043,13 +1048,14 @@ class _FullSurahPlayerState extends ConsumerState<_FullSurahPlayer> {
                   icon: const Icon(
                     Icons.skip_previous_rounded,
                     color: Colors.white,
+                    size: 30,
                   ),
                   onPressed: () =>
                       ref.read(fullSurahAudioProvider.notifier).playPrevious(),
                 ),
                 Container(
-                  width: 42,
-                  height: 42,
+                  width: 50,
+                  height: 50,
                   decoration: const BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
@@ -1061,6 +1067,7 @@ class _FullSurahPlayerState extends ConsumerState<_FullSurahPlayer> {
                           ? Icons.pause_rounded
                           : Icons.play_arrow_rounded,
                       color: AppTheme.darkGreen,
+                      size: 30,
                     ),
                     onPressed: () =>
                         ref.read(fullSurahAudioProvider.notifier).togglePause(),
@@ -1070,6 +1077,7 @@ class _FullSurahPlayerState extends ConsumerState<_FullSurahPlayer> {
                   icon: const Icon(
                     Icons.skip_next_rounded,
                     color: Colors.white,
+                    size: 30,
                   ),
                   onPressed: () =>
                       ref.read(fullSurahAudioProvider.notifier).playNext(),

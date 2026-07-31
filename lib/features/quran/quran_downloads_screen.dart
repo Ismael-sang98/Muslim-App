@@ -99,7 +99,7 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
                         l10n.wifiOnlyDownloadsDescription,
                         style: GoogleFonts.poppins(
                           color: Colors.white38,
-                          fontSize: 9,
+                          fontSize: 10,
                         ),
                       ),
                       activeTrackColor: AppTheme.primaryGreen,
@@ -145,7 +145,7 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
                           color: _selected.isEmpty
                               ? Colors.white38
                               : AppTheme.lightGreen,
-                          fontSize: 10,
+                          fontSize: 13,
                         ),
                       ),
                     ],
@@ -490,7 +490,7 @@ class _StorageSummary extends StatelessWidget {
                       : l10n.downloadedSurahsCount(downloadedCount),
                   style: GoogleFonts.poppins(
                     color: Colors.white,
-                    fontSize: 12,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -498,7 +498,7 @@ class _StorageSummary extends StatelessWidget {
                   l10n.storageUsed(_formatBytes(storageBytes)),
                   style: GoogleFonts.poppins(
                     color: Colors.white38,
-                    fontSize: 9,
+                    fontSize: 12,
                   ),
                 ),
               ],
@@ -578,7 +578,7 @@ class _FilterChip extends StatelessWidget {
         ),
         labelStyle: GoogleFonts.poppins(
           color: selected ? Colors.white : Colors.white60,
-          fontSize: 10,
+          fontSize: 12,
         ),
       ),
     );
@@ -644,7 +644,7 @@ class _DownloadTrackTile extends StatelessWidget {
                         color: track.isAvailable || isDownloaded
                             ? Colors.white
                             : Colors.white38,
-                        fontSize: 12,
+                        fontSize: 15,
                         fontWeight: isCurrent
                             ? FontWeight.w600
                             : FontWeight.w400,
@@ -662,7 +662,7 @@ class _DownloadTrackTile extends StatelessWidget {
                         color: isDownloaded || isCurrent
                             ? AppTheme.lightGreen
                             : Colors.white38,
-                        fontSize: 9,
+                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -672,8 +672,8 @@ class _DownloadTrackTile extends StatelessWidget {
                 track.arabicName,
                 style: const TextStyle(
                   fontFamily: 'Lateef',
-                  color: Colors.white60,
-                  fontSize: 21,
+                  color: Colors.grey,
+                  fontSize: 25,
                 ),
               ),
               if (onDelete != null)
@@ -722,7 +722,7 @@ class _SelectionPanel extends StatelessWidget {
                     l10n.selectedSurahsCount(count),
                     style: GoogleFonts.poppins(
                       color: Colors.white,
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -730,7 +730,7 @@ class _SelectionPanel extends StatelessWidget {
                     l10n.estimatedSize(_formatBytes(bytes)),
                     style: GoogleFonts.poppins(
                       color: Colors.white54,
-                      fontSize: 9,
+                      fontSize: 12,
                     ),
                   ),
                 ],

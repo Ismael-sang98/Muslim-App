@@ -1050,7 +1050,7 @@ class _MiniAudioBarState extends ConsumerState<_MiniAudioBar> {
                         : const Icon(
                             Icons.headphones_rounded,
                             color: AppTheme.lightGreen,
-                            size: 20,
+                            size: 22,
                           ),
                   ),
                 ),
@@ -1065,7 +1065,7 @@ class _MiniAudioBarState extends ConsumerState<_MiniAudioBar> {
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.poppins(
                           color: Colors.white,
-                          fontSize: 13,
+                          fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -1073,7 +1073,7 @@ class _MiniAudioBarState extends ConsumerState<_MiniAudioBar> {
                         l10n.audioVerse(verseNumber),
                         style: GoogleFonts.poppins(
                           color: Colors.white60,
-                          fontSize: 11,
+                          fontSize: 13,
                         ),
                       ),
                     ],
@@ -1084,7 +1084,7 @@ class _MiniAudioBarState extends ConsumerState<_MiniAudioBar> {
                   icon: const Icon(
                     Icons.auto_stories_rounded,
                     color: AppTheme.lightGreen,
-                    size: 21,
+                    size: 24,
                   ),
                   onPressed: widget.onOpenVerse,
                   visualDensity: VisualDensity.compact,
@@ -1093,7 +1093,7 @@ class _MiniAudioBarState extends ConsumerState<_MiniAudioBar> {
                   icon: const Icon(
                     Icons.stop_rounded,
                     color: Colors.white60,
-                    size: 21,
+                    size: 24,
                   ),
                   onPressed: () => ref.read(audioProvider.notifier).stop(),
                   visualDensity: VisualDensity.compact,
@@ -1110,7 +1110,7 @@ class _MiniAudioBarState extends ConsumerState<_MiniAudioBar> {
                       _formatAudioDuration(shownPosition),
                       style: GoogleFonts.poppins(
                         color: Colors.white60,
-                        fontSize: 9,
+                        fontSize: 11,
                       ),
                     ),
                   ),
@@ -1158,7 +1158,7 @@ class _MiniAudioBarState extends ConsumerState<_MiniAudioBar> {
                       textAlign: TextAlign.right,
                       style: GoogleFonts.poppins(
                         color: Colors.white60,
-                        fontSize: 9,
+                        fontSize: 11,
                       ),
                     ),
                   ),
@@ -1173,6 +1173,7 @@ class _MiniAudioBarState extends ConsumerState<_MiniAudioBar> {
                   icon: const Icon(
                     Icons.skip_previous_rounded,
                     color: Colors.white,
+                    size: 30,
                   ),
                   onPressed: () =>
                       ref.read(audioProvider.notifier).playPrevious(),
@@ -1180,8 +1181,8 @@ class _MiniAudioBarState extends ConsumerState<_MiniAudioBar> {
                 ),
                 const SizedBox(width: 12),
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 45,
+                  height: 45,
                   decoration: const BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
@@ -1193,7 +1194,7 @@ class _MiniAudioBarState extends ConsumerState<_MiniAudioBar> {
                           ? Icons.pause_rounded
                           : Icons.play_arrow_rounded,
                       color: AppTheme.darkGreen,
-                      size: 25,
+                      size: 30,
                     ),
                     onPressed: () =>
                         ref.read(audioProvider.notifier).togglePause(),
@@ -1205,6 +1206,7 @@ class _MiniAudioBarState extends ConsumerState<_MiniAudioBar> {
                   icon: const Icon(
                     Icons.skip_next_rounded,
                     color: Colors.white,
+                    size: 30,
                   ),
                   onPressed: () => ref.read(audioProvider.notifier).playNext(),
                   visualDensity: VisualDensity.compact,
