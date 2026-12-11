@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'api_exceptions.dart';
+
+import '../log/app_log.dart';
+import 'app_exception.dart';
+import 'dio_factory.dart';
 
 // ── Data models ───────────────────────────────────────────────────────────────
 
@@ -175,22 +177,18 @@ String _sanitize(String raw) {
 // ── Service ───────────────────────────────────────────────────────────────────
 
 class HadithApiService {
+  static const _logName = 'Hadith';
   static const _base =
       'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions';
 
   final Dio _dio;
 
-  HadithApiService([Dio? dio])
-    : _dio =
-          dio ??
-          Dio(
-            BaseOptions(
-              connectTimeout: const Duration(seconds: 10),
-              receiveTimeout: const Duration(seconds: 15),
-            ),
-          );
+  HadithApiService([Dio? dio]) : _dio = dio ?? DioFactory.create();
 
   /// Fetches [edition], tries `.min.json` first, falls back to `.json`.
+  ///
+  /// Throws only [AppException] subtypes: a malformed edition is
+  /// `HADITH_PARSE_ERROR` (docs/02_TRD_SPECIFICATION_TECHNIQUE.md §3.3).
   Future<HadithEditionData> fetchEdition(String edition) async {
     try {
       final response = await _getWithFallback(edition);
@@ -199,55 +197,44 @@ class HadithApiService {
           ? Map<String, dynamic>.from(jsonDecode(data) as Map)
           : Map<String, dynamic>.from(data as Map);
       final result = HadithEditionData.fromJson(map);
-      debugPrint(
-        '[Hadith] Fetch success: $edition (${result.hadiths.length} hadiths)',
+      AppLog.d(
+        'Fetch success: $edition (${result.hadiths.length} hadiths)',
+        name: _logName,
       );
       return result;
-    } on ApiException catch (e) {
-      debugPrint('[Hadith] Error [${e.runtimeType}]: ${e.message}');
-      rethrow;
-    } on FormatException catch (e) {
-      debugPrint('[Hadith] Error [FormatException]: ${e.message}');
-      throw CacheException('JSON malformé : ${e.message}');
     } on DioException catch (e) {
-      _handleDioError(e);
-    } catch (e) {
-      debugPrint('[Hadith] Error [unexpected]: $e');
-      throw CacheException('Erreur inattendue : $e');
+      final error = mapDioError(e, source: ApiSource.hadith);
+      AppLog.w('Fetch failed: $edition', name: _logName, code: error.code);
+      throw error;
+    } on Exception catch (e) {
+      throw _parseError(edition, e);
+    } on TypeError catch (e) {
+      throw _parseError(edition, e);
     }
   }
 
-  Future<Response<dynamic>> _getWithFallback(String edition) async {
-    debugPrint('[Hadith] Fetching $edition.min.json...');
+  static AppException _parseError(String edition, Object cause) {
+    AppLog.w(
+      'Malformed edition: $edition',
+      name: _logName,
+      code: AppErrorCode.hadithParseError,
+      error: cause,
+    );
+    return ApiException(AppErrorCode.hadithParseError, cause: cause);
+  }
+
+  Future<Response<Object?>> _getWithFallback(String edition) async {
+    AppLog.d('Fetching $edition.min.json', name: _logName);
     try {
-      return await _dio.get('$_base/$edition.min.json');
+      return await _dio.get<Object?>('$_base/$edition.min.json');
     } on DioException catch (e) {
       final status = e.response?.statusCode ?? 0;
       if (e.type == DioExceptionType.badResponse &&
           (status == 404 || status >= 500)) {
-        debugPrint('[Hadith] .min.json → $status, retrying with .json');
-        return await _dio.get('$_base/$edition.json');
+        AppLog.d('.min.json → $status, retrying with .json', name: _logName);
+        return await _dio.get<Object?>('$_base/$edition.json');
       }
       rethrow;
-    }
-  }
-
-  Never _handleDioError(DioException e) {
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.sendTimeout:
-        debugPrint('[Hadith] Error [timeout]: ${e.type}');
-        throw const ApiTimeoutException();
-      case DioExceptionType.connectionError:
-        debugPrint('[Hadith] Error [connectionError]: ${e.message}');
-        throw const NetworkException();
-      case DioExceptionType.badResponse:
-        debugPrint('[Hadith] Error [${e.response?.statusCode}]: ${e.message}');
-        throw ServerException(e.response?.statusCode ?? 500);
-      default:
-        debugPrint('[Hadith] Error [${e.type}]: ${e.message}');
-        throw NetworkException(e.message ?? 'Erreur réseau');
     }
   }
 }

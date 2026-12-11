@@ -169,7 +169,7 @@ Contraintes d'unicité : garanties par la forme de la clé (une valeur par clé)
 6. Ouvrir `hadith_favorites`, `hadith_progress`.
 7. Créer les réglages par défaut si absents (langue = locale appareil ∈ {tr,en,fr} sinon `tr`).
 
-**Corruption (comportement cible, introduit avec DEF-18 — aujourd'hui une box corrompue fait échouer le démarrage)** : si l'ouverture d'une box de **cache** (`quran_cache`, `quran_content_cache`, `hadith_cache`) lève une exception, la box est supprimée du disque (`Hive.deleteBoxFromDisk`) puis rouverte vide (perte de cache acceptable). Pour `settings`, `prayer_cache`, `hadith_favorites`, `hadith_progress` : `CACHE_CORRUPT` journalisé, réouverture avec `crashRecovery: true` (comportement Hive par défaut) — jamais de suppression automatique des données utilisateur.
+**Corruption (DEF-18, implémenté en slice 1 par `core/hive/hive_box_opener.dart`)** : si l'ouverture d'une box de **cache** (`quran_cache`, `quran_content_cache`, `hadith_cache`) lève une exception, la box est supprimée du disque (`Hive.deleteBoxFromDisk`) puis rouverte vide (perte de cache acceptable). Pour `settings`, `prayer_cache`, `hadith_favorites`, `hadith_progress` : `CACHE_CORRUPT` journalisé, réouverture avec `crashRecovery: true` (comportement Hive par défaut) — jamais de suppression automatique des données utilisateur. Si la réouverture échoue encore : `HIVE_BOX_UNREADABLE` ⇒ écran bloquant `StartupErrorApp`.
 
 ---
 

@@ -1,10 +1,11 @@
-import 'dart:developer' as developer;
 import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
+import '../api/app_exception.dart';
 import '../hive/hive_service.dart';
+import '../log/app_log.dart';
 import '../hive/models/horaires_jour_model.dart';
 import '../utils/localized_names.dart';
 import '../../l10n/app_localizations.dart';
@@ -128,8 +129,9 @@ class NotificationService {
     try {
       await _batteryChannel.invokeMethod('requestIgnoreBatteryOptimizations');
     } catch (e) {
-      developer.log(
+      AppLog.w(
         'Battery optimization request failed',
+        code: AppErrorCode.platformChannelFailed,
         error: e,
         name: 'NotificationService',
       );
@@ -230,7 +232,7 @@ class NotificationService {
             scheduled++;
           } catch (e) {
             failed++;
-            developer.log(
+            AppLog.w(
               'Reminder failed: $prayerKey ${jour.date}',
               error: e,
               name: 'NotificationService',
@@ -254,7 +256,7 @@ class NotificationService {
             scheduled++;
           } catch (e) {
             failed++;
-            developer.log(
+            AppLog.w(
               'At-time failed: $prayerKey ${jour.date}',
               error: e,
               name: 'NotificationService',
@@ -264,7 +266,7 @@ class NotificationService {
       }
     }
 
-    developer.log(
+    AppLog.d(
       'Scheduling done — ok: $scheduled, errors: $failed, exactAlarms: $canExact',
       name: 'NotificationService',
     );
@@ -342,8 +344,9 @@ class NotificationService {
       });
       return;
     } catch (error) {
-      developer.log(
+      AppLog.w(
         'Native persistent notification unavailable; using Flutter fallback',
+        code: AppErrorCode.platformChannelFailed,
         error: error,
         name: 'NotificationService',
       );

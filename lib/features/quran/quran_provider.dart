@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
-import '../../core/api/api_exceptions.dart';
+import '../../core/api/app_exception.dart';
 import '../../core/api/quran_api_service.dart';
 import '../../core/audio/quran_audio_handler.dart';
 import '../../core/config/quran_translation_id.dart';
@@ -94,7 +94,9 @@ final chaptersProvider = FutureProvider<List<Map<String, dynamic>>>((
     await box.delete('chapters');
   }
   final chapters = await ref.read(quranApiServiceProvider).fetchChapters();
-  if (!isValidQuranChapters(chapters)) throw const CacheException();
+  if (!isValidQuranChapters(chapters)) {
+    throw const ApiException(AppErrorCode.quranPayloadInvalid);
+  }
   await box.put('chapters', jsonEncode(chapters));
   await box.put('chapters_cached_at', DateTime.now().toIso8601String());
   return chapters;
@@ -137,7 +139,7 @@ final surahVersesProvider = FutureProvider.autoDispose
         chapterId,
         expectedCount: expectedCount,
       )) {
-        throw const CacheException();
+        throw const ApiException(AppErrorCode.quranPayloadInvalid);
       }
       try {
         await HiveService.saveQuranSurahCache(chapterId, jsonEncode(verses));

@@ -1,3 +1,13 @@
 # Paths (files or directories, one per line) already migrated to the target
 # architecture. check_file_size.sh, check_layers.sh and check_hardcoded_strings.sh
 # only apply to these until the final slice (docs/06_CODING_RULES.md §5).
+# Slice 1 — error model, logging, bootstrap, Hive robustness
+lib/main.dart
+lib/app/bootstrap.dart
+lib/app/error_handlers.dart
+lib/app/main_shell.dart
+lib/app/startup_error_app.dart
+lib/core/api/
+lib/core/log/
+lib/core/hive/hive_box_opener.dart
+lib/core/hive/hive_service.dart

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/prayer_api_service.dart';
-import '../../core/api/api_exceptions.dart';
+import '../../core/api/app_exception.dart';
 import '../../core/hive/hive_service.dart';
 import '../../core/hive/models/horaires_jour_model.dart';
 import '../../core/hive/models/prayer_cache_model.dart';
@@ -151,7 +151,7 @@ class PrayerDataNotifier extends StateNotifier<PrayerDataState> {
       final monthlySchedules = completePrayerSchedulesByMonth(parsedSchedule);
       final horaires = monthlySchedules[moisAnnee];
       if (horaires == null) {
-        throw const DiyanetStructureException();
+        throw const ApiException(AppErrorCode.prayerInvalidPayload);
       }
 
       final cachedAt = DateTime.now();
@@ -174,7 +174,7 @@ class PrayerDataNotifier extends StateNotifier<PrayerDataState> {
       state = PrayerDataLoaded(horaires, DataFreshness.fresh);
       _displayedCacheAt = cachedAt;
       _scheduleNotifications(horaires);
-    } on ApiException {
+    } on AppException {
       if (_disposed) return;
       if (cached == null) {
         state = PrayerDataError('no_data');

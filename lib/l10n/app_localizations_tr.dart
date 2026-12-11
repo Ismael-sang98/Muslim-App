@@ -732,4 +732,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String insufficientStorageForDownloads(String required, String available) {
     return 'Yeterli alan yok. Gerekli: $required, kullanılabilir: $available.';
   }
+
+  @override
+  String get errorRateLimited =>
+      'Çok fazla istek. Birkaç dakika içinde yeniden denenecek.';
+
+  @override
+  String get errorDiyanetStructure =>
+      'Resmî kaynak değişti. Bir güncelleme gerekiyor.';
+
+  @override
+  String get errorQuranUnavailable =>
+      'Çevrimiçi Kur\'an içeriği bu sürümde kullanılamıyor.';
+
+  @override
+  String get errorStorage => 'Uygulama verileri okunamıyor.';
+
+  @override
+  String get downloadAlreadyQueued => 'Bu sure zaten indiriliyor.';
 }

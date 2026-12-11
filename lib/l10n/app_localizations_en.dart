@@ -728,4 +728,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String insufficientStorageForDownloads(String required, String available) {
     return 'Not enough storage. Required: $required, available: $available.';
   }
+
+  @override
+  String get errorRateLimited =>
+      'Too many requests. Retrying in a few minutes.';
+
+  @override
+  String get errorDiyanetStructure =>
+      'The official source has changed. An update is required.';
+
+  @override
+  String get errorQuranUnavailable =>
+      'Online Quran content is unavailable in this version.';
+
+  @override
+  String get errorStorage => 'Unable to read the app\'s data.';
+
+  @override
+  String get downloadAlreadyQueued => 'This surah is already being downloaded.';
 }

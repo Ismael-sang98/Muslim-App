@@ -9,6 +9,7 @@ import '../../core/theme/quran_colors.dart';
 import '../../core/widgets/gradient_scaffold.dart';
 import '../../l10n/app_localizations.dart';
 import 'full_surah_audio_provider.dart';
+import 'quran_error_message.dart';
 import 'quran_provider.dart';
 
 class SurahScreen extends ConsumerStatefulWidget {
@@ -357,7 +358,13 @@ class _SurahScreenState extends ConsumerState<SurahScreen>
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              AppLocalizations.of(context).connectionErrorRetry,
+                              quranErrorMessage(
+                                AppLocalizations.of(context),
+                                e,
+                                fallback: AppLocalizations.of(
+                                  context,
+                                ).connectionErrorRetry,
+                              ),
                               textAlign: TextAlign.center,
                               style: GoogleFonts.poppins(
                                 color: Colors.white54,

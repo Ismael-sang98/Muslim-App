@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:share_plus/share_plus.dart';
-import '../../core/api/api_exceptions.dart';
+import '../../core/api/app_exception.dart';
+import '../../core/api/error_messages.dart';
 import '../../core/api/hadith_api_service.dart';
 import '../../core/config/hadith_editions.dart';
 import '../../core/hive/hive_service.dart';
@@ -1147,16 +1148,10 @@ class _ErrorView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final String message;
-    if (error is ApiTimeoutException) {
-      message = l10n.errorTimeout;
-    } else if (error is NetworkException) {
-      message = l10n.errorNoInternet;
-    } else if (error is ServerException) {
-      message = l10n.errorServer((error as ServerException).statusCode);
-    } else {
-      message = error.toString();
-    }
+    final error = this.error;
+    final message = error is AppException
+        ? errorMessage(l10n, error)
+        : l10n.loadingError;
 
     return Center(
       child: Padding(

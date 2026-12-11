@@ -7,6 +7,7 @@ import '../../core/widgets/blob_background.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/gradient_scaffold.dart';
 import '../../l10n/app_localizations.dart';
+import 'quran_error_message.dart';
 import 'quran_provider.dart';
 import 'surah_screen.dart';
 import 'favorites_screen.dart';
@@ -374,8 +375,12 @@ class _JuzGrid extends ConsumerWidget {
       loading: () => const Center(
         child: CircularProgressIndicator(color: AppTheme.primaryGreen),
       ),
-      error: (_, _) => _ErrorView(
-        message: AppLocalizations.of(context).connectionError,
+      error: (e, _) => _ErrorView(
+        message: quranErrorMessage(
+          AppLocalizations.of(context),
+          e,
+          fallback: AppLocalizations.of(context).connectionError,
+        ),
         onRetry: () => ref.invalidate(chaptersProvider),
       ),
       data: (chapters) {
@@ -474,7 +479,11 @@ class _ChapterList extends ConsumerWidget {
         child: CircularProgressIndicator(color: AppTheme.primaryGreen),
       ),
       error: (e, _) => _ErrorView(
-        message: AppLocalizations.of(context).connectionErrorCheckInternet,
+        message: quranErrorMessage(
+          AppLocalizations.of(context),
+          e,
+          fallback: AppLocalizations.of(context).connectionErrorCheckInternet,
+        ),
         onRetry: () => ref.invalidate(chaptersProvider),
       ),
       data: (chapters) => ListView.builder(

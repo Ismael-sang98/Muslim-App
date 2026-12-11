@@ -402,5 +402,10 @@
       "required": {"type": "String"},
       "available": {"type": "String"}
     }
-  }
+  },
+  "errorRateLimited": "Çok fazla istek. Birkaç dakika içinde yeniden denenecek.",
+  "errorDiyanetStructure": "Resmî kaynak değişti. Bir güncelleme gerekiyor.",
+  "errorQuranUnavailable": "Çevrimiçi Kur'an içeriği bu sürümde kullanılamıyor.",
+  "errorStorage": "Uygulama verileri okunamıyor.",
+  "downloadAlreadyQueued": "Bu sure zaten indiriliyor."
 }

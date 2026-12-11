@@ -60,7 +60,7 @@ final class DomainException extends AppException { … }     // règles métier 
 | `LOCATION_UNAVAILABLE` | TRANSIENT · BLOCKING (Qibla) | `locationError` / `qiblaLocationUnavailable` | Timeout position et aucune dernière position ⇒ Réessayer. |
 | `LOCATION_APPROXIMATE` | DEGRADED | `qiblaLastKnownLocationWarning` | Dernière position connue utilisée. |
 | `CITY_NOT_DETECTED` | TRANSIENT | `cityNotDetected` | Géocodage sans correspondance province ⇒ sélection manuelle. |
-| `COMPASS_NO_SENSOR` | BLOCKING (Qibla) | `qiblaNoSensor` | `FlutterCompass.events == null`. Aucune récupération. |
+| `COMPASS_NO_SENSOR` | BLOCKING (Qibla) | `noMagnetometer` (clé existante réutilisée) | `FlutterCompass.events == null`. Aucune récupération. |
 | `NOTIFICATION_PERMISSION_DENIED` | DEGRADED | `permissionDenied` → « Permission de notification refusée » | `POST_NOTIFICATIONS` refusé ⇒ bandeau dans Réglages > Notifications avec lien vers les réglages système. |
 | `EXACT_ALARM_DENIED` | DEGRADED | `exactAlarmsDisabled` | `canScheduleExactNotifications() == false` ⇒ bandeau accueil ; planification inexacte. |
 | `PLATFORM_CHANNEL_FAILED` | SILENT | — | `PlatformException`/`MissingPluginException` sur un MethodChannel ⇒ repli documenté (TRD §4.1). |
@@ -83,6 +83,8 @@ final class DomainException extends AppException { … }     // règles métier 
 
 1. **Aucun message brut** (`e.toString()`, message Dio, message Kotlin) n'est affiché à l'utilisateur.
 2. Les messages legacy en français codés dans `api_exceptions.dart` sont supprimés au profit des clés ARB (INV-06).
-3. Toute nouvelle clé ARB introduite ici (`errorRateLimited`, `errorDiyanetStructure`, `errorQuranUnavailable`, `errorStorage`, `qiblaNoSensor`, `downloadAlreadyQueued`) est ajoutée **dans les 3 ARB** avant usage, avec métadonnées de placeholder dans `app_tr.arb` si nécessaire. Si une clé équivalente existe déjà sous un autre nom, elle est réutilisée et ce catalogue est mis à jour.
+3. Toute nouvelle clé ARB introduite ici (`errorRateLimited`, `errorDiyanetStructure`, `errorQuranUnavailable`, `errorStorage`, `downloadAlreadyQueued` — `qiblaNoSensor` est couvert par la clé existante `noMagnetometer`) est ajoutée **dans les 3 ARB** avant usage, avec métadonnées de placeholder dans `app_tr.arb` si nécessaire. Si une clé équivalente existe déjà sous un autre nom, elle est réutilisée et ce catalogue est mis à jour.
 4. Erreur `DEGRADED` : le contenu reste affiché ; un bandeau ou badge (`badgeOffline`) informe l'utilisateur.
-5. Erreurs non capturées : interceptées par `FlutterError.onError` / `PlatformDispatcher.instance.onError` ⇒ code `UNEXPECTED` (SILENT en release, `debugPrint` en debug) ; l'app ne doit jamais afficher l'écran rouge en release.
+5. Erreurs non capturées : interceptées par `FlutterError.onError` / `PlatformDispatcher.instance.onError` (`app/error_handlers.dart`) ⇒ code `UNEXPECTED` (SILENT en release, `AppLog` en debug) ; en release, `ErrorWidget.builder` rend un espace vide : l'app n'affiche jamais l'écran rouge.
+6. Codes sans message dédié (`SILENT` : `UPDATE_CHECK_FAILED`, `CACHE_CORRUPT`, `CACHE_WRITE_FAILED`, `PLATFORM_CHANNEL_FAILED`, `UNEXPECTED`) : `errorMessage` renvoie le générique `loadingError` s'ils atteignent malgré tout l'UI.
+7. `HIVE_BOX_UNREADABLE` sur une box de données utilisateur au démarrage ⇒ `bootstrap()` renvoie l'erreur et `main` affiche `StartupErrorApp` (message `errorStorage`, langue de l'appareil).

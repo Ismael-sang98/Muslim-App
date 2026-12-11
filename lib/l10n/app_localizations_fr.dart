@@ -738,4 +738,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String insufficientStorageForDownloads(String required, String available) {
     return 'Espace insuffisant. Nécessaire : $required, disponible : $available.';
   }
+
+  @override
+  String get errorRateLimited =>
+      'Trop de requêtes. Nouvel essai dans quelques minutes.';
+
+  @override
+  String get errorDiyanetStructure =>
+      'La source officielle a changé. Une mise à jour est nécessaire.';
+
+  @override
+  String get errorQuranUnavailable =>
+      'Le contenu du Coran en ligne est indisponible dans cette version.';
+
+  @override
+  String get errorStorage =>
+      'Impossible de lire les données de l\'application.';
+
+  @override
+  String get downloadAlreadyQueued =>
+      'Cette sourate est déjà en cours de téléchargement.';
 }

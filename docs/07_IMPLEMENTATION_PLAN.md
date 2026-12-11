@@ -26,15 +26,15 @@
 **Acceptation** : `git clone` → `flutter pub get` → `./scripts/verify.sh` vert ; app lancée sans clé ⇒ Coran en ligne affiche l'état `QURAN_KEY_MISSING`, le reste fonctionne.
 
 ## Slice 1 — Modèle d'erreurs, bootstrap & robustesse Hive
-- [ ] [V] `core/api/app_exception.dart` : `sealed AppException` + `ApiException`, `StorageException`, `DeviceException`, `DomainException`, enum `AppErrorCode` (tous les codes `ERROR_CATALOG`).
-- [ ] [S] `DioFactory` + fonction unique `mapDioError(DioException, {source})` : 400/429/503/504/401-403/autres, timeouts, connexion (DEF-09 : 504 ⇒ `NET_TIMEOUT`).
-- [ ] [S] Migrer `PrayerApiService`, `QuranApiService`, `HadithApiService` vers `AppException` ; supprimer l'ancienne hiérarchie et ses messages français.
-- [ ] [UI] `core/api/error_messages.dart` : `String errorMessage(AppLocalizations, AppException)` ; ajouter aux 3 ARB : `errorRateLimited`, `errorDiyanetStructure`, `errorQuranUnavailable`, `errorStorage`, `qiblaNoSensor`, `downloadAlreadyQueued` (réutiliser une clé existante si équivalente) ; `flutter gen-l10n`.
-- [ ] [S] `AppLog` (no-op release) ; remplacer `debugPrint`/`dev.log` épars.
-- [ ] [W] `app/bootstrap.dart` : `FlutterError.onError` + `PlatformDispatcher.instance.onError` en premier (DEF-18) ; `main.dart` ≤ 40 lignes.
-- [ ] [DB] `HiveService.init` : récupération des box de cache corrompues (`04` §5).
-- [ ] [T] `app_exception_mapping_test.dart` (chaque statut/type), `error_messages_test.dart` (chaque code → clé dans 3 langues), `hive_corruption_test.dart`, tests `hadith_api_service` adaptés.
-- [ ] [✓] `verify` vert ; erreur volontaire en debug ⇒ journalisée, pas d'écran rouge en release (build profile).
+- [x] [V] `core/api/app_exception.dart` : `sealed AppException` + `ApiException`, `StorageException`, `DeviceException`, `DomainException`, enum `AppErrorCode` (tous les codes `ERROR_CATALOG`).
+- [x] [S] `DioFactory` + fonction unique `mapDioError(DioException, {source})` : 400/429/503/504/401-403/autres, timeouts, connexion (DEF-09 : 504 ⇒ `NET_TIMEOUT`).
+- [x] [S] Migrer `PrayerApiService`, `QuranApiService`, `HadithApiService` vers `AppException` ; supprimer l'ancienne hiérarchie et ses messages français.
+- [x] [UI] `core/api/error_messages.dart` : `String errorMessage(AppLocalizations, AppException)` ; ajouter aux 3 ARB : `errorRateLimited`, `errorDiyanetStructure`, `errorQuranUnavailable`, `errorStorage`, `qiblaNoSensor`, `downloadAlreadyQueued` (réutiliser une clé existante si équivalente) ; `flutter gen-l10n`.
+- [x] [S] `AppLog` (no-op release) ; remplacer `debugPrint`/`dev.log` épars.
+- [x] [W] `app/bootstrap.dart` : `FlutterError.onError` + `PlatformDispatcher.instance.onError` en premier (DEF-18) ; `main.dart` ≤ 40 lignes.
+- [x] [DB] `HiveService.init` : récupération des box de cache corrompues (`04` §5).
+- [x] [T] `app_exception_mapping_test.dart` (chaque statut/type), `error_messages_test.dart` (chaque code → clé dans 3 langues), `hive_corruption_test.dart`, tests `hadith_api_service` adaptés.
+- [x] [✓] `verify` vert ; erreur volontaire en debug ⇒ journalisée, pas d'écran rouge en release (build profile).
 
 ## Slice 2 — Design system, thème clair & composants partagés
 - [ ] [S] `core/theme/app_colors.dart`, `app_palette.dart` (`ThemeExtension`), `app_typography.dart`, `app_spacing.dart` (espaces + rayons) selon `05` §1.

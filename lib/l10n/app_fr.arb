@@ -241,5 +241,10 @@
   "close": "Fermer",
   "downloadNotificationChannelDescription": "Téléchargements audio du Coran hors ligne en arrière-plan",
   "downloadsCompletedNotification": "Les sourates sélectionnées ont été téléchargées",
-  "insufficientStorageForDownloads": "Espace insuffisant. Nécessaire : {required}, disponible : {available}."
+  "insufficientStorageForDownloads": "Espace insuffisant. Nécessaire : {required}, disponible : {available}.",
+  "errorRateLimited": "Trop de requêtes. Nouvel essai dans quelques minutes.",
+  "errorDiyanetStructure": "La source officielle a changé. Une mise à jour est nécessaire.",
+  "errorQuranUnavailable": "Le contenu du Coran en ligne est indisponible dans cette version.",
+  "errorStorage": "Impossible de lire les données de l'application.",
+  "downloadAlreadyQueued": "Cette sourate est déjà en cours de téléchargement."
 }

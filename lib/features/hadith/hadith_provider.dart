@@ -1,10 +1,11 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive/hive.dart';
+import '../../core/api/app_exception.dart';
 import '../../core/api/hadith_api_service.dart';
 import '../../core/config/hadith_editions.dart';
 import '../../core/hive/hive_service.dart';
+import '../../core/log/app_log.dart';
 import '../settings/settings_provider.dart';
 
 // ── Result wrapper ─────────────────────────────────────────────────────────────
@@ -40,8 +41,9 @@ final hadithDataProvider = FutureProvider<HadithResult>((ref) async {
   String? edition = editionFor(lang, coll);
   final usedFallback = edition == null && lang != 'en';
   if (usedFallback) {
-    debugPrint(
-      '[HadithProvider] Fallback: $coll not available in $lang, using "en"',
+    AppLog.d(
+      'Fallback: $coll not available in $lang, using "en"',
+      name: 'HadithProvider',
     );
     edition = editionFor('en', coll);
   }
@@ -54,22 +56,27 @@ final hadithDataProvider = FutureProvider<HadithResult>((ref) async {
   if (cached != null) {
     try {
       final map = Map<String, dynamic>.from(jsonDecode(cached) as Map);
-      debugPrint('[HadithProvider] Cache HIT for $edition');
+      AppLog.d('Cache HIT for $edition', name: 'HadithProvider');
       return HadithResult(
         data: HadithEditionData.fromJson(map),
         usedFallback: usedFallback,
         edition: edition,
       );
-    } catch (_) {
-      debugPrint('[HadithProvider] Cache entry corrupt for $edition, deleting');
+    } catch (e) {
+      AppLog.w(
+        'Cache entry corrupt for $edition, deleting',
+        name: 'HadithProvider',
+        code: AppErrorCode.cacheCorrupt,
+        error: e,
+      );
       await box.delete(edition);
     }
   }
 
-  debugPrint('[HadithProvider] Cache MISS for $edition — fetching...');
+  AppLog.d('Cache MISS for $edition — fetching', name: 'HadithProvider');
   final data = await svc.fetchEdition(edition);
   await box.put(edition, jsonEncode(data.toJson()));
-  debugPrint('[HadithProvider] Fetched and cached $edition');
+  AppLog.d('Fetched and cached $edition', name: 'HadithProvider');
   return HadithResult(data: data, usedFallback: usedFallback, edition: edition);
 });
 

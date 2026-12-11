@@ -1,8 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:namaz_vakti/core/api/api_exceptions.dart';
+import 'package:namaz_vakti/core/api/app_exception.dart';
 import 'package:namaz_vakti/core/api/quran_api_service.dart';
 import 'package:namaz_vakti/core/config/app_env.dart';
 import 'package:namaz_vakti/core/config/quran_translation_id.dart';
+
+final _keyMissing = isA<ApiException>().having(
+  (e) => e.code,
+  'code',
+  AppErrorCode.quranKeyMissing,
+);
 
 void main() {
   group('QURAN_KEY_MISSING (DEF-22)', () {
@@ -12,18 +18,12 @@ void main() {
         final service = QuranApiService();
         final stopwatch = Stopwatch()..start();
 
-        await expectLater(
-          service.fetchChapters(),
-          throwsA(isA<QuranKeyMissingException>()),
-        );
+        await expectLater(service.fetchChapters(), throwsA(_keyMissing));
         await expectLater(
           service.search('rahman', QuranTranslationId.fr),
-          throwsA(isA<QuranKeyMissingException>()),
+          throwsA(_keyMissing),
         );
-        await expectLater(
-          service.fetchChapterReciters(),
-          throwsA(isA<QuranKeyMissingException>()),
-        );
+        await expectLater(service.fetchChapterReciters(), throwsA(_keyMissing));
 
         // Rejected by the interceptor: no socket is ever opened.
         expect(stopwatch.elapsed, lessThan(const Duration(seconds: 1)));

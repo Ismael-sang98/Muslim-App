@@ -1407,6 +1407,36 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yeterli alan yok. Gerekli: {required}, kullanılabilir: {available}.'**
   String insufficientStorageForDownloads(String required, String available);
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla istek. Birkaç dakika içinde yeniden denenecek.'**
+  String get errorRateLimited;
+
+  /// No description provided for @errorDiyanetStructure.
+  ///
+  /// In tr, this message translates to:
+  /// **'Resmî kaynak değişti. Bir güncelleme gerekiyor.'**
+  String get errorDiyanetStructure;
+
+  /// No description provided for @errorQuranUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimiçi Kur\'an içeriği bu sürümde kullanılamıyor.'**
+  String get errorQuranUnavailable;
+
+  /// No description provided for @errorStorage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama verileri okunamıyor.'**
+  String get errorStorage;
+
+  /// No description provided for @downloadAlreadyQueued.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu sure zaten indiriliyor.'**
+  String get downloadAlreadyQueued;
 }
 
 class _AppLocalizationsDelegate

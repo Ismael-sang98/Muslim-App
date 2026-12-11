@@ -241,5 +241,10 @@
   "close": "Close",
   "downloadNotificationChannelDescription": "Offline Quran audio downloads in the background",
   "downloadsCompletedNotification": "Selected surahs downloaded",
-  "insufficientStorageForDownloads": "Not enough storage. Required: {required}, available: {available}."
+  "insufficientStorageForDownloads": "Not enough storage. Required: {required}, available: {available}.",
+  "errorRateLimited": "Too many requests. Retrying in a few minutes.",
+  "errorDiyanetStructure": "The official source has changed. An update is required.",
+  "errorQuranUnavailable": "Online Quran content is unavailable in this version.",
+  "errorStorage": "Unable to read the app's data.",
+  "downloadAlreadyQueued": "This surah is already being downloaded."
 }

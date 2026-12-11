@@ -1,46 +1,48 @@
 import 'dart:async';
-import 'dart:developer' as dev;
 
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../api/app_exception.dart';
+import '../api/dio_factory.dart';
+import '../log/app_log.dart';
 import '../theme/app_motion.dart';
 
 class UpdateService {
   static const _repoOwner = 'Ismael-sang98';
   static const _repoName = 'Muslim-App';
+  static const _timeout = Duration(seconds: 8);
 
   static Future<void> checkForUpdate(BuildContext context) async {
     try {
       final info = await PackageInfo.fromPlatform();
       final current = info.version;
-      dev.log(
+      AppLog.d(
         'UpdateService — version actuelle : $current',
         name: 'UpdateService',
       );
 
-      final res = await Dio().get<Object?>(
-        'https://api.github.com/repos/$_repoOwner/$_repoName/releases/latest',
-        options: Options(
-          headers: {'Accept': 'application/vnd.github+json'},
-          receiveTimeout: const Duration(seconds: 8),
-          sendTimeout: const Duration(seconds: 8),
-        ),
-      );
+      final res =
+          await DioFactory.create(
+            connectTimeout: _timeout,
+            receiveTimeout: _timeout,
+            headers: {'Accept': 'application/vnd.github+json'},
+          ).get<Object?>(
+            'https://api.github.com/repos/$_repoOwner/$_repoName/releases/latest',
+          );
 
       final data = res.data as Map<String, dynamic>;
       final tagName = data['tag_name'] as String? ?? '';
       final latest = tagName.replaceFirst(RegExp(r'^v'), '');
-      dev.log(
+      AppLog.d(
         'UpdateService — dernière version GitHub : $latest',
         name: 'UpdateService',
       );
 
       if (latest.isEmpty || !_isNewer(latest, current)) {
-        dev.log(
+        AppLog.d(
           'UpdateService — pas de mise à jour (latest=$latest, current=$current)',
           name: 'UpdateService',
         );
@@ -100,12 +102,12 @@ class UpdateService {
           ),
         ),
       );
-    } catch (e, st) {
-      dev.log(
-        'UpdateService — erreur : $e',
+    } catch (e) {
+      AppLog.w(
+        'Update check failed',
         name: 'UpdateService',
+        code: AppErrorCode.updateCheckFailed,
         error: e,
-        stackTrace: st,
       );
     }
   }
