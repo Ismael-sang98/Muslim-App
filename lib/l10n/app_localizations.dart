@@ -1456,11 +1456,17 @@ abstract class AppLocalizations {
   /// **'Ayarlar'**
   String get navSettings;
 
-  /// No description provided for @todayPrayers.
+  /// No description provided for @showAllPrayers.
   ///
   /// In tr, this message translates to:
-  /// **'Günün vakitleri'**
-  String get todayPrayers;
+  /// **'Tüm vakitler'**
+  String get showAllPrayers;
+
+  /// No description provided for @hideAllPrayers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vakitleri gizle'**
+  String get hideAllPrayers;
 
   /// Screen-reader label of the next-prayer countdown, updated once a minute.
   ///

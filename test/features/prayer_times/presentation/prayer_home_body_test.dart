@@ -78,22 +78,56 @@ void main() {
 
   for (final MapEntry(key: name, value: themeOf) in themes.entries) {
     group('$name theme', () {
-      testWidgets('ADR 0004 order: next prayer, today, Qibla, verse', (
-        tester,
-      ) async {
+      testWidgets('ADR 0005 order: next prayer card, Qibla, verse; '
+          'prayers folded by default', (tester) async {
         tester.view.physicalSize = const Size(1080, 4000);
         addTearDown(tester.view.reset);
         await pumpBody(tester, _loaded(), theme: themeOf());
 
         double top(Finder f) => tester.getTopLeft(f).dy;
         final next = top(find.text('NEXT PRAYER'));
-        final today = top(find.text("TODAY'S PRAYERS"));
+        final handle = top(find.text('All prayer times'));
         final qibla = top(find.text('Qibla Direction'));
         final verse = top(find.text('Verse of the Day'));
-        expect(next, lessThan(today));
-        expect(today, lessThan(qibla));
+        expect(next, lessThan(handle));
+        expect(handle, lessThan(qibla));
         expect(qibla, lessThan(verse));
+        expect(find.byType(PrayerRow), findsNothing);
+        await unmount(tester);
+      });
+
+      testWidgets('tapping the card unfolds and folds the six prayers', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        tester.view.physicalSize = const Size(1080, 4000);
+        addTearDown(tester.view.reset);
+        await pumpBody(tester, _loaded(), theme: themeOf());
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('All prayer times')),
+          containsSemantics(
+            label: 'All prayer times',
+            isButton: true,
+            hasExpandedState: true,
+            isExpanded: false,
+            hasTapAction: true,
+          ),
+        );
+
+        await tester.tap(find.text('NEXT PRAYER'));
+        await tester.pumpAndSettle();
         expect(find.byType(PrayerRow), findsNWidgets(6));
+        expect(find.text('Hide prayer times'), findsOneWidget);
+        final rows = tester.widgetList<PrayerRow>(find.byType(PrayerRow));
+        expect(
+          rows.where((r) => r.status == PrayerRowStatus.next).single.name,
+          'Dhuhr',
+        );
+
+        await tester.tap(find.text('Hide prayer times'));
+        await tester.pumpAndSettle();
+        expect(find.byType(PrayerRow), findsNothing);
+        semantics.dispose();
         await unmount(tester);
       });
 
@@ -107,6 +141,21 @@ void main() {
       });
     });
   }
+
+  testWidgets('district sits flush right on the Gregorian date line', (
+    tester,
+  ) async {
+    await pumpBody(tester, _loaded(), theme: AppTheme.darkTheme);
+    final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+    final city = find.textContaining('İstanbul');
+    final date = find.textContaining('December 2026');
+    expect(tester.getTopRight(city).dx, closeTo(width - 20, 1));
+    expect(
+      tester.getBottomLeft(city).dy,
+      closeTo(tester.getBottomLeft(date).dy, 4),
+    );
+    await unmount(tester);
+  });
 
   testWidgets('DEF-13: OfflineBadge only when not fresh and refresh failed', (
     tester,

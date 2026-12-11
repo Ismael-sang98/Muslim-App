@@ -433,7 +433,8 @@
   "navQuran": "Kur'an",
   "navExplore": "Keşfet",
   "navSettings": "Ayarlar",
-  "todayPrayers": "Günün vakitleri",
+  "showAllPrayers": "Tüm vakitler",
+  "hideAllPrayers": "Vakitleri gizle",
   "countdownSemantics": "{prayer} vaktine {hours} sa {minutes} dk",
   "@countdownSemantics": {
     "description": "Screen-reader label of the next-prayer countdown, updated once a minute.",

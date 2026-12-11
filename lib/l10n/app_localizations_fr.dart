@@ -769,7 +769,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navSettings => 'Réglages';
 
   @override
-  String get todayPrayers => 'Prières du jour';
+  String get showAllPrayers => 'Toutes les prières';
+
+  @override
+  String get hideAllPrayers => 'Masquer les prières';
 
   @override
   String countdownSemantics(String prayer, int hours, int minutes) {

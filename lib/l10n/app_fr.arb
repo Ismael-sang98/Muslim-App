@@ -250,6 +250,7 @@
   "navQuran": "Coran",
   "navExplore": "Découvrir",
   "navSettings": "Réglages",
-  "todayPrayers": "Prières du jour",
+  "showAllPrayers": "Toutes les prières",
+  "hideAllPrayers": "Masquer les prières",
   "countdownSemantics": "{prayer} dans {hours} h {minutes} min"
 }

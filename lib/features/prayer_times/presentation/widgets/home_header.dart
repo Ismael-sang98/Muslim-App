@@ -46,7 +46,11 @@ class HomeHeader extends StatelessWidget {
         AppSpacing.space20,
         AppSpacing.space8,
       ),
+      // Baseline alignment puts the district on the Gregorian date line
+      // (ADR 0005); both columns report their first line's baseline.
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
         children: [
           Expanded(
             child: Column(
@@ -68,7 +72,12 @@ class HomeHeader extends StatelessWidget {
               ],
             ),
           ),
-          if (cityName.isNotEmpty) _City(name: cityName, offline: showOffline),
+          if (cityName.isNotEmpty) ...[
+            const SizedBox(width: AppSpacing.space12),
+            Expanded(
+              child: _City(name: cityName, offline: showOffline),
+            ),
+          ],
         ],
       ),
     ).animate().fadeIn(duration: duration, curve: AppMotion.curve);
@@ -84,36 +93,39 @@ class _City extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
-    return Flexible(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
+    final style = AppTypography.titleSmall.copyWith(color: palette.textPrimary);
+    // One text flush right: a long district wraps instead of being cut
+    // (A11Y-04) and the pin stays on its first line.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text.rich(
+          TextSpan(
             children: [
-              Icon(
-                Icons.location_on_rounded,
-                size: AppIconSize.xs,
-                color: palette.textPrimary,
-              ),
-              const SizedBox(width: AppSpacing.space4),
-              Flexible(
-                child: Text(
-                  name,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.titleSmall.copyWith(
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    end: AppSpacing.space4,
+                  ),
+                  child: Icon(
+                    Icons.location_on_rounded,
+                    size: AppIconSize.xs,
                     color: palette.textPrimary,
                   ),
                 ),
               ),
+              TextSpan(text: name),
             ],
           ),
-          if (offline) ...[
-            const SizedBox(height: AppSpacing.space4),
-            const OfflineBadge(),
-          ],
+          textAlign: TextAlign.end,
+          style: style,
+        ),
+        if (offline) ...[
+          const SizedBox(height: AppSpacing.space4),
+          const OfflineBadge(),
         ],
-      ),
+      ],
     );
   }
 }

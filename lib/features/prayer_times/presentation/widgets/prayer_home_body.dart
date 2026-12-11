@@ -7,6 +7,7 @@ import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/error_state.dart';
+import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/prayer_row.dart';
 import '../../application/prayer_providers.dart';
@@ -16,8 +17,8 @@ import 'daily_verse_card.dart';
 import 'exact_alarm_banner.dart';
 import 'home_header.dart';
 import 'next_prayer_card.dart';
-import 'prayer_list_panel.dart';
 import 'qibla_entry_button.dart';
+import 'today_prayers_list.dart';
 
 /// Body of the home screen for each `PrayerDataState` (docs/05 §3).
 class PrayerHomeBody extends ConsumerWidget {
@@ -71,13 +72,20 @@ class _HomeContent extends ConsumerWidget {
     final next = ref.watch(nextPrayerProvider(districtId));
     final current = ref.watch(currentPrayerProvider(districtId));
     final sections = <Widget>[
-      if (next != null) NextPrayerCard(next: next),
-      if (today != null)
-        PrayerListPanel(
-          today: today,
-          now: now,
-          current: current,
-          next: next?.key,
+      if (next != null)
+        NextPrayerCard(next: next, today: today, now: now, current: current)
+      // No next marker published yet (end of the cached range): the day's
+      // prayers stay visible without the hero.
+      else if (today != null)
+        GlassCard(
+          blur: GlassCard.blurSubtle,
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.space12),
+          child: TodayPrayersList(
+            today: today,
+            now: now,
+            current: current,
+            next: null,
+          ),
         ),
       const QiblaEntryButton(),
       const DailyVerseCard(),
@@ -154,8 +162,8 @@ class _TopFade extends StatelessWidget {
 class _HomeSkeleton extends StatelessWidget {
   const _HomeSkeleton();
 
-  static const double _heroHeight = 220;
-  static const double _panelHeight = 360;
+  static const double _heroHeight = 280;
+  static const double _verseHeight = 240;
 
   @override
   Widget build(BuildContext context) {
@@ -165,9 +173,9 @@ class _HomeSkeleton extends StatelessWidget {
       children: const [
         LoadingSkeleton(height: _heroHeight),
         SizedBox(height: AppSpacing.cardGap),
-        LoadingSkeleton(height: _panelHeight),
-        SizedBox(height: AppSpacing.cardGap),
         LoadingSkeleton(height: PrayerRow.height + AppSpacing.space24),
+        SizedBox(height: AppSpacing.cardGap),
+        LoadingSkeleton(height: _verseHeight),
       ],
     );
   }
