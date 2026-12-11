@@ -85,6 +85,7 @@ class _HomeContent extends ConsumerWidget {
             now: now,
             current: current,
             next: null,
+            pinned: null,
           ),
         ),
       const QiblaEntryButton(),
@@ -125,6 +126,12 @@ class _HomeContent extends ConsumerWidget {
                       delay: AppMotion.of(context, AppMotion.stagger(index)),
                     )
                     .fadeIn(
+                      duration: AppMotion.of(context, AppMotion.entrance),
+                      curve: AppMotion.curve,
+                    )
+                    .slideY(
+                      begin: AppMotion.entranceRise,
+                      end: 0,
                       duration: AppMotion.of(context, AppMotion.entrance),
                       curve: AppMotion.curve,
                     ),

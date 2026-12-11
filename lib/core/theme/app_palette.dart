@@ -131,9 +131,11 @@ class AppPalette extends ThemeExtension<AppPalette> {
     backgroundGradientTop: const Color(0xFFF4FAF6),
     backgroundGradientBottom: const Color(0xFFE3EFE7),
     surface: AppColors.white,
-    glassFill: AppColors.white.withValues(alpha: 0.72),
-    glassFillEnd: AppColors.white.withValues(alpha: 0.60),
-    glassBorder: AppColors.brandGreenDeep.withValues(alpha: 0.08),
+    // Green-tinted veil like the dark theme's glass, never an opaque white
+    // slab on the green background (ADR 0005 §5).
+    glassFill: AppColors.brandGreenLight.withValues(alpha: 0.16),
+    glassFillEnd: AppColors.brandGreenLight.withValues(alpha: 0.07),
+    glassBorder: AppColors.brandGreenDeep.withValues(alpha: 0.12),
     textPrimary: AppColors.ink,
     textSecondary: const Color(0xFF5F6B66),
     textMuted: const Color(0xFF5F6B66),
@@ -149,7 +151,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
     passedPrayerOpacity: 0.45,
     shadowCard: [
       BoxShadow(
-        color: AppColors.black.withValues(alpha: 0.08),
+        // Green, not black: it shows through the translucent glass and a
+        // neutral shadow turns the veil grey (ADR 0005 §5).
+        color: AppColors.brandGreenDeep.withValues(alpha: 0.06),
         blurRadius: 20,
         offset: const Offset(0, 6),
       ),

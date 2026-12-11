@@ -37,7 +37,9 @@ class PrayerRow extends StatelessWidget {
     final foreground = isCurrent
         ? AppColors.brandGreenDeep
         : palette.textPrimary;
-    return Opacity(
+    return AnimatedOpacity(
+      duration: AppMotion.of(context, AppMotion.standard),
+      curve: AppMotion.curve,
       opacity: status == PrayerRowStatus.passed
           ? palette.passedPrayerOpacity
           : 1,

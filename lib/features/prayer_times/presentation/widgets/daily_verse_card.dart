@@ -7,6 +7,7 @@ import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/pressable_scale.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../quran/quran_provider.dart';
 import '../../../quran/surah_screen.dart';
@@ -28,22 +29,24 @@ class DailyVerseCard extends ConsumerWidget {
     );
     final verseKey = verse['verse_key'] as String? ?? '';
 
-    return Semantics(
-      button: true,
-      child: GlassCard(
-        blur: GlassCard.blurSubtle,
-        padding: EdgeInsets.zero,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-            onTap: () => _open(context, ref, verseKey),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.cardPadding),
-              child: _VerseBody(
-                verseKey: verseKey,
-                arabic: arabic,
-                translation: translation,
+    return PressableScale(
+      child: Semantics(
+        button: true,
+        child: GlassCard(
+          blur: GlassCard.blurSubtle,
+          padding: EdgeInsets.zero,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+              onTap: () => _open(context, ref, verseKey),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.cardPadding),
+                child: _VerseBody(
+                  verseKey: verseKey,
+                  arabic: arabic,
+                  translation: translation,
+                ),
               ),
             ),
           ),

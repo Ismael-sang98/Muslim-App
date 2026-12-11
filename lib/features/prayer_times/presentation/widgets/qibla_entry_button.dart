@@ -4,6 +4,7 @@ import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/pressable_scale.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../qibla/qibla_screen.dart';
 
@@ -13,22 +14,24 @@ class QiblaEntryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      child: GlassCard(
-        radius: AppRadius.lg,
-        padding: EdgeInsets.zero,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(builder: (_) => const QiblaScreen()),
-            ),
-            child: const Padding(
-              padding: EdgeInsets.all(AppSpacing.cardPadding),
-              child: _QiblaRow(),
+    return PressableScale(
+      child: Semantics(
+        button: true,
+        child: GlassCard(
+          radius: AppRadius.lg,
+          padding: EdgeInsets.zero,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const QiblaScreen()),
+              ),
+              child: const Padding(
+                padding: EdgeInsets.all(AppSpacing.cardPadding),
+                child: _QiblaRow(),
+              ),
             ),
           ),
         ),

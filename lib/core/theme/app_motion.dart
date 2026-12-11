@@ -12,6 +12,12 @@ class AppMotion {
   static const Duration scroll = Duration(milliseconds: 450);
   static const Duration ambient = Duration(milliseconds: 1800);
 
+  /// Scale of a card while a finger rests on it.
+  static const double pressScale = 0.98;
+
+  /// Vertical offset (fraction of height) sections rise from on entrance.
+  static const double entranceRise = 0.06;
+
   static const Curve curve = Curves.easeOutCubic;
   static const Curve emphasizedCurve = Curves.easeInOutCubic;
   static const Curve exitCurve = Curves.easeInCubic;

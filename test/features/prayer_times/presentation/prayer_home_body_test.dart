@@ -49,8 +49,9 @@ void main() {
     PrayerDataState state, {
     required ThemeData theme,
     bool exactAlarms = true,
+    DateTime? at,
   }) async {
-    final clock = FixedClock();
+    final clock = FixedClock(at);
     await pumpApp(
       tester,
       const PrayerHomeBody(districtId: '9541', cityName: 'İstanbul'),
@@ -79,7 +80,7 @@ void main() {
   for (final MapEntry(key: name, value: themeOf) in themes.entries) {
     group('$name theme', () {
       testWidgets('ADR 0005 order: next prayer card, Qibla, verse; '
-          'prayers folded by default', (tester) async {
+          'next prayer pinned, the rest folded', (tester) async {
         tester.view.physicalSize = const Size(1080, 4000);
         addTearDown(tester.view.reset);
         await pumpBody(tester, _loaded(), theme: themeOf());
@@ -92,7 +93,10 @@ void main() {
         expect(next, lessThan(handle));
         expect(handle, lessThan(qibla));
         expect(qibla, lessThan(verse));
-        expect(find.byType(PrayerRow), findsNothing);
+        // Folded: only the next prayer's row is visible.
+        final visible = find.byType(PrayerRow).hitTestable();
+        expect(visible, findsOneWidget);
+        expect(tester.widget<PrayerRow>(visible).name, 'Dhuhr');
         await unmount(tester);
       });
 
@@ -116,7 +120,7 @@ void main() {
 
         await tester.tap(find.text('NEXT PRAYER'));
         await tester.pumpAndSettle();
-        expect(find.byType(PrayerRow), findsNWidgets(6));
+        expect(find.byType(PrayerRow).hitTestable(), findsNWidgets(6));
         expect(find.text('Hide prayer times'), findsOneWidget);
         final rows = tester.widgetList<PrayerRow>(find.byType(PrayerRow));
         expect(
@@ -126,7 +130,7 @@ void main() {
 
         await tester.tap(find.text('Hide prayer times'));
         await tester.pumpAndSettle();
-        expect(find.byType(PrayerRow), findsNothing);
+        expect(find.byType(PrayerRow).hitTestable(), findsOneWidget);
         semantics.dispose();
         await unmount(tester);
       });
@@ -141,6 +145,24 @@ void main() {
       });
     });
   }
+
+  testWidgets('after Yatsı the current prayer is pinned, never a passed '
+      'İmsak marked next', (tester) async {
+    await pumpBody(
+      tester,
+      _loaded(),
+      theme: AppTheme.darkTheme,
+      at: DateTime(2026, 12, 11, 22, 30),
+    );
+    final visible = find.byType(PrayerRow).hitTestable();
+    expect(visible, findsOneWidget);
+    final row = tester.widget<PrayerRow>(visible);
+    expect(row.name, 'Isha');
+    expect(row.status, PrayerRowStatus.current);
+    final rows = tester.widgetList<PrayerRow>(find.byType(PrayerRow));
+    expect(rows.where((r) => r.status == PrayerRowStatus.next), isEmpty);
+    await unmount(tester);
+  });
 
   testWidgets('district sits flush right on the Gregorian date line', (
     tester,

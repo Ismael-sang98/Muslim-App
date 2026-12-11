@@ -121,10 +121,20 @@ class _City extends StatelessWidget {
           textAlign: TextAlign.end,
           style: style,
         ),
-        if (offline) ...[
-          const SizedBox(height: AppSpacing.space4),
-          const OfflineBadge(),
-        ],
+        AnimatedSwitcher(
+          duration: AppMotion.of(context, AppMotion.standard),
+          transitionBuilder: (child, animation) => SizeTransition(
+            sizeFactor: animation,
+            axisAlignment: -1,
+            child: FadeTransition(opacity: animation, child: child),
+          ),
+          child: offline
+              ? const Padding(
+                  padding: EdgeInsets.only(top: AppSpacing.space4),
+                  child: OfflineBadge(),
+                )
+              : const SizedBox.shrink(),
+        ),
       ],
     );
   }
