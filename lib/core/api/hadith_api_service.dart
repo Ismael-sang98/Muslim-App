@@ -11,24 +11,20 @@ class HadithItem {
   final String text;
   final String grade;
 
-  const HadithItem({
-    required this.number,
-    required this.text,
-    this.grade = '',
-  });
+  const HadithItem({required this.number, required this.text, this.grade = ''});
 
   factory HadithItem.fromJson(Map<String, dynamic> json) => HadithItem(
-        number: (json['hadithnumber'] as num).toInt(),
-        text: _sanitize(json['text'] as String? ?? ''),
-        // 'grades' = raw API list, 'grade' = our flattened cache value
-        grade: _extractGrade(json['grades'] ?? json['grade']),
-      );
+    number: (json['hadithnumber'] as num).toInt(),
+    text: _sanitize(json['text'] as String? ?? ''),
+    // 'grades' = raw API list, 'grade' = our flattened cache value
+    grade: _extractGrade(json['grades'] ?? json['grade']),
+  );
 
   Map<String, dynamic> toJson() => {
-        'hadithnumber': number,
-        'text': text,
-        if (grade.isNotEmpty) 'grade': grade,
-      };
+    'hadithnumber': number,
+    'text': text,
+    if (grade.isNotEmpty) 'grade': grade,
+  };
 }
 
 /// Extracts a single authenticity grade from the API `grades` field.
@@ -62,18 +58,18 @@ class HadithSection {
   });
 
   Map<String, dynamic> toJson() => {
-        'number': number,
-        'name': name,
-        'first': firstHadith,
-        'last': lastHadith,
-      };
+    'number': number,
+    'name': name,
+    'first': firstHadith,
+    'last': lastHadith,
+  };
 
   factory HadithSection.fromJson(Map<String, dynamic> json) => HadithSection(
-        number: _asInt(json['number']) ?? 0,
-        name: json['name'] as String? ?? '',
-        firstHadith: _asInt(json['first']) ?? 0,
-        lastHadith: _asInt(json['last']) ?? 0,
-      );
+    number: _asInt(json['number']) ?? 0,
+    name: json['name'] as String? ?? '',
+    firstHadith: _asInt(json['first']) ?? 0,
+    lastHadith: _asInt(json['last']) ?? 0,
+  );
 }
 
 class HadithEditionData {
@@ -111,10 +107,10 @@ class HadithEditionData {
   }
 
   Map<String, dynamic> toJson() => {
-        'metadata': {'name': collectionName},
-        'sections': sections.map((s) => s.toJson()).toList(),
-        'hadiths': hadiths.map((h) => h.toJson()).toList(),
-      };
+    'metadata': {'name': collectionName},
+    'sections': sections.map((s) => s.toJson()).toList(),
+    'hadiths': hadiths.map((h) => h.toJson()).toList(),
+  };
 }
 
 /// Parses chapters from either the raw API shape
@@ -128,7 +124,7 @@ List<HadithSection> _parseSections(
   final cached = json['sections'];
   if (cached is List) {
     return cached
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((e) => HadithSection.fromJson(Map<String, dynamic>.from(e)))
         .toList();
   }
@@ -145,12 +141,14 @@ List<HadithSection> _parseSections(
       final first = _asInt(det['hadithnumber_first']);
       final last = _asInt(det['hadithnumber_last']);
       if (first == null || last == null) return;
-      list.add(HadithSection(
-        number: _asInt(key) ?? 0,
-        name: name,
-        firstHadith: first,
-        lastHadith: last,
-      ));
+      list.add(
+        HadithSection(
+          number: _asInt(key) ?? 0,
+          name: name,
+          firstHadith: first,
+          lastHadith: last,
+        ),
+      );
     });
     list.sort((a, b) => a.firstHadith.compareTo(b.firstHadith));
     return list;
@@ -183,13 +181,14 @@ class HadithApiService {
   final Dio _dio;
 
   HadithApiService([Dio? dio])
-      : _dio = dio ??
-            Dio(
-              BaseOptions(
-                connectTimeout: const Duration(seconds: 10),
-                receiveTimeout: const Duration(seconds: 15),
-              ),
-            );
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              connectTimeout: const Duration(seconds: 10),
+              receiveTimeout: const Duration(seconds: 15),
+            ),
+          );
 
   /// Fetches [edition], tries `.min.json` first, falls back to `.json`.
   Future<HadithEditionData> fetchEdition(String edition) async {
@@ -200,7 +199,9 @@ class HadithApiService {
           ? Map<String, dynamic>.from(jsonDecode(data) as Map)
           : Map<String, dynamic>.from(data as Map);
       final result = HadithEditionData.fromJson(map);
-      debugPrint('[Hadith] Fetch success: $edition (${result.hadiths.length} hadiths)');
+      debugPrint(
+        '[Hadith] Fetch success: $edition (${result.hadiths.length} hadiths)',
+      );
       return result;
     } on ApiException catch (e) {
       debugPrint('[Hadith] Error [${e.runtimeType}]: ${e.message}');

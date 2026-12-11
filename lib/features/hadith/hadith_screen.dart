@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,7 +61,9 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                 _SearchBar(controller: _searchController),
                 if (!showFavorites) _CollectionChips(selected: selectedColl),
                 Expanded(
-                  child: showFavorites ? _FavoritesBody() : _EditionBody(),
+                  child: showFavorites
+                      ? const _FavoritesBody()
+                      : const _EditionBody(),
                 ),
               ],
             ),
@@ -137,58 +140,60 @@ class _HadithHeader extends ConsumerWidget {
   }
 
   void _openFontSizeSheet(BuildContext context, WidgetRef ref) {
-    showModalBottomSheet(
-      context: context,
-      sheetAnimationStyle: AppMotion.modalStyle,
-      backgroundColor: AppTheme.darkGreen,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              AppLocalizations.of(context).fontSize,
-              style: GoogleFonts.poppins(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        sheetAnimationStyle: AppMotion.modalStyle,
+        backgroundColor: AppTheme.darkGreen,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        builder: (_) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppLocalizations.of(context).fontSize,
+                style: GoogleFonts.poppins(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Consumer(
-              builder: (_, r, _) {
-                final size = r.watch(hadithFontSizeProvider);
-                return Row(
-                  children: [
-                    const Text(
-                      'A',
-                      style: TextStyle(color: Colors.white54, fontSize: 13),
-                    ),
-                    Expanded(
-                      child: Slider(
-                        value: size,
-                        min: 12,
-                        max: 22,
-                        divisions: 10,
-                        activeColor: AppTheme.primaryGreen,
-                        label: size.round().toString(),
-                        onChanged: (v) =>
-                            r.read(hadithFontSizeProvider.notifier).state = v,
+              const SizedBox(height: 8),
+              Consumer(
+                builder: (_, r, _) {
+                  final size = r.watch(hadithFontSizeProvider);
+                  return Row(
+                    children: [
+                      const Text(
+                        'A',
+                        style: TextStyle(color: Colors.white54, fontSize: 13),
                       ),
-                    ),
-                    const Text(
-                      'A',
-                      style: TextStyle(color: Colors.white54, fontSize: 22),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
+                      Expanded(
+                        child: Slider(
+                          value: size,
+                          min: 12,
+                          max: 22,
+                          divisions: 10,
+                          activeColor: AppTheme.primaryGreen,
+                          label: size.round().toString(),
+                          onChanged: (v) =>
+                              r.read(hadithFontSizeProvider.notifier).state = v,
+                        ),
+                      ),
+                      const Text(
+                        'A',
+                        style: TextStyle(color: Colors.white54, fontSize: 22),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -375,7 +380,7 @@ class _EditionBody extends ConsumerWidget {
           if (fullIndex < 0) return;
           Navigator.push(
             context,
-            MaterialPageRoute(
+            MaterialPageRoute<void>(
               builder: (_) => HadithDetailScreen(
                 hadiths: all,
                 sections: data.sections,
@@ -409,22 +414,24 @@ class _EditionBody extends ConsumerWidget {
             : all.indexWhere((h) => h.number == lastRead);
 
         void openChapters() {
-          showModalBottomSheet(
-            context: context,
-            sheetAnimationStyle: AppMotion.modalStyle,
-            isScrollControlled: true,
-            backgroundColor: AppTheme.darkGreen,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-            builder: (_) => _ChaptersSheet(
-              sections: data.sections,
-              onSelect: (section) {
-                Navigator.pop(context);
-                openDetail(
-                  all.indexWhere((h) => h.number >= section.firstHadith),
-                );
-              },
+          unawaited(
+            showModalBottomSheet<void>(
+              context: context,
+              sheetAnimationStyle: AppMotion.modalStyle,
+              isScrollControlled: true,
+              backgroundColor: AppTheme.darkGreen,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              builder: (_) => _ChaptersSheet(
+                sections: data.sections,
+                onSelect: (section) {
+                  Navigator.pop(context);
+                  openDetail(
+                    all.indexWhere((h) => h.number >= section.firstHadith),
+                  );
+                },
+              ),
             ),
           );
         }
@@ -743,7 +750,7 @@ class _FavoritesBody extends ConsumerWidget {
                 collectionName: fav.collectionName,
                 onOpen: () => Navigator.push(
                   context,
-                  MaterialPageRoute(
+                  MaterialPageRoute<void>(
                     builder: (_) => HadithDetailScreen(
                       hadiths: items,
                       initialIndex: i,
@@ -884,7 +891,9 @@ class _HadithCard extends ConsumerWidget {
                       icon: Icons.copy_rounded,
                       color: Colors.white38,
                       onTap: () {
-                        Clipboard.setData(ClipboardData(text: _shareText()));
+                        unawaited(
+                          Clipboard.setData(ClipboardData(text: _shareText())),
+                        );
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(AppLocalizations.of(context).copied),

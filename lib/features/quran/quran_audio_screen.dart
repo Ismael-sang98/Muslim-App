@@ -766,7 +766,7 @@ class _AudioSurahTile extends ConsumerWidget {
             ),
             Text(
               track.arabicName,
-              style: TextStyle(
+              style: const TextStyle(
                 fontFamily: 'Lateef',
                 color: Colors.white,
                 fontSize: 25,

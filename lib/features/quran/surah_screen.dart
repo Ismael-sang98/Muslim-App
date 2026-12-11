@@ -137,7 +137,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen>
   }) {
     Navigator.pushReplacement(
       context,
-      PageRouteBuilder(
+      PageRouteBuilder<void>(
         pageBuilder: (_, _, _) =>
             SurahScreen(chapter: chapter, targetVerseNumber: targetVerseNumber),
         transitionsBuilder: (_, animation, _, child) =>
@@ -201,7 +201,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen>
     String verseKey, {
     bool resetCache = false,
   }) async {
-    await Future.delayed(const Duration(milliseconds: 80));
+    await Future<void>.delayed(const Duration(milliseconds: 80));
     if (!mounted) return;
     final key = _verseKeys[verseKey];
     if (key?.currentContext != null) {
@@ -219,18 +219,20 @@ class _SurahScreenState extends ConsumerState<SurahScreen>
   }
 
   void _showReciterSheet(BuildContext ctx) {
-    showModalBottomSheet(
-      context: ctx,
-      sheetAnimationStyle: AppMotion.modalStyle,
-      backgroundColor: const Color(0xFF1A2F1A),
-      isScrollControlled: true,
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(ctx).size.height * 0.6,
+    unawaited(
+      showModalBottomSheet<void>(
+        context: ctx,
+        sheetAnimationStyle: AppMotion.modalStyle,
+        backgroundColor: const Color(0xFF1A2F1A),
+        isScrollControlled: true,
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(ctx).size.height * 0.6,
+        ),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        builder: (_) => const _ReciterSheet(),
       ),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => const _ReciterSheet(),
     );
   }
 
@@ -247,7 +249,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen>
       if (next.currentVerseKey != null &&
           next.chapterId == chapterId &&
           next.currentVerseKey != prev?.currentVerseKey) {
-        _scrollToVerse(next.currentVerseKey!);
+        unawaited(_scrollToVerse(next.currentVerseKey!));
       }
     });
 
@@ -266,7 +268,9 @@ class _SurahScreenState extends ConsumerState<SurahScreen>
         _targetVerseNumber! > 1) {
       _hasScrolled = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _scrollToVerse('$chapterId:$_targetVerseNumber', resetCache: true);
+        unawaited(
+          _scrollToVerse('$chapterId:$_targetVerseNumber', resetCache: true),
+        );
       });
     }
 
@@ -665,104 +669,112 @@ class _VerseItem extends ConsumerWidget {
 
   void _showOptions(BuildContext context, WidgetRef ref) {
     final isFav = ref.read(favoritesProvider.notifier).isFavorite(verseKey);
-    showModalBottomSheet(
-      context: context,
-      sheetAnimationStyle: AppMotion.modalStyle,
-      backgroundColor: const Color(0xFF1A2F1A),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (sheetCtx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              margin: const EdgeInsets.only(top: 10, bottom: 8),
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.white24,
-                borderRadius: BorderRadius.circular(2),
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        sheetAnimationStyle: AppMotion.modalStyle,
+        backgroundColor: const Color(0xFF1A2F1A),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        builder: (sheetCtx) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                margin: const EdgeInsets.only(top: 10, bottom: 8),
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Text(
-                '$surahName — $verseKey',
-                style: GoogleFonts.poppins(color: Colors.white38, fontSize: 11),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                child: Text(
+                  '$surahName — $verseKey',
+                  style: GoogleFonts.poppins(
+                    color: Colors.white38,
+                    fontSize: 11,
+                  ),
+                ),
               ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.copy_outlined, color: Colors.white70),
-              title: Text(
-                AppLocalizations.of(context).copyArabic,
-                style: GoogleFonts.poppins(color: Colors.white),
-              ),
-              onTap: () async {
-                Navigator.pop(sheetCtx);
-                await Clipboard.setData(ClipboardData(text: arabic));
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        AppLocalizations.of(context).copied,
-                        style: GoogleFonts.poppins(fontSize: 13),
+              ListTile(
+                leading: const Icon(Icons.copy_outlined, color: Colors.white70),
+                title: Text(
+                  AppLocalizations.of(context).copyArabic,
+                  style: GoogleFonts.poppins(color: Colors.white),
+                ),
+                onTap: () async {
+                  Navigator.pop(sheetCtx);
+                  await Clipboard.setData(ClipboardData(text: arabic));
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          AppLocalizations.of(context).copied,
+                          style: GoogleFonts.poppins(fontSize: 13),
+                        ),
+                        duration: const Duration(seconds: 1),
+                        backgroundColor: AppTheme.primaryGreen,
                       ),
-                      duration: const Duration(seconds: 1),
-                      backgroundColor: AppTheme.primaryGreen,
-                    ),
-                  );
-                }
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.translate, color: Colors.white70),
-              title: Text(
-                AppLocalizations.of(context).copyTranslation,
-                style: GoogleFonts.poppins(color: Colors.white),
+                    );
+                  }
+                },
               ),
-              onTap: () async {
-                Navigator.pop(sheetCtx);
-                await Clipboard.setData(ClipboardData(text: translation));
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        AppLocalizations.of(context).copied,
-                        style: GoogleFonts.poppins(fontSize: 13),
+              ListTile(
+                leading: const Icon(Icons.translate, color: Colors.white70),
+                title: Text(
+                  AppLocalizations.of(context).copyTranslation,
+                  style: GoogleFonts.poppins(color: Colors.white),
+                ),
+                onTap: () async {
+                  Navigator.pop(sheetCtx);
+                  await Clipboard.setData(ClipboardData(text: translation));
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          AppLocalizations.of(context).copied,
+                          style: GoogleFonts.poppins(fontSize: 13),
+                        ),
+                        duration: const Duration(seconds: 1),
+                        backgroundColor: AppTheme.primaryGreen,
                       ),
-                      duration: const Duration(seconds: 1),
-                      backgroundColor: AppTheme.primaryGreen,
-                    ),
-                  );
-                }
-              },
-            ),
-            ListTile(
-              leading: Icon(
-                isFav ? Icons.star_rounded : Icons.star_border_rounded,
-                color: isFav ? Colors.amber : Colors.white70,
+                    );
+                  }
+                },
               ),
-              title: Text(
-                isFav
-                    ? AppLocalizations.of(context).removeFromFavorites
-                    : AppLocalizations.of(context).addToFavorites,
-                style: GoogleFonts.poppins(color: Colors.white),
+              ListTile(
+                leading: Icon(
+                  isFav ? Icons.star_rounded : Icons.star_border_rounded,
+                  color: isFav ? Colors.amber : Colors.white70,
+                ),
+                title: Text(
+                  isFav
+                      ? AppLocalizations.of(context).removeFromFavorites
+                      : AppLocalizations.of(context).addToFavorites,
+                  style: GoogleFonts.poppins(color: Colors.white),
+                ),
+                onTap: () {
+                  Navigator.pop(sheetCtx);
+                  ref.read(favoritesProvider.notifier).toggle({
+                    'surahId': surahId,
+                    'surahName': surahName,
+                    'verseNumber': number,
+                    'verseKey': verseKey,
+                    'arabic': arabic,
+                    'trText': trText,
+                  });
+                },
               ),
-              onTap: () {
-                Navigator.pop(sheetCtx);
-                ref.read(favoritesProvider.notifier).toggle({
-                  'surahId': surahId,
-                  'surahName': surahName,
-                  'verseNumber': number,
-                  'verseKey': verseKey,
-                  'arabic': arabic,
-                  'trText': trText,
-                });
-              },
-            ),
-            const SizedBox(height: 8),
-          ],
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );
@@ -1310,7 +1322,7 @@ class _ReciterSheet extends ConsumerWidget {
                         )
                       : null,
                   onTap: () {
-                    ref.read(audioProvider.notifier).stop();
+                    unawaited(ref.read(audioProvider.notifier).stop());
                     ref.read(selectedReciterProvider.notifier).select(id);
                     Navigator.pop(context);
                   },

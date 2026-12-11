@@ -13,7 +13,7 @@ class NetworkException extends ApiException {
 class ServerException extends ApiException {
   final int statusCode;
   const ServerException(this.statusCode, [String message = 'Erreur serveur'])
-      : super(message);
+    : super(message);
 }
 
 class BadRequestException extends ApiException {
@@ -31,5 +31,13 @@ class CacheException extends ApiException {
 class DiyanetStructureException extends ApiException {
   const DiyanetStructureException([
     super.message = 'Structure Diyanet modifiée — mise à jour requise',
+  ]);
+}
+
+/// The build has no quran.com API key (`QURAN_KEY_MISSING`): online Quran
+/// content is unavailable, cached content remains usable.
+class QuranKeyMissingException extends ApiException {
+  const QuranKeyMissingException([
+    super.message = 'Contenu du Coran en ligne indisponible',
   ]);
 }

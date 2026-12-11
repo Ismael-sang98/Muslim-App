@@ -2,14 +2,14 @@ import '../../l10n/app_localizations.dart';
 
 /// Localized display name for a prayer key (imsak, gunes, ogle, …).
 String prayerName(AppLocalizations l10n, String key) => switch (key) {
-      'imsak' => l10n.imsak,
-      'gunes' => l10n.gunes,
-      'ogle' => l10n.ogle,
-      'ikindi' => l10n.ikindi,
-      'aksam' => l10n.aksam,
-      'yatsi' => l10n.yatsi,
-      _ => key,
-    };
+  'imsak' => l10n.imsak,
+  'gunes' => l10n.gunes,
+  'ogle' => l10n.ogle,
+  'ikindi' => l10n.ikindi,
+  'aksam' => l10n.aksam,
+  'yatsi' => l10n.yatsi,
+  _ => key,
+};
 
 const _monthsTr = [
   '',

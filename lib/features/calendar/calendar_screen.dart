@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -91,8 +92,6 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                               controller: _pageController,
                               onPageChanged: (page) {
                                 setState(() => _currentPage = page);
-                                ref.read(selectedMonthProvider.notifier).state =
-                                    _pageToMonth(page);
                               },
                               itemBuilder: (_, page) {
                                 final month = _pageToMonth(page);
@@ -339,16 +338,18 @@ class _MonthGrid extends ConsumerWidget {
   }
 
   void _showDetail(BuildContext context, HorairesJourModel horaires) {
-    showModalBottomSheet(
-      context: context,
-      sheetAnimationStyle: AppMotion.modalStyle,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: AppTheme.darkGreen,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        sheetAnimationStyle: AppMotion.modalStyle,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: AppTheme.darkGreen,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        builder: (_) => DayDetailSheet(horaires: horaires),
       ),
-      builder: (_) => DayDetailSheet(horaires: horaires),
     );
   }
 }

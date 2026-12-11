@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -21,9 +22,11 @@ class _AboutScreenState extends State<AboutScreen> {
   @override
   void initState() {
     super.initState();
-    PackageInfo.fromPlatform().then((info) {
-      if (mounted) setState(() => _version = info.version);
-    });
+    unawaited(
+      PackageInfo.fromPlatform().then((info) {
+        if (mounted) setState(() => _version = info.version);
+      }),
+    );
   }
 
   @override
@@ -118,7 +121,7 @@ class _AboutScreenState extends State<AboutScreen> {
                               value: 'Ismael Sanogo',
                             ),
                             _Divider(),
-                            _InfoRow(
+                            const _InfoRow(
                               icon: Icons.smartphone,
                               label: 'Platform',
                               value: 'Android',

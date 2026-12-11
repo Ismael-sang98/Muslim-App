@@ -149,9 +149,24 @@ class LocationCityService {
   static String _norm(String input) {
     var s = input;
     const replacements = {
-      'ı': 'i', 'İ': 'i', 'ş': 's', 'Ş': 's', 'ğ': 'g', 'Ğ': 'g',
-      'ç': 'c', 'Ç': 'c', 'ö': 'o', 'Ö': 'o', 'ü': 'u', 'Ü': 'u',
-      'â': 'a', 'Â': 'a', 'î': 'i', 'Î': 'i', 'û': 'u', 'Û': 'u',
+      'ı': 'i',
+      'İ': 'i',
+      'ş': 's',
+      'Ş': 's',
+      'ğ': 'g',
+      'Ğ': 'g',
+      'ç': 'c',
+      'Ç': 'c',
+      'ö': 'o',
+      'Ö': 'o',
+      'ü': 'u',
+      'Ü': 'u',
+      'â': 'a',
+      'Â': 'a',
+      'î': 'i',
+      'Î': 'i',
+      'û': 'u',
+      'Û': 'u',
     };
     replacements.forEach((k, v) => s = s.replaceAll(k, v));
     s = s.toLowerCase();

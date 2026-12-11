@@ -100,7 +100,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                         ),
                         onPressed: () => Navigator.push(
                           context,
-                          MaterialPageRoute(
+                          MaterialPageRoute<void>(
                             builder: (_) => const QuranAudioScreen(),
                           ),
                         ),
@@ -112,7 +112,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                         ),
                         onPressed: () => Navigator.push(
                           context,
-                          MaterialPageRoute(
+                          MaterialPageRoute<void>(
                             builder: (_) => const FavoritesScreen(),
                           ),
                         ),
@@ -191,7 +191,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                   child: isSearching
                       ? _SearchResults(query: _query.trim())
                       : _showJuz
-                      ? _JuzGrid(juzStartSurah: _juzStartSurah)
+                      ? const _JuzGrid(juzStartSurah: _juzStartSurah)
                       : _ChapterList(),
                 ),
               ],
@@ -301,7 +301,7 @@ class _Reprendre extends ConsumerWidget {
         return GestureDetector(
           onTap: () => Navigator.push(
             context,
-            MaterialPageRoute(
+            MaterialPageRoute<void>(
               builder: (_) =>
                   SurahScreen(chapter: chapter, targetVerseNumber: verseNumber),
             ),
@@ -399,7 +399,7 @@ class _JuzGrid extends ConsumerWidget {
               onTap: chapter != null
                   ? () => Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      MaterialPageRoute<void>(
                         builder: (_) => SurahScreen(chapter: chapter),
                       ),
                     )
@@ -505,7 +505,7 @@ class _ChapterTile extends StatelessWidget {
     return InkWell(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => SurahScreen(chapter: chapter)),
+        MaterialPageRoute<void>(builder: (_) => SurahScreen(chapter: chapter)),
       ),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -723,7 +723,7 @@ class _DirectVerseCard extends StatelessWidget {
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(
+        MaterialPageRoute<void>(
           builder: (_) =>
               SurahScreen(chapter: chapter, targetVerseNumber: safeVerse),
         ),

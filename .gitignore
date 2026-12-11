@@ -48,4 +48,7 @@ app.*.map.json
 /android/key.properties
 /android/app/*.jks
 /android/app/*.keystore
-lib/core/config/quran_config.dart
+
+# Build environment (--dart-define-from-file) — only the empty example is tracked
+env/*.json
+!env/example.json

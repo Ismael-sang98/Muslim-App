@@ -154,7 +154,7 @@ class _CustomBottomNav extends StatelessWidget {
             : AppTheme.darkGreen,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(50)),
         boxShadow: [
-          BoxShadow(
+          const BoxShadow(
             color: Color(0x40000000),
             offset: Offset(0, -3),
             blurRadius: 4,

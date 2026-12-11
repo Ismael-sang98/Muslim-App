@@ -40,7 +40,9 @@ final hadithDataProvider = FutureProvider<HadithResult>((ref) async {
   String? edition = editionFor(lang, coll);
   final usedFallback = edition == null && lang != 'en';
   if (usedFallback) {
-    debugPrint('[HadithProvider] Fallback: $coll not available in $lang, using "en"');
+    debugPrint(
+      '[HadithProvider] Fallback: $coll not available in $lang, using "en"',
+    );
     edition = editionFor('en', coll);
   }
   if (edition == null) {
@@ -68,11 +70,7 @@ final hadithDataProvider = FutureProvider<HadithResult>((ref) async {
   final data = await svc.fetchEdition(edition);
   await box.put(edition, jsonEncode(data.toJson()));
   debugPrint('[HadithProvider] Fetched and cached $edition');
-  return HadithResult(
-    data: data,
-    usedFallback: usedFallback,
-    edition: edition,
-  );
+  return HadithResult(data: data, usedFallback: usedFallback, edition: edition);
 });
 
 // ── Hadith of the day ───────────────────────────────────────────────────────────
@@ -151,24 +149,23 @@ class HadithFavorite {
 
   String get key => '$edition#$number';
 
-  HadithItem toItem() =>
-      HadithItem(number: number, text: text, grade: grade);
+  HadithItem toItem() => HadithItem(number: number, text: text, grade: grade);
 
   Map<String, dynamic> toJson() => {
-        'edition': edition,
-        'collectionName': collectionName,
-        'number': number,
-        'text': text,
-        'grade': grade,
-      };
+    'edition': edition,
+    'collectionName': collectionName,
+    'number': number,
+    'text': text,
+    'grade': grade,
+  };
 
   factory HadithFavorite.fromJson(Map<String, dynamic> json) => HadithFavorite(
-        edition: json['edition'] as String? ?? '',
-        collectionName: json['collectionName'] as String? ?? '',
-        number: (json['number'] as num?)?.toInt() ?? 0,
-        text: json['text'] as String? ?? '',
-        grade: json['grade'] as String? ?? '',
-      );
+    edition: json['edition'] as String? ?? '',
+    collectionName: json['collectionName'] as String? ?? '',
+    number: (json['number'] as num?)?.toInt() ?? 0,
+    text: json['text'] as String? ?? '',
+    grade: json['grade'] as String? ?? '',
+  );
 }
 
 class HadithFavoritesNotifier extends StateNotifier<List<HadithFavorite>> {
@@ -180,9 +177,11 @@ class HadithFavoritesNotifier extends StateNotifier<List<HadithFavorite>> {
     final list = <HadithFavorite>[];
     for (final raw in box.values) {
       try {
-        list.add(HadithFavorite.fromJson(
-          Map<String, dynamic>.from(jsonDecode(raw) as Map),
-        ));
+        list.add(
+          HadithFavorite.fromJson(
+            Map<String, dynamic>.from(jsonDecode(raw) as Map),
+          ),
+        );
       } catch (_) {
         // skip corrupt entry
       }
@@ -206,8 +205,8 @@ class HadithFavoritesNotifier extends StateNotifier<List<HadithFavorite>> {
 
 final hadithFavoritesProvider =
     StateNotifierProvider<HadithFavoritesNotifier, List<HadithFavorite>>(
-  (_) => HadithFavoritesNotifier(HiveService.hadithFavoritesBox),
-);
+      (_) => HadithFavoritesNotifier(HiveService.hadithFavoritesBox),
+    );
 
 // ── Reading progress ──────────────────────────────────────────────────────────────
 
@@ -237,5 +236,5 @@ class HadithProgressNotifier extends StateNotifier<Map<String, int>> {
 
 final hadithProgressProvider =
     StateNotifierProvider<HadithProgressNotifier, Map<String, int>>(
-  (_) => HadithProgressNotifier(HiveService.hadithProgressBox),
-);
+      (_) => HadithProgressNotifier(HiveService.hadithProgressBox),
+    );

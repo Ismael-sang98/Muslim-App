@@ -10,8 +10,11 @@ class SettingsNotifier extends StateNotifier<SettingsModel> {
   @override
   bool updateShouldNotify(SettingsModel old, SettingsModel current) => true;
 
-  Future<void> updateCity(String villeId, String villeNom,
-      {String? provinceNom}) async {
+  Future<void> updateCity(
+    String villeId,
+    String villeNom, {
+    String? provinceNom,
+  }) async {
     state.villeId = villeId;
     state.villeNom = villeNom;
     if (provinceNom != null) state.villeProvinceNom = provinceNom;
@@ -52,8 +55,7 @@ class SettingsNotifier extends StateNotifier<SettingsModel> {
   }
 }
 
-final settingsProvider =
-    StateNotifierProvider<SettingsNotifier, SettingsModel>(
+final settingsProvider = StateNotifierProvider<SettingsNotifier, SettingsModel>(
   (ref) => SettingsNotifier(),
 );
 
@@ -75,4 +77,3 @@ final appLocaleProvider = Provider<Locale>((ref) {
     _ => const Locale('tr'),
   };
 });
-

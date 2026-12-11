@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:hive_flutter/hive_flutter.dart';
@@ -59,7 +60,7 @@ class HiveService {
     final box = settingsBox;
     if (box.isEmpty) {
       final defaults = SettingsModel.defaults();
-      box.put(0, defaults);
+      unawaited(box.put(0, defaults));
       return defaults;
     }
     return box.getAt(0)!;

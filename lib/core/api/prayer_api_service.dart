@@ -1,25 +1,25 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../config/app_env.dart';
 import 'api_exceptions.dart';
 
 class PrayerApiService {
   static const String _baseUrl =
-      'https://api-diyanet-horaires.vercel.app/api/horaires/mensuel';
+      '${AppEnv.prayerApiBaseUrl}/api/horaires/mensuel';
 
   final Dio _dio;
 
   PrayerApiService()
-      : _dio = Dio(
-          BaseOptions(
-            connectTimeout: const Duration(seconds: 10),
-            receiveTimeout: const Duration(seconds: 15),
-          ),
-        );
+    : _dio = Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 15),
+        ),
+      );
 
-  Future<List<Map<String, dynamic>>> fetchMonthlyPrayers(
-      String villeId) async {
+  Future<List<Map<String, dynamic>>> fetchMonthlyPrayers(String villeId) async {
     try {
-      final response = await _dio.get(
+      final response = await _dio.get<Object?>(
         _baseUrl,
         queryParameters: {'ville': villeId},
       );
@@ -35,7 +35,9 @@ class PrayerApiService {
       }
 
       throw ServerException(
-          response.statusCode ?? 500, 'Erreur HTTP ${response.statusCode}');
+        response.statusCode ?? 500,
+        'Erreur HTTP ${response.statusCode}',
+      );
     } on DioException catch (e) {
       switch (e.type) {
         case DioExceptionType.connectionTimeout:

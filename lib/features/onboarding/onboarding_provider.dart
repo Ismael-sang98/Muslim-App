@@ -11,26 +11,27 @@ class District {
   final String nom;
   const District({required this.id, required this.nom});
 
-  factory District.fromJson(Map<String, dynamic> json) => District(
-        id: json['id'] as String,
-        nom: json['nom'] as String,
-      );
+  factory District.fromJson(Map<String, dynamic> json) =>
+      District(id: json['id'] as String, nom: json['nom'] as String);
 }
 
 class Province {
   final String id;
   final String nom;
   final List<District> districts;
-  const Province(
-      {required this.id, required this.nom, required this.districts});
+  const Province({
+    required this.id,
+    required this.nom,
+    required this.districts,
+  });
 
   factory Province.fromJson(Map<String, dynamic> json) => Province(
-        id: json['province_id'] as String,
-        nom: json['province_nom'] as String,
-        districts: (json['districts'] as List)
-            .map((d) => District.fromJson(d as Map<String, dynamic>))
-            .toList(),
-      );
+    id: json['province_id'] as String,
+    nom: json['province_nom'] as String,
+    districts: (json['districts'] as List)
+        .map((d) => District.fromJson(d as Map<String, dynamic>))
+        .toList(),
+  );
 }
 
 class VillesTourquie {
@@ -38,10 +39,10 @@ class VillesTourquie {
   const VillesTourquie({required this.provinces});
 
   factory VillesTourquie.fromJson(List<dynamic> json) => VillesTourquie(
-        provinces: json
-            .map((p) => Province.fromJson(p as Map<String, dynamic>))
-            .toList(),
-      );
+    provinces: json
+        .map((p) => Province.fromJson(p as Map<String, dynamic>))
+        .toList(),
+  );
 }
 
 final villesTourquieProvider = FutureProvider<VillesTourquie>((ref) async {
@@ -115,10 +116,7 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
   }
 
   void selectDistrict(String id, String name) {
-    state = state.copyWith(
-      selectedDistrictId: id,
-      selectedDistrictName: name,
-    );
+    state = state.copyWith(selectedDistrictId: id, selectedDistrictName: name);
   }
 
   void nextStep() {
@@ -133,7 +131,9 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
     if (!state.canComplete) return;
 
     // updateCity persists to Hive and triggers state = state → onboardingCompleteProvider flips
-    await _ref.read(settingsProvider.notifier).updateCity(
+    await _ref
+        .read(settingsProvider.notifier)
+        .updateCity(
           state.selectedDistrictId!,
           state.selectedDistrictName ?? '',
           provinceNom: state.selectedProvinceName ?? '',
@@ -147,8 +147,8 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
 
 final onboardingProvider =
     StateNotifierProvider<OnboardingNotifier, OnboardingState>(
-  (ref) => OnboardingNotifier(ref),
-);
+      (ref) => OnboardingNotifier(ref),
+    );
 
 final onboardingCompleteProvider = Provider<bool>((ref) {
   final settings = ref.watch(settingsProvider);

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -287,16 +288,18 @@ class _CityPage extends ConsumerWidget {
     required List<(String, String)> items,
     required void Function(String id, String nom) onSelect,
   }) {
-    showModalBottomSheet(
-      context: context,
-      sheetAnimationStyle: AppMotion.modalStyle,
-      isScrollControlled: true,
-      backgroundColor: AppTheme.darkGreen,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        sheetAnimationStyle: AppMotion.modalStyle,
+        isScrollControlled: true,
+        backgroundColor: AppTheme.darkGreen,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        builder: (_) =>
+            _PickerSheet(title: title, items: items, onSelect: onSelect),
       ),
-      builder: (_) =>
-          _PickerSheet(title: title, items: items, onSelect: onSelect),
     );
   }
 }
@@ -527,7 +530,7 @@ class _PickerSheetState extends State<_PickerSheet> {
 
 class _OnboardingButton extends StatelessWidget {
   final String label;
-  final dynamic onPressed;
+  final VoidCallback? onPressed;
 
   const _OnboardingButton({required this.label, this.onPressed});
 
@@ -538,7 +541,7 @@ class _OnboardingButton extends StatelessWidget {
       width: double.infinity,
       height: 55,
       child: ElevatedButton(
-        onPressed: isEnabled ? () => onPressed() : null,
+        onPressed: onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: isEnabled ? Colors.white : Colors.white38,
           foregroundColor: AppTheme.darkGreen,

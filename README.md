@@ -109,10 +109,12 @@ git clone https://github.com/Ismael-sang98/Muslim-App.git
 cd namaz_vakti
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs
-flutter run
+cp env/example.json env/prod.json   # QURAN_API_KEY
+flutter run --dart-define-from-file=env/prod.json
+./scripts/verify.sh
 ```
 
-> ℹ️ Kuran API anahtarı için `lib/core/config/quran_config.dart` dosyasını oluşturun (`.gitignore` kapsamında).
+> ℹ️ Kuran API anahtarını `env/prod.json` dosyasındaki `QURAN_API_KEY` alanına yazın (`.gitignore` kapsamında). Anahtar yoksa uygulama yine derlenir; yalnızca çevrimiçi Kuran içeriği devre dışı kalır.
 
 ### Mimari
 
@@ -259,10 +261,12 @@ git clone https://github.com/Ismael-sang98/Muslim-App.git
 cd namaz_vakti
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs
-flutter run
+cp env/example.json env/prod.json   # QURAN_API_KEY
+flutter run --dart-define-from-file=env/prod.json
+./scripts/verify.sh
 ```
 
-> ℹ️ Create `lib/core/config/quran_config.dart` with your Quran API key (excluded from version control via `.gitignore`).
+> ℹ️ Put your Quran API key in the `QURAN_API_KEY` field of `env/prod.json` (excluded from version control via `.gitignore`). Without a key the app still builds; only online Quran content is disabled.
 
 ### Architecture
 
@@ -347,7 +351,7 @@ storeFile=muslim_release.jks
 
 **3. Build the APK**
 ```bash
-flutter build apk --release
+flutter build apk --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json
 # → build/app/outputs/flutter-apk/app-release.apk
 ```
 
@@ -457,10 +461,12 @@ git clone https://github.com/Ismael-sang98/Muslim-App.git
 cd namaz_vakti
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs
-flutter run
+cp env/example.json env/prod.json   # QURAN_API_KEY
+flutter run --dart-define-from-file=env/prod.json
+./scripts/verify.sh
 ```
 
-> ℹ️ Créez `lib/core/config/quran_config.dart` avec votre clé API Coran (exclu du versionnement via `.gitignore`).
+> ℹ️ Renseignez votre clé API Coran dans le champ `QURAN_API_KEY` de `env/prod.json` (exclu du versionnement via `.gitignore`). Sans clé, l'app compile quand même ; seul le Coran en ligne est désactivé.
 
 ### Architecture
 
@@ -545,7 +551,7 @@ storeFile=muslim_release.jks
 
 **3. Builder l'APK**
 ```bash
-flutter build apk --release
+flutter build apk --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json
 # → build/app/outputs/flutter-apk/app-release.apk
 ```
 

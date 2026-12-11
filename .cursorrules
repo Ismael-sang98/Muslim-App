@@ -1,0 +1,22 @@
+# .cursorrules — Muslim App (namaz_vakti)
+
+La constitution du projet est AGENTS.md (racine). Lis-la avant toute tâche ; la spécification complète est dans docs/ (index : docs/README.md).
+
+Porte : lis docs/.spec-state.json. IN_PROGRESS ⇒ n'écrire que dans docs/ et les fichiers de gouvernance. READY_TO_CODE ⇒ exécuter uniquement la prochaine slice non terminée de docs/07_IMPLEMENTATION_PLAN.md. Toute nouvelle exigence passe d'abord par un ADR (docs/adr/) et la mise à jour des docs.
+
+Les 12 commandements (détail dans AGENTS.md §2) :
+1. Diyanet fait foi ; fuseau Europe/Istanbul ; proxy endpoint v1 ; jamais écraser un cache valide par du partiel.
+2. Persistance immuable : typeId Hive 0/1/2, @HiveField, noms et clés de box, clés home_widget, MethodChannels, actions com.ismaeldev.muslim.*, notification 999999.
+3. Typage strict ; JSON validé aux frontières ; seule AppException franchit data/.
+4. Couches presentation → application → domain ← data ; MethodChannel uniquement dans core/platform/.
+5. Riverpod 2 : Notifier/AsyncNotifier/Provider ; pas de StateNotifier/StateProvider dans le code touché.
+6. ≤ 300 lignes par fichier ; build ≤ 60 lignes.
+7. Zéro chaîne visible en dur (ARB tr/en/fr + flutter gen-l10n) ; zéro littéral de design hors core/theme/.
+8. Concurrence : single-flight des horaires, planificateur de notifications sérialisé, un seul propriétaire des contrôles média, mounted après chaque await.
+9. Tests : 100 % des formules du PRD §5 ; un test "DEF-xx: …" par défaut corrigé ; horloge et fixtures figées.
+10. Slices séquentielles, comportement préservé (INV-12), aucun débordement de périmètre.
+11. ./scripts/verify.sh vert avant de cocher, commiter ou pousser ; jamais de secret commité (env/prod.json, android/key.properties, *.jks).
+12. Terminer chaque tâche par : Fait / Vérification / Reste / Progression (x/13) / Points d'attention.
+
+Codegen : dart run build_runner build --delete-conflicting-outputs (modèles Hive) ; flutter gen-l10n (ARB).
+Onglets : 0 Accueil · 1 Coran · 2 Découvrir · 3 Réglages.

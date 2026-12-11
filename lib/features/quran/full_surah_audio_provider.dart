@@ -334,7 +334,7 @@ class FullSurahBatchDownloadController
       );
       if (state.hasQueue) {
         state = state.copyWith(isPaused: false, isRunning: false);
-        Future<void>.microtask(_processQueue);
+        unawaited(Future<void>.microtask(_processQueue));
       }
     }
   }
@@ -353,7 +353,7 @@ class FullSurahBatchDownloadController
       final pendingJson = json['pending'];
       final pending = pendingJson is List
           ? pendingJson
-                .whereType<Map>()
+                .whereType<Map<Object?, Object?>>()
                 .map(
                   (item) => BatchDownloadItem.fromJson(
                     Map<String, dynamic>.from(item),
@@ -438,7 +438,7 @@ class FullSurahBatchDownloadController
       wifiOnly: state.wifiOnly,
     );
     await _persistQueue();
-    Future<void>.microtask(_processQueue);
+    unawaited(Future<void>.microtask(_processQueue));
     return BatchDownloadStartOutcome.started;
   }
 
@@ -464,7 +464,7 @@ class FullSurahBatchDownloadController
       hasError: false,
     );
     await _persistQueue();
-    Future<void>.microtask(_processQueue);
+    unawaited(Future<void>.microtask(_processQueue));
     return BatchDownloadStartOutcome.started;
   }
 
@@ -561,7 +561,7 @@ class FullSurahBatchDownloadController
     } finally {
       _processing = false;
       if (mounted && state.hasQueue && state.isRunning && !state.isPaused) {
-        Future<void>.microtask(_processQueue);
+        unawaited(Future<void>.microtask(_processQueue));
       }
     }
   }
@@ -575,7 +575,7 @@ class FullSurahBatchDownloadController
       final rawQueue = native['queue'];
       final pending = rawQueue is List
           ? rawQueue
-                .whereType<Map>()
+                .whereType<Map<Object?, Object?>>()
                 .map(
                   (item) => BatchDownloadItem.fromJson(
                     Map<String, dynamic>.from(item),
@@ -696,8 +696,7 @@ class FullSurahBatchDownloadController
   @override
   void dispose() {
     _nativePollTimer?.cancel();
-    final subscription = _connectivitySubscription;
-    if (subscription != null) unawaited(subscription.cancel());
+    unawaited(_connectivitySubscription?.cancel());
     super.dispose();
   }
 }
@@ -1119,7 +1118,7 @@ List<Map<String, dynamic>>? _decodeMapList(String? value) {
     final decoded = jsonDecode(value);
     if (decoded is! List) return null;
     return decoded
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((item) => Map<String, dynamic>.from(item))
         .toList();
   } catch (_) {

@@ -1,9 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../core/hive/models/settings_model.dart';
 import '../../core/hive/models/horaires_jour_model.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
@@ -39,7 +40,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      UpdateService.checkForUpdate(context);
+      unawaited(UpdateService.checkForUpdate(context));
       _pushWidget();
     });
   }
@@ -60,14 +61,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       for (final k in HorairesJourModel.prayerKeys)
         (key: k, name: prayerName(l10n, k), time: today.timeForPrayer(k)),
     ];
-    HomeWidgetService.update(
-      prayers: prayers,
-      label: l10n.nextPrayer,
-      cityId: villeId,
-      city: settings.villeNom,
-      date: dateStr,
-      languageCode: lang,
-      schedule: prayerState.horaires,
+    unawaited(
+      HomeWidgetService.update(
+        prayers: prayers,
+        label: l10n.nextPrayer,
+        cityId: villeId,
+        city: settings.villeNom,
+        date: dateStr,
+        languageCode: lang,
+        schedule: prayerState.horaires,
+      ),
     );
   }
 
@@ -82,7 +85,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (state == AppLifecycleState.resumed) {
       final villeId = ref.read(settingsProvider).villeId;
       ref.read(currentTimeProvider.notifier).refresh();
-      ref.read(prayerDataProvider(villeId).notifier).refreshIfNeeded();
+      unawaited(
+        ref.read(prayerDataProvider(villeId).notifier).refreshIfNeeded(),
+      );
       ref.invalidate(exactAlarmGrantedProvider);
       _rescheduleNotifications(villeId);
       _pushWidget();
@@ -93,10 +98,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final prayerState = ref.read(prayerDataProvider(villeId));
     if (prayerState is PrayerDataLoaded) {
       final settings = ref.read(settingsProvider);
-      NotificationService.scheduleMonthlyPrayers(
-        horaires: prayerState.horaires,
-        notificationsActives: settings.notificationsActives,
-        minutesAvantRappel: settings.minutesAvantRappel,
+      unawaited(
+        NotificationService.scheduleMonthlyPrayers(
+          horaires: prayerState.horaires,
+          notificationsActives: settings.notificationsActives,
+          minutesAvantRappel: settings.minutesAvantRappel,
+        ),
       );
     }
   }
@@ -113,7 +120,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       if (next != null) _pushWidget();
       final latest = ref.read(prayerDataProvider(villeId));
       if (latest is PrayerDataLoaded) {
-        NotificationService.updatePersistentNotification(latest.horaires);
+        unawaited(
+          NotificationService.updatePersistentNotification(latest.horaires),
+        );
       }
     });
 
@@ -135,7 +144,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     BuildContext context,
     List<HorairesJourModel> horaires,
     String villeId,
-    dynamic settings,
+    SettingsModel settings,
   ) {
     final today = ref.watch(todayHorairesProvider(villeId));
     final nextPrayer = ref.watch(nextPrayerProvider(villeId));
@@ -159,14 +168,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ),
 
               // ── Dark green header ──────────────────────────────────────────────
-              _HomeHeader(
-                today: today,
-                villeNom: settings.villeNom as String,
-                onRefresh: () {
-                  HapticFeedback.lightImpact();
-                  ref.read(prayerDataProvider(villeId).notifier).refresh();
-                },
-              ),
+              _HomeHeader(today: today, villeNom: settings.villeNom),
               // ── Scrollable upper section + dark panel ──────────────────────────
               Expanded(
                 child: RefreshIndicator(
@@ -178,46 +180,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     physics: const AlwaysScrollableScrollPhysics(),
                     child: Column(
                       children: [
-                        // Location capsule — plain translucent (no blur, keeps the
-                        // simultaneous BackdropFilter count down).
-                        /*
-                        if ((settings.villeNom as String).isNotEmpty)
-                          Center(
-                            child: Container(
-                              margin: const EdgeInsets.only(top: 14),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 7,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.15),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.location_on_rounded,
-                                    size: 14,
-                                    color: Colors.white.withValues(alpha: 0.8),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    settings.villeNom as String,
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w400,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),*/
-
                         // Next prayer hero (glass)
                         if (nextPrayer != null)
                           Padding(
@@ -234,8 +196,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         ),
 
                         // ── Daily verse card ───────────────────────────────────
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
                           child: _DailyVerseCard(),
                         ),
 
@@ -320,13 +282,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 class _HomeHeader extends StatelessWidget {
   final HorairesJourModel? today;
   final String villeNom;
-  final VoidCallback onRefresh;
 
-  const _HomeHeader({
-    required this.today,
-    required this.villeNom,
-    required this.onRefresh,
-  });
+  const _HomeHeader({required this.today, required this.villeNom});
 
   @override
   Widget build(BuildContext context) {
@@ -375,7 +332,6 @@ class _HomeHeader extends StatelessWidget {
                   ],
                 ),
               ),
-              //A jouter
               if (villeNom.isNotEmpty)
                 Row(
                   children: [
@@ -527,7 +483,7 @@ class _QiblaButton extends StatelessWidget {
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const QiblaScreen()),
+        MaterialPageRoute<void>(builder: (_) => const QiblaScreen()),
       ),
       child: GlassCard(
         radius: 18,
@@ -606,23 +562,25 @@ class _DailyVerseCard extends ConsumerWidget {
             final surahId = int.tryParse(parts[0]);
             final verseNumber = int.tryParse(parts[1]);
             if (surahId == null || verseNumber == null) return;
-            ref.read(chaptersProvider.future).then((chapters) {
-              final chapter = chapters.firstWhere(
-                (c) => (c['id'] as int) == surahId,
-                orElse: () => <String, dynamic>{},
-              );
-              if (chapter.isNotEmpty && context.mounted) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => SurahScreen(
-                      chapter: chapter,
-                      targetVerseNumber: verseNumber,
-                    ),
-                  ),
+            unawaited(
+              ref.read(chaptersProvider.future).then((chapters) {
+                final chapter = chapters.firstWhere(
+                  (c) => (c['id'] as int) == surahId,
+                  orElse: () => <String, dynamic>{},
                 );
-              }
-            });
+                if (chapter.isNotEmpty && context.mounted) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => SurahScreen(
+                        chapter: chapter,
+                        targetVerseNumber: verseNumber,
+                      ),
+                    ),
+                  );
+                }
+              }),
+            );
           },
           child: GlassCard(
             radius: 18,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as dev;
 
 import 'package:dio/dio.dart';
@@ -21,7 +22,7 @@ class UpdateService {
         name: 'UpdateService',
       );
 
-      final res = await Dio().get(
+      final res = await Dio().get<Object?>(
         'https://api.github.com/repos/$_repoOwner/$_repoName/releases/latest',
         options: Options(
           headers: {'Accept': 'application/vnd.github+json'},
@@ -30,7 +31,8 @@ class UpdateService {
         ),
       );
 
-      final tagName = res.data['tag_name'] as String? ?? '';
+      final data = res.data as Map<String, dynamic>;
+      final tagName = data['tag_name'] as String? ?? '';
       final latest = tagName.replaceFirst(RegExp(r'^v'), '');
       dev.log(
         'UpdateService — dernière version GitHub : $latest',
@@ -45,55 +47,57 @@ class UpdateService {
         return;
       }
 
-      final assets = res.data['assets'] as List? ?? [];
-      final apkAsset = assets.firstWhere(
-        (a) => (a['name'] as String).endsWith('.apk'),
-        orElse: () => null,
-      );
+      final assets = (data['assets'] as List? ?? const <Object?>[])
+          .whereType<Map<String, dynamic>>();
+      final apkAsset = assets
+          .where((a) => (a['name'] as String).endsWith('.apk'))
+          .firstOrNull;
       final apkUrl = apkAsset?['browser_download_url'] as String?;
       final releaseUrl =
-          res.data['html_url'] as String? ??
+          data['html_url'] as String? ??
           'https://github.com/$_repoOwner/$_repoName/releases';
 
       if (!context.mounted) return;
 
-      showDialog(
-        context: context,
-        animationStyle: AppMotion.modalStyle,
-        builder: (_) => AlertDialog(
-          title: Text(
-            'Güncelleme mevcut 🎉',
-            style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-          ),
-          content: Text(
-            'Yeni sürüm: v$latest\nMevcut sürüm: v$current',
-            style: GoogleFonts.poppins(fontSize: 14),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                'Daha sonra',
-                style: GoogleFonts.poppins(color: Colors.grey),
-              ),
+      unawaited(
+        showDialog<void>(
+          context: context,
+          animationStyle: AppMotion.modalStyle,
+          builder: (_) => AlertDialog(
+            title: Text(
+              'Güncelleme mevcut 🎉',
+              style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
             ),
-            TextButton(
-              onPressed: () async {
-                Navigator.pop(context);
-                final url = Uri.parse(apkUrl ?? releaseUrl);
-                try {
-                  await launchUrl(url, mode: LaunchMode.externalApplication);
-                } catch (_) {}
-              },
-              child: Text(
-                'Güncelle',
-                style: GoogleFonts.poppins(
-                  color: const Color(0xFF1A7A4C),
-                  fontWeight: FontWeight.w600,
+            content: Text(
+              'Yeni sürüm: v$latest\nMevcut sürüm: v$current',
+              style: GoogleFonts.poppins(fontSize: 14),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  'Daha sonra',
+                  style: GoogleFonts.poppins(color: Colors.grey),
                 ),
               ),
-            ),
-          ],
+              TextButton(
+                onPressed: () async {
+                  Navigator.pop(context);
+                  final url = Uri.parse(apkUrl ?? releaseUrl);
+                  try {
+                    await launchUrl(url, mode: LaunchMode.externalApplication);
+                  } catch (_) {}
+                },
+                child: Text(
+                  'Güncelle',
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF1A7A4C),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     } catch (e, st) {

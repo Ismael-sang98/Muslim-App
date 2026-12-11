@@ -1,0 +1,3 @@
+# Paths (files or directories, one per line) already migrated to the target
+# architecture. check_file_size.sh, check_layers.sh and check_hardcoded_strings.sh
+# only apply to these until the final slice (docs/06_CODING_RULES.md §5).

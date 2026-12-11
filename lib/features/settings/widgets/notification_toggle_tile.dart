@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -129,9 +130,11 @@ class NotificationToggleTile extends ConsumerWidget {
             child: Switch(
               value: isEnabled,
               onChanged: (value) async {
-                ref
-                    .read(settingsProvider.notifier)
-                    .toggleNotification(prayerKey, value);
+                unawaited(
+                  ref
+                      .read(settingsProvider.notifier)
+                      .toggleNotification(prayerKey, value),
+                );
                 final updated = ref.read(settingsProvider);
                 final ps = ref.read(prayerDataProvider(updated.villeId));
                 if (ps is PrayerDataLoaded) {

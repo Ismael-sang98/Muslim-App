@@ -60,7 +60,3 @@ const Map<String, Map<String, String?>> _editions = {
 /// Retourne null si la collection n'est pas disponible dans cette langue.
 String? editionFor(String lang, String collection) =>
     _editions[lang]?[collection];
-
-/// Retourne true si la collection est disponible pour au moins une langue.
-bool collectionAvailableForAnyLang(String collection) =>
-    hadithCollections.contains(collection);

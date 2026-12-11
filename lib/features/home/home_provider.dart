@@ -239,7 +239,7 @@ class PrayerDataNotifier extends StateNotifier<PrayerDataState> {
   void dispose() {
     _disposed = true;
     _automaticRetryTimer?.cancel();
-    _connectivitySub.cancel();
+    unawaited(_connectivitySub.cancel());
     super.dispose();
   }
 }

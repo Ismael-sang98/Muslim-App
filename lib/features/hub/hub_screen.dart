@@ -124,7 +124,7 @@ class _DailyHadithCard extends ConsumerWidget {
                   .toString();
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const HadithScreen()),
+                MaterialPageRoute<void>(builder: (_) => const HadithScreen()),
               );
             },
             borderRadius: BorderRadius.circular(22),
@@ -183,7 +183,7 @@ class _DailyHadithCard extends ConsumerWidget {
                           color: AppTheme.lightGreen,
                         ),
                       ),
-                      Icon(
+                      const Icon(
                         Icons.arrow_forward_rounded,
                         size: 14,
                         color: AppTheme.lightGreen,
@@ -288,7 +288,7 @@ class _HubCard extends ConsumerWidget {
           ref.read(hadithSearchProvider.notifier).state = '';
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => entry.destination),
+            MaterialPageRoute<void>(builder: (_) => entry.destination),
           );
         },
         borderRadius: BorderRadius.circular(22),

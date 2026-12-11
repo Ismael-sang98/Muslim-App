@@ -46,9 +46,18 @@ class HorairesJourModel extends HiveObject {
   static String _parseDate(String apiDate) {
     // API returns e.g. "13 Haziran 2026 Cumartesi" — we normalize to YYYY-MM-DD
     const months = {
-      'Ocak': '01', 'Şubat': '02', 'Mart': '03', 'Nisan': '04',
-      'Mayıs': '05', 'Haziran': '06', 'Temmuz': '07', 'Ağustos': '08',
-      'Eylül': '09', 'Ekim': '10', 'Kasım': '11', 'Aralık': '12',
+      'Ocak': '01',
+      'Şubat': '02',
+      'Mart': '03',
+      'Nisan': '04',
+      'Mayıs': '05',
+      'Haziran': '06',
+      'Temmuz': '07',
+      'Ağustos': '08',
+      'Eylül': '09',
+      'Ekim': '10',
+      'Kasım': '11',
+      'Aralık': '12',
     };
     try {
       final parts = apiDate.split(' ');
@@ -64,13 +73,20 @@ class HorairesJourModel extends HiveObject {
 
   String timeForPrayer(String key) {
     switch (key) {
-      case 'imsak': return imsak;
-      case 'gunes': return gunes;
-      case 'ogle': return ogle;
-      case 'ikindi': return ikindi;
-      case 'aksam': return aksam;
-      case 'yatsi': return yatsi;
-      default: return '00:00';
+      case 'imsak':
+        return imsak;
+      case 'gunes':
+        return gunes;
+      case 'ogle':
+        return ogle;
+      case 'ikindi':
+        return ikindi;
+      case 'aksam':
+        return aksam;
+      case 'yatsi':
+        return yatsi;
+      default:
+        return '00:00';
     }
   }
 
@@ -90,6 +106,11 @@ class HorairesJourModel extends HiveObject {
   }
 
   static const List<String> prayerKeys = [
-    'imsak', 'gunes', 'ogle', 'ikindi', 'aksam', 'yatsi'
+    'imsak',
+    'gunes',
+    'ogle',
+    'ikindi',
+    'aksam',
+    'yatsi',
   ];
 }

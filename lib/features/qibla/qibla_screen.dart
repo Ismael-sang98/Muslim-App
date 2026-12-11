@@ -48,13 +48,13 @@ class _QiblaScreenState extends State<QiblaScreen>
     WidgetsBinding.instance.addObserver(this);
     _glowAnim = AnimationController(vsync: this, duration: AppMotion.ambient)
       ..repeat(reverse: true);
-    _init();
+    unawaited(_init());
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _compassSub?.cancel();
+    unawaited(_compassSub?.cancel());
     _glowAnim.dispose();
     super.dispose();
   }
@@ -65,7 +65,7 @@ class _QiblaScreenState extends State<QiblaScreen>
         (_status == _QiblaStatus.permissionDenied ||
             _status == _QiblaStatus.locationServiceDisabled ||
             _status == _QiblaStatus.locationUnavailable)) {
-      _init();
+      unawaited(_init());
     }
   }
 
@@ -152,7 +152,7 @@ class _QiblaScreenState extends State<QiblaScreen>
 
           // Single haptic pulse on transition to aligned
           if (aligned && !_wasAligned) {
-            HapticFeedback.mediumImpact();
+            unawaited(HapticFeedback.mediumImpact());
           }
           _wasAligned = aligned;
 
@@ -626,9 +626,9 @@ class _CompassPainter extends CustomPainter {
   void _drawBackground(Canvas canvas, Offset center, double radius) {
     // Dark disc with subtle radial gradient
     final paint = Paint()
-      ..shader = RadialGradient(
-        colors: [const Color(0xFF1C3828), const Color(0xFF0B1D12)],
-        stops: const [0.0, 1.0],
+      ..shader = const RadialGradient(
+        colors: [Color(0xFF1C3828), Color(0xFF0B1D12)],
+        stops: [0.0, 1.0],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
     canvas.drawCircle(center, radius - 1, paint);
   }

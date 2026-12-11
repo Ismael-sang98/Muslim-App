@@ -110,9 +110,11 @@ class SettingsScreen extends ConsumerWidget {
                         child: _ReminderRow(
                           current: settings.minutesAvantRappel,
                           onSelect: (minutes) async {
-                            ref
-                                .read(settingsProvider.notifier)
-                                .updateReminderMinutes(minutes);
+                            unawaited(
+                              ref
+                                  .read(settingsProvider.notifier)
+                                  .updateReminderMinutes(minutes),
+                            );
                             final updated = ref.read(settingsProvider);
                             final ps = ref.read(
                               prayerDataProvider(updated.villeId),
@@ -623,17 +625,19 @@ class _LocationSectionState extends ConsumerState<_LocationSection> {
     required List<(String, String)> items,
     required void Function(String id, String nom) onSelect,
   }) {
-    showModalBottomSheet(
-      context: context,
-      sheetAnimationStyle: AppMotion.modalStyle,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: AppTheme.darkGreen,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        sheetAnimationStyle: AppMotion.modalStyle,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: AppTheme.darkGreen,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        builder: (_) =>
+            _SimplePickerSheet(title: title, items: items, onSelect: onSelect),
       ),
-      builder: (_) =>
-          _SimplePickerSheet(title: title, items: items, onSelect: onSelect),
     );
   }
 }
@@ -793,7 +797,7 @@ class _AboutRow extends StatelessWidget {
     return InkWell(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const AboutScreen()),
+        MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
       ),
       borderRadius: BorderRadius.circular(12),
       child: Row(
@@ -807,7 +811,7 @@ class _AboutRow extends StatelessWidget {
               ),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(
+            child: const Icon(
               Icons.info_outline_rounded,
               color: AppTheme.lightGreen,
               size: 20,

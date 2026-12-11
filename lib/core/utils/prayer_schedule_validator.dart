@@ -58,13 +58,20 @@ Map<String, List<HorairesJourModel>> completePrayerSchedulesByMonth(
   return result;
 }
 
-/// Checks that [schedule] contains one complete, usable entry for every day of
+/// Checks that [schedule] contains one usable entry for every required day of
 /// [monthKey] (`YYYY-MM`). Invalid API responses and damaged cache entries must
 /// never replace a previously valid monthly schedule.
+///
+/// The Diyanet API only returns data starting from today, so the **current
+/// month** will always be missing its past days. Pass [referenceDate] (or let
+/// it default to [DateTime.now()]) to relax the check: for the current month
+/// only days from [referenceDate] to the end of the month are required; for
+/// any other (future) month every day must be present.
 bool isPrayerScheduleValidForMonth(
   List<HorairesJourModel> schedule,
-  String monthKey,
-) {
+  String monthKey, {
+  DateTime? referenceDate,
+}) {
   final monthParts = monthKey.split('-');
   if (monthParts.length != 2) return false;
 
@@ -72,7 +79,14 @@ bool isPrayerScheduleValidForMonth(
   final month = int.tryParse(monthParts[1]);
   if (year == null || month == null || month < 1 || month > 12) return false;
 
+  final now = referenceDate ?? DateTime.now();
+  final isCurrentMonth = now.year == year && now.month == month;
+
+  // For the current month the API omits past days, so only require the days
+  // from today onwards. For any other month all days must be present.
+  final firstRequiredDay = isCurrentMonth ? now.day : 1;
   final expectedDays = DateTime(year, month + 1, 0).day;
+
   final validDates = <String>{};
 
   for (final day in schedule) {
@@ -82,8 +96,7 @@ bool isPrayerScheduleValidForMonth(
     validDates.add(day.date);
   }
 
-  if (validDates.length != expectedDays) return false;
-  for (var day = 1; day <= expectedDays; day++) {
+  for (var day = firstRequiredDay; day <= expectedDays; day++) {
     final date = '$monthKey-${day.toString().padLeft(2, '0')}';
     if (!validDates.contains(date)) return false;
   }

@@ -1,0 +1,147 @@
+# 07 — Plan d'implémentation (vertical slices)
+
+> 🚦 **Règle d'exécution : slices strictement séquentielles.** La slice `N+1` ne commence pas tant que la slice `N` n'a pas 100 % de ses cases cochées, `./scripts/verify.sh` vert, ses critères d'acceptation validés et sa recette manuelle (`08` §6) faite si elle touche notifications, widgets, audio, téléchargements ou boussole.
+>
+> 🔒 **INV-12** : chaque slice préserve le comportement documenté dans `01_PRD.md`, sauf les défauts `DEF-xx` qu'elle corrige explicitement (chacun avec un test `DEF-xx: …`).
+>
+> Portée (ADR 0001 §5.3) : refactoring vers l'architecture cible, défauts de gravité **Haute/Moyenne**, suppression du code mort (DEF-20), vrai thème clair (DEF-23). Backlog hors roadmap : DEF-07, DEF-11, DEF-12, DEF-17, DEF-21.
+>
+> Légende des couches : **[V]** validation/DTO · **[DB]** persistance Hive · **[S]** service/domaine & transactions · **[T]** tests · **[W]** wiring providers/canaux · **[UI]** écrans/widgets · **[✓]** verify & acceptation.
+
+---
+
+## Slice 0 — Fondations, outillage & secrets
+**Objectif** : porte `verify` opérationnelle, CI, clé API hors du code, code mort supprimé, base formatée.
+- [x] [V] Créer `env/example.json` (`{"QURAN_API_KEY": "", "PRAYER_API_BASE_URL": "https://api-diyanet-horaires.vercel.app"}`) ; ajouter `env/*.json` + `!env/example.json` au `.gitignore`.
+- [x] [S] Créer `core/config/app_env.dart` (`AppEnv.quranApiKey`, `hasQuranApiKey`, `prayerApiBaseUrl` via `String.fromEnvironment`) ; remplacer toutes les références à `QuranConfig` ; supprimer `lib/core/config/quran_config.dart` et sa ligne `.gitignore` (DEF-22).
+- [x] [S] Supprimer le code mort DEF-20 : `progress_bar_widget.dart`, `countdown_timer_widget.dart`, `city_selector_widget.dart`, `language_selector_widget.dart`, `selectedMonthProvider`, `selectedDayProvider`, `fetchSurahAudioUrl`, `collectionAvailableForAnyLang`, `onRefresh` de `_HomeHeader`, `navigationBarTheme`, alias legacy d'`AppTheme`, bloc commenté de capsule, police `Teko`, `test/widget_test.dart`.
+- [x] [W] `analysis_options.yaml` : `strict-inference: true`, `strict-raw-types: true` ; lints `unawaited_futures`, `discarded_futures`, `cancel_subscriptions`, `close_sinks`, `use_build_context_synchronously`, `empty_catches`, `prefer_const_constructors`, `prefer_const_declarations`, `avoid_dynamic_calls`, `always_declare_return_types`, `prefer_final_locals` ; corriger toutes les violations.
+- [x] [W] `dart format lib test` sur tout le dépôt (commit isolé `chore: format`).
+- [x] [W] Créer `scripts/verify.sh`, `check_file_size.sh`, `check_layers.sh`, `check_hardcoded_strings.sh`, `migrated_paths.txt` (vide) conformément à `06` §5 ; `chmod +x`.
+- [x] [W] Créer `.github/workflows/verify.yml` (`08` §5) avec Flutter 3.50.1 épinglé.
+- [x] [T] Créer `test/helpers/` (builders, fake_clock, hive_test_env, mocks, pump_app) et `test/fixtures/` (dont `diyanet_v1_9541_2026-12-11.json` capturé depuis le proxy) ; `arb_parity_test.dart`.
+- [x] [T] Tests existants déplacés en miroir de `lib/` et toujours verts.
+- [x] [W] Commandes de build documentées : `flutter run --dart-define-from-file=env/prod.json`, `flutter build apk --release --dart-define-from-file=env/prod.json`.
+- [ ] [✓] `verify` vert en local **et** en CI ; un clone neuf compile sans aucun fichier secret.
+**Acceptation** : `git clone` → `flutter pub get` → `./scripts/verify.sh` vert ; app lancée sans clé ⇒ Coran en ligne affiche l'état `QURAN_KEY_MISSING`, le reste fonctionne.
+
+## Slice 1 — Modèle d'erreurs, bootstrap & robustesse Hive
+- [ ] [V] `core/api/app_exception.dart` : `sealed AppException` + `ApiException`, `StorageException`, `DeviceException`, `DomainException`, enum `AppErrorCode` (tous les codes `ERROR_CATALOG`).
+- [ ] [S] `DioFactory` + fonction unique `mapDioError(DioException, {source})` : 400/429/503/504/401-403/autres, timeouts, connexion (DEF-09 : 504 ⇒ `NET_TIMEOUT`).
+- [ ] [S] Migrer `PrayerApiService`, `QuranApiService`, `HadithApiService` vers `AppException` ; supprimer l'ancienne hiérarchie et ses messages français.
+- [ ] [UI] `core/api/error_messages.dart` : `String errorMessage(AppLocalizations, AppException)` ; ajouter aux 3 ARB : `errorRateLimited`, `errorDiyanetStructure`, `errorQuranUnavailable`, `errorStorage`, `qiblaNoSensor`, `downloadAlreadyQueued` (réutiliser une clé existante si équivalente) ; `flutter gen-l10n`.
+- [ ] [S] `AppLog` (no-op release) ; remplacer `debugPrint`/`dev.log` épars.
+- [ ] [W] `app/bootstrap.dart` : `FlutterError.onError` + `PlatformDispatcher.instance.onError` en premier (DEF-18) ; `main.dart` ≤ 40 lignes.
+- [ ] [DB] `HiveService.init` : récupération des box de cache corrompues (`04` §5).
+- [ ] [T] `app_exception_mapping_test.dart` (chaque statut/type), `error_messages_test.dart` (chaque code → clé dans 3 langues), `hive_corruption_test.dart`, tests `hadith_api_service` adaptés.
+- [ ] [✓] `verify` vert ; erreur volontaire en debug ⇒ journalisée, pas d'écran rouge en release (build profile).
+
+## Slice 2 — Design system, thème clair & composants partagés
+- [ ] [S] `core/theme/app_colors.dart`, `app_palette.dart` (`ThemeExtension`), `app_typography.dart`, `app_spacing.dart` (espaces + rayons) selon `05` §1.
+- [ ] [UI] `app_theme.dart` : `ThemeData` sombre et **clair** reconstruits sur les tokens (DEF-23) ; suppression de la palette « GitHub ».
+- [ ] [UI] `BlobBackground` paramétré par thème (§1.4) ; `AppScaffold` remplace `GradientScaffold`.
+- [ ] [UI] `GlassCard` aux tokens ; nouveaux `PrimaryButton`, `SecondaryButton`, `SelectionSheet<T>`, `StatusBanner`, `EmptyState`, `ErrorState`, `LoadingSkeleton`, `OfflineBadge`, `FallbackBadge`, `SectionHeader`.
+- [ ] [UI] `app/app.dart`, `app/main_shell.dart`, `app/widgets/app_bottom_nav.dart` : `IndexedStack` **sans** `ValueKey` (transition par `AnimatedOpacity` des enfants ou suppression de l'animation) (DEF-10) ; Semantics + Tooltip localisés (`navHome`, `navQuran`, `navExplore`, `navSettings`) ; titre `MaterialApp` = « Muslim ».
+- [ ] [T] Tests : contraste des paires §1.2 (calcul WCAG dans un test pur), `AppBottomNav` (4 labels Semantics, sélection), `MainShell` conserve l'état d'un onglet (DEF-10 : position de scroll conservée après aller-retour).
+- [ ] [✓] `verify` vert ; recette visuelle clair/sombre sur les 4 onglets ; `app/` et `core/theme`, `core/widgets` ajoutés à `migrated_paths.txt`.
+
+## Slice 3 — Horaires de prière (cœur)
+- [ ] [V] `features/prayer_times/domain/` : `PrayerKey` (enum), `DailyPrayerTimes`, `MonthlyPrayerSchedule`, `DataFreshness {fresh, aging, stale}` (DEF-13), `PrayerDataState` (sealed).
+- [ ] [S] Fonctions pures : `nextPrayer(schedule, now)`, `currentPrayer(...)`, `countdown(...)`, `freshness(cachedAt, now)`, `parseDiyanetDate`, `scheduleForMonth`, `completeSchedulesByMonth`, `isScheduleValidForMonth` (déplacées depuis `core/utils` + modèle).
+- [ ] [DB] `PrayerTimesRepository` (TX-01, `readCachedMonth`, `readCachedMonthsFrom`, `fetchAndCache`) au-dessus de `prayer_cache` et du proxy (`AppEnv.prayerApiBaseUrl`).
+- [ ] [W] `PrayerDataNotifier` (`AsyncNotifier.family` par district) : cache-first, single-flight (TX-02), retry 5 min, reconnexion, changement de mois via `clockProvider` ; `nextPrayerProvider`, `currentPrayerProvider`.
+- [ ] [UI] `PrayerHome` découpé (≤ 300 lignes/fichier) : `prayer_home_screen.dart`, `home_header.dart`, `next_prayer_card.dart`, `qibla_entry_button.dart`, `daily_verse_card.dart`, `prayer_list_panel.dart`, `exact_alarm_banner.dart` ; `OfflineBadge` branché sur `DataFreshness`.
+- [ ] [T] Tous les exemples PRD §5.3, §5.4, §5.6 ; fixture réelle 403 lignes ⇒ mois persistés attendus ; transitions `03` §2.1 (dont interdites) ; repository avec Hive temporaire + `MockDio`.
+- [ ] [✓] `verify` vert ; recette : mode avion, pull-to-refresh, passage de minuit.
+
+## Slice 4 — Notifications, notification persistante & widgets
+- [ ] [S] `core/notifications/notification_plan.dart` (pur) : `buildNotificationPlan(schedules, settings, now, l10n)` → liste d'entrées `(id, at, title, body, kind)` sur 30 jours, IDs §5.1 (DEF-02 via `readCachedMonthsFrom`).
+- [ ] [S] `NotificationScheduler` sérialisé + coalescent (TX-03, DEF-03) ; `NotificationService` réduit à l'exécution du plan.
+- [ ] [S] Nom du canal `prayer_channel` localisé (DEF-08) **sans changer son id**.
+- [ ] [W] `core/platform/` : `BatteryChannel`, `PersistentNotificationChannel` (`sync`/`clear` + repli), `HomeWidgetBridge` (clés TRD §4.2) ; tous les déclencheurs INV-07 passent par `NotificationScheduler.request`.
+- [ ] [T] `notification_plan_test.dart` (IDs 2 721 120/2 721 121, bascules, délais, passé ignoré, franchissement de mois, ≤ 360), `notification_scheduler_test.dart` (DEF-03), `fake_channels` pour `sync`/`clear`.
+- [ ] [✓] `verify` vert ; recette : notifications le 30 → 2 du mois suivant sans rouvrir l'app (DEF-02), persistante, widgets, redémarrage.
+
+## Slice 5 — Onboarding & localisation
+- [ ] [V] `Province`, `District` (domain) ; `CityCatalogRepository` (asset, cache mémoire).
+- [ ] [S] `matchDistrict(placemark, provinces)` pur (PRD §5.8) + `turkish_text.dart` (`foldTurkish`, `normalizePlaceName`).
+- [ ] [DB] `LocationRepository` (geolocator/geocoding → `DeviceException`).
+- [ ] [W] `OnboardingNotifier` (`Notifier`) : `copyWith` à sentinelle, district remis à `null` au changement de province (DEF-01) ; `pendingOnboardingPermissions` traité par `MainShell` au premier affichage.
+- [ ] [UI] Découpage `onboarding_screen.dart` (splash, city_step, loading_step) avec `SelectionSheet`.
+- [ ] [T] `DEF-01: changing province clears district`, normalisation (İstanbul, Üsküdar, « (Merkez) »), matching exact/containment/merkez, widget test : « Continuer » désactivé après changement de province.
+- [ ] [✓] `verify` vert ; recette : GPS accordé/refusé/définitivement refusé.
+
+## Slice 6 — Réglages, À propos & mise à jour
+- [ ] [DB] `SettingsRepository` (`read`, `update`) ; `hadithLangue` toujours réécrit = `langue`, jamais lu.
+- [ ] [W] `SettingsNotifier` + TX-05 (district) et TX-06 (langue) ; délai et bascules ⇒ `NotificationScheduler.request`.
+- [ ] [UI] Découpage `settings_screen.dart` : une section par fichier (`appearance_section`, `language_section`, `location_section`, `reminder_section`, `notifications_section`, `about_section`) ; `ToggleTile` avec noms localisés et heure **réactive** (DEF-08).
+- [ ] [UI] `About` : pied de page localisé (DEF-08).
+- [ ] [S] `features/app_update/` : `AppRelease`, `isNewerVersion` pur (PRD §5.7), `AppUpdateRepository`, dialogue localisé (DEF-08), une vérification par process.
+- [ ] [T] `isNewerVersion` (exemples §5.7), TX-05/TX-06 (scheduler appelé, providers invalidés), widget test bascule ⇒ `request`.
+- [ ] [✓] `verify` vert ; recette : changer langue ⇒ notifications et widgets dans la nouvelle langue.
+
+## Slice 7 — Coran : lecture
+- [ ] [V] Domain : `Surah`, `Verse`, `QuranFavorite` (+ `lang`), `LastRead`, `juzStartSurah` ; décodeurs `quran_cache_utils` déplacés en `data/`.
+- [ ] [DB] `QuranRepository` (chapitres, sourate LRU TX-09, verset du jour, recherche + repli hors ligne) ; `QuranUserDataRepository` (TX-07, compat favoris sans `lang`).
+- [ ] [S] URL audio verset durcie (absolue / `//` / relative) ; `translationFontSize` pur (§5.14) ; `translationText` pur.
+- [ ] [W] Éclatement de `quran_provider.dart` (723 l.) : `quran_providers.dart` (chapitres, sourate), `daily_verse_provider.dart`, `quran_search_notifier.dart`, `quran_reading_prefs_notifier.dart` ; `activeTabProvider` déplacé dans `app/`.
+- [ ] [UI] Découpage `quran_screen.dart` (928 l.) et `surah_screen.dart` (1326 l.) : `surah_list`, `juz_grid`, `quran_search_results`, `resume_reading_card` (libellé verset localisé — DEF-08), `verse_tile`, `verse_actions_sheet`, `surah_header`, `reading_position_tracker` ; `favorites_screen.dart` (traduction de la langue du favori — DEF-06).
+- [ ] [T] `DEF-06: favorite stores current-language translation`, validations §5.10, LRU §5.12, recherche hors ligne, URL audio (3 formes), `translationFontSize` (24→15, 16→10, 40→22).
+- [ ] [✓] `verify` vert ; recette : reprise de lecture, favoris en fr/en/tr, recherche hors ligne.
+
+## Slice 8 — Coran : audio
+- [ ] [S] `QuranAudioHandler.claimControls(owner, callbacks)` / `releaseControls(owner)` (TX-10, DEF-04).
+- [ ] [DB] `QuranAudioCatalogRepository` (récitateurs, fichiers, URLs versets, caches de repli).
+- [ ] [W] `VerseAudioNotifier` et `FullSurahAudioNotifier` (éclatement de `full_surah_audio_provider.dart`, 1128 l.) ; exclusion mutuelle ; contrôles réclamés **uniquement au démarrage de la lecture** ; marque-page 3 s.
+- [ ] [UI] Découpage `quran_audio_screen.dart` (1165 l.) : `reciter_selector`, `resume_listening_card`, `surah_audio_list`, `full_surah_player_bar`.
+- [ ] [T] `DEF-04: opening a surah does not steal media controls from full-surah playback`, marque-page (round-trip, bornes), auto-avance sautant les pistes indisponibles, exclusion mutuelle.
+- [ ] [✓] `verify` vert ; recette : écran verrouillé, contrôles notification dans les deux modes, bascule de mode.
+
+## Slice 9 — Coran : téléchargements
+- [ ] [S] `requiredStorage` pur (§5.13), validation MP3 (INV-11) en `domain/`, mapping `start` → `DownloadStartOutcome`.
+- [ ] [DB] `QuranDownloadRepository` (fichiers locaux, suppression, espace utilisé, canal natif) ; définition Wi-Fi unifiée = réseau non facturé (DEF-14).
+- [ ] [W] `DownloadQueueNotifier` : polling 700 ms **uniquement** si écran monté ou statut actif (DEF-15 inclus) ; téléchargement unitaire refusé si la file native traite la même sourate (`DOWNLOAD_CONFLICT`, DEF-14) et soumis à « Wi-Fi uniquement ».
+- [ ] [UI] Découpage `quran_downloads_screen.dart` (886 l.) : `downloads_header`, `queue_status_card`, `download_filters`, `downloadable_surah_tile`, `download_confirm_dialog`, `delete_all_dialog`.
+- [ ] [T] `DEF-14` (conflit + Wi-Fi unitaire), mapping des statuts natifs, `requiredStorage` (170 MiB), signature MP3, arrêt du polling à l'inactivité.
+- [ ] [✓] `verify` vert ; recette : lot en Wi-Fi, perte de Wi-Fi, pause/reprise depuis la notification, redémarrage pendant un lot.
+
+## Slice 10 — Hadiths
+- [ ] [V] Domain : `HadithEdition`, `Hadith`, `HadithSection`, `HadithFavorite` ; rejet des `hadithnumber` non entiers (`HADITH_PARSE_ERROR` partiel : entrée ignorée et journalisée).
+- [ ] [DB] `hadith_cache` ouvert en `LazyBox<String>` (DEF-16) ; `HadithRepository` (édition + repli anglais), `HadithUserDataRepository`.
+- [ ] [S] `dailyHadith(items, date)` pur (§5.9) ; recherche pure (texte / numéro).
+- [ ] [W] `HadithEditionNotifier` (`AsyncNotifier.family(lang, collection)`), sélection/recherche/police en `Notifier`.
+- [ ] [UI] Découpage `hadith_screen.dart` (1182 l.) et `hadith_detail_screen.dart` (565 l.) : `collection_chips`, `hadith_search_bar`, `resume_hadith_banner`, `hadith_list`, `hadith_card`, `hadith_actions_sheet`, `hadith_page`, `hadith_detail_actions` ; chaque page de `PageView` porte sa propre édition (DEF-05).
+- [ ] [T] `DEF-05: favorite toggle uses the page's own edition`, `DEF-16` (box lazy : aucune édition chargée au démarrage), `dailyHadith` (dayOfYear 344 au 2026-12-11), repli anglais (tr/qudsi), recherche.
+- [ ] [✓] `verify` vert ; recette : mémoire au démarrage avec 3 éditions en cache, favoris mixtes.
+
+## Slice 11 — Qibla, Hub & Calendrier
+- [ ] [S] `features/qibla/domain` : `qiblaBearing`, `qiblaRelativeAngle`, `isAligned` (§5.2), `QiblaStatus` sealed.
+- [ ] [W] `QiblaNotifier` (machine `03` §2.4, réinit au resume) ; `LocationRepository` réutilisé.
+- [ ] [UI] Découpage `qibla_screen.dart` (902 l.) : `qibla_compass` (CustomPainter), `qibla_status_badge`, `qibla_error_view`, `qibla_info_footer` ; taille du cadran `min(w, h) × 0,45` bornée.
+- [ ] [UI] `hub_screen.dart` (376 l.) découpé (`hub_tile`, `daily_hadith_card`) ; `calendar_screen.dart` (413 l.) découpé (`month_grid`, `day_cell`, `day_detail_sheet`) avec `calendarDataProvider` en `Provider`.
+- [ ] [T] Qibla (İstanbul 151,6°, New York 58,5°, alignement 2,6° vs 11,6°), transitions Qibla (dont `NoSensor` terminal), grille calendrier (lundi en premier, jours sans données non cliquables).
+- [ ] [✓] `verify` vert ; recette boussole sur appareil réel.
+
+## Slice finale — Durcissement production & audit `PROD_CONFIG`
+- [ ] [W] Activer `strict-casts: true` ; corriger toutes les violations.
+- [ ] [W] Étendre `check_file_size.sh`, `check_layers.sh`, `check_hardcoded_strings.sh` à **tout** `lib/` (suppression de `migrated_paths.txt`).
+- [ ] [W] Vérifier qu'aucun `StateNotifier`/`StateProvider` ne subsiste.
+- [ ] [T] Couverture : rapport ≥ 90 % `domain/`, ≥ 80 % `data/` + `application/` ; `hive_compat_test.dart` (données v2.7.2).
+- [ ] [W] Passer chaque ligne de `PROD_CONFIG.md` à ✅ (ou justification) ; mettre à jour `CLAUDE.md`, `AGENTS.md`, `README.md` (build avec `--dart-define-from-file`).
+- [ ] [UI] Recette complète `08` §6 sur appareil physique (mise à jour par-dessus 2.7.2).
+- [ ] [W] Bump de version (`2.8.0+2`), APK release signé, publication GitHub Release (asset `.apk` pour `UpdateService`).
+- [ ] [✓] `verify` vert ; 0 fichier > 300 lignes ; 0 issue d'analyse ; release publiée.
+
+---
+
+## Backlog (hors roadmap — via `spec-evolve`)
+| Défaut | Résumé |
+| :--- | :--- |
+| DEF-07 | Ouvrir un cüz au verset de début exact (table `juz → verseKey`). |
+| DEF-11 | Calendrier alimenté par tous les mois en cache. |
+| DEF-12 | Déclinaison magnétique, invite de calibration, lissage du cap. |
+| DEF-17 | Tolérer une traduction manquante sur un verset. |
+| DEF-21 | Aligner le namespace Gradle sur `com.ismaeldev.muslim`. |
+| — | Réglage on/off de la notification persistante. |
+| — | Migration Riverpod 3 / Drift (ADR dédié). |
+| — | Migration `package:material_ui` / `cupertino_ui` et retrait de l'`ignore` `deprecated_member_use` (ADR 0002). |

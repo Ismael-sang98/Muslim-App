@@ -1,0 +1,9 @@
+# Code generation is limited to the persisted Hive models (typeId 0/1/2).
+# hive_generator ships an older analyzer that cannot parse recent Dart syntax
+# (e.g. null-aware elements `?x`) used elsewhere in lib/.
+targets:
+  $default:
+    builders:
+      hive_generator|hive_generator:
+        generate_for:
+          - lib/core/hive/models/**

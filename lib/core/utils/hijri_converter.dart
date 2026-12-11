@@ -1,8 +1,17 @@
 class HijriConverter {
   static const List<String> _monthNames = [
-    'Muharrem', 'Safer', 'Rebiülevvel', 'Rebiülahir',
-    'Cemaziyelevvel', 'Cemaziyelahir', 'Recep', 'Şaban',
-    'Ramazan', 'Şevval', 'Zilkade', 'Zilhicce',
+    'Muharrem',
+    'Safer',
+    'Rebiülevvel',
+    'Rebiülahir',
+    'Cemaziyelevvel',
+    'Cemaziyelahir',
+    'Recep',
+    'Şaban',
+    'Ramazan',
+    'Şevval',
+    'Zilkade',
+    'Zilhicce',
   ];
 
   // Tabular Islamic calendar (Friday epoch) — accurate to ±1 day for Turkey
@@ -33,9 +42,12 @@ class HijriConverter {
     final l = jd - 1948440 + 10632;
     final n = (l - 1) ~/ 10631;
     final ll = l - 10631 * n + 354;
-    final j = ((10985 - ll) ~/ 5316) * ((50 * ll) ~/ 17719) +
+    final j =
+        ((10985 - ll) ~/ 5316) * ((50 * ll) ~/ 17719) +
         (ll ~/ 5670) * ((43 * ll) ~/ 15238);
-    final lll = ll - ((30 - j) ~/ 15) * ((17719 * j) ~/ 50) -
+    final lll =
+        ll -
+        ((30 - j) ~/ 15) * ((17719 * j) ~/ 50) -
         (j ~/ 16) * ((15238 * j) ~/ 43) +
         29;
     final month = (24 * lll) ~/ 709;

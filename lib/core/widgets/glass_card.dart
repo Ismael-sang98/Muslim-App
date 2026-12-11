@@ -39,7 +39,8 @@ class GlassCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: br,
-        boxShadow: shadow ??
+        boxShadow:
+            shadow ??
             [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.20),

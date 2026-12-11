@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -48,70 +49,74 @@ class FavoritesScreen extends ConsumerWidget {
                 ),
                 Expanded(
                   child: favorites.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.star_border_rounded,
-                    color: Colors.white24,
-                    size: 64,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    AppLocalizations.of(context).noFavoritesYet,
-                    style: GoogleFonts.poppins(
-                      color: Colors.white38,
-                      fontSize: 15,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    AppLocalizations.of(context).favoritesHint,
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      color: Colors.white24,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.only(bottom: 32),
-              itemCount: favorites.length,
-              itemBuilder: (context, index) {
-                final fav = favorites[index];
-                return _FavoriteTile(
-                  favorite: fav,
-                  onTap: () {
-                    final surahId = fav['surahId'] as int? ?? 1;
-                    final verseNumber = fav['verseNumber'] as int? ?? 1;
-                    ref.read(chaptersProvider.future).then((chapters) {
-                      final chapter = chapters.firstWhere(
-                        (c) => (c['id'] as int) == surahId,
-                        orElse: () => <String, dynamic>{},
-                      );
-                      if (chapter.isNotEmpty && context.mounted) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => SurahScreen(
-                              chapter: chapter,
-                              targetVerseNumber: verseNumber,
-                            ),
+                      ? Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.star_border_rounded,
+                                color: Colors.white24,
+                                size: 64,
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                AppLocalizations.of(context).noFavoritesYet,
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white38,
+                                  fontSize: 15,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                AppLocalizations.of(context).favoritesHint,
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white24,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
                           ),
-                        );
-                      }
-                    });
-                  },
-                  onRemove: () =>
-                      ref.read(favoritesProvider.notifier).remove(
-                            fav['verseKey'] as String? ?? '',
-                          ),
-                );
-              },
-            ),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.only(bottom: 32),
+                          itemCount: favorites.length,
+                          itemBuilder: (context, index) {
+                            final fav = favorites[index];
+                            return _FavoriteTile(
+                              favorite: fav,
+                              onTap: () {
+                                final surahId = fav['surahId'] as int? ?? 1;
+                                final verseNumber =
+                                    fav['verseNumber'] as int? ?? 1;
+                                unawaited(
+                                  ref.read(chaptersProvider.future).then((
+                                    chapters,
+                                  ) {
+                                    final chapter = chapters.firstWhere(
+                                      (c) => (c['id'] as int) == surahId,
+                                      orElse: () => <String, dynamic>{},
+                                    );
+                                    if (chapter.isNotEmpty && context.mounted) {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => SurahScreen(
+                                            chapter: chapter,
+                                            targetVerseNumber: verseNumber,
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  }),
+                                );
+                              },
+                              onRemove: () => ref
+                                  .read(favoritesProvider.notifier)
+                                  .remove(fav['verseKey'] as String? ?? ''),
+                            );
+                          },
+                        ),
                 ),
               ],
             ),
@@ -160,7 +165,9 @@ class _FavoriteTile extends StatelessWidget {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 2),
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: AppTheme.primaryGreen.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(8),

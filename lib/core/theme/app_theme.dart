@@ -24,13 +24,6 @@ class AppTheme {
   static const Color lightGreen = Color(0xFF56BC7C);
   static const Color lightWhite = Color(0xFFFFFFFF);
 
-  // Legacy aliases used in a few widgets — kept for compatibility
-  static const Color lightPrimary = primaryGreen;
-  static const Color lightAccent = accentOrange;
-  static const Color darkPrimary = primaryGreen;
-  static const Color darkAccent = accentOrange;
-  static const Color lightBackground = Color(0xFFD9D9D9);
-
   // ── Gradient ─────────────────────────────────────────────────────────────────
   static const LinearGradient mainGradient = LinearGradient(
     begin: Alignment.topCenter,
@@ -74,13 +67,6 @@ class AppTheme {
         shadowColor: Color(0x1A000000),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(20)),
-        ),
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: darkGreen,
-        indicatorColor: accentOrange.withValues(alpha: 0.2),
-        labelTextStyle: WidgetStateProperty.all(
-          GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -176,13 +162,6 @@ class AppTheme {
         shadowColor: Color(0x40000000),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(20)),
-        ),
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: darkCard,
-        indicatorColor: primaryGreen.withValues(alpha: 0.2),
-        labelTextStyle: WidgetStateProperty.all(
-          GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(

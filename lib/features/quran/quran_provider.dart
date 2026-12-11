@@ -6,7 +6,7 @@ import 'package:just_audio/just_audio.dart';
 import '../../core/api/api_exceptions.dart';
 import '../../core/api/quran_api_service.dart';
 import '../../core/audio/quran_audio_handler.dart';
-import '../../core/config/quran_config.dart';
+import '../../core/config/quran_translation_id.dart';
 import '../../core/hive/hive_service.dart';
 import '../../core/utils/quran_cache_utils.dart';
 import '../settings/settings_provider.dart';
@@ -22,13 +22,11 @@ final selectedQuranLanguageProvider = Provider<String>(
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 String translationText(Map<String, dynamic> verse, String lang) {
-  final targetId = lang == 'tr'
-      ? QuranConfig.trId
-      : lang == 'fr'
-      ? QuranConfig.frId
-      : QuranConfig.enId;
+  final targetId = QuranTranslationId.forLanguage(lang);
   final translationValue = verse['translations'];
-  final translations = translationValue is List ? translationValue : const [];
+  final translations = translationValue is List
+      ? translationValue
+      : const <Object?>[];
 
   // Try to match by resource_id
   for (final t in translations) {
@@ -206,11 +204,7 @@ final quranSearchProvider = FutureProvider.autoDispose
       if (RegExp(r'^\d{1,3}:\d{1,3}$').hasMatch(trimmedQuery)) return [];
 
       final lang = ref.watch(selectedQuranLanguageProvider);
-      final translationId = lang == 'tr'
-          ? QuranConfig.trId
-          : lang == 'fr'
-          ? QuranConfig.frId
-          : QuranConfig.enId;
+      final translationId = QuranTranslationId.forLanguage(lang);
 
       var cancelled = false;
       ref.onDispose(() => cancelled = true);
@@ -266,7 +260,7 @@ class _FontSizeNotifier extends StateNotifier<double> {
 
   void _set(double v) {
     state = v;
-    HiveService.quranCacheBox.put('arabic_font_size', v.toString());
+    unawaited(HiveService.quranCacheBox.put('arabic_font_size', v.toString()));
   }
 }
 
@@ -309,7 +303,7 @@ class _LastReadNotifier extends StateNotifier<Map<String, dynamic>?> {
       'verseIndex': verseNumber - 1,
     };
     state = data;
-    HiveService.quranCacheBox.put('last_read', jsonEncode(data));
+    unawaited(HiveService.quranCacheBox.put('last_read', jsonEncode(data)));
   }
 
   void updateVerseNumber(int verseNumber) {
@@ -321,7 +315,7 @@ class _LastReadNotifier extends StateNotifier<Map<String, dynamic>?> {
       'verseIndex': verseNumber - 1,
     };
     state = updated;
-    HiveService.quranCacheBox.put('last_read', jsonEncode(updated));
+    unawaited(HiveService.quranCacheBox.put('last_read', jsonEncode(updated)));
   }
 }
 
@@ -363,12 +357,12 @@ class _FavoritesNotifier extends StateNotifier<List<Map<String, dynamic>>> {
     } else {
       state = [...state, favorite];
     }
-    HiveService.quranCacheBox.put('favorites', jsonEncode(state));
+    unawaited(HiveService.quranCacheBox.put('favorites', jsonEncode(state)));
   }
 
   void remove(String verseKey) {
     state = state.where((f) => f['verseKey'] != verseKey).toList();
-    HiveService.quranCacheBox.put('favorites', jsonEncode(state));
+    unawaited(HiveService.quranCacheBox.put('favorites', jsonEncode(state)));
   }
 }
 
@@ -391,7 +385,7 @@ class _ReciterNotifier extends StateNotifier<int> {
 
   void select(int id) {
     state = id;
-    HiveService.quranCacheBox.put('selected_reciter', id.toString());
+    unawaited(HiveService.quranCacheBox.put('selected_reciter', id.toString()));
   }
 }
 

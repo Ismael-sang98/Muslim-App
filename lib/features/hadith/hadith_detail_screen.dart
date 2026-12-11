@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,9 +63,11 @@ class _HadithDetailScreenState extends ConsumerState<HadithDetailScreen> {
 
   void _saveProgress() {
     if (!mounted || widget.collection.isEmpty) return;
-    ref
-        .read(hadithProgressProvider.notifier)
-        .setLastRead(widget.collection, widget.hadiths[_currentIndex].number);
+    unawaited(
+      ref
+          .read(hadithProgressProvider.notifier)
+          .setLastRead(widget.collection, widget.hadiths[_currentIndex].number),
+    );
   }
 
   @override
@@ -191,58 +194,60 @@ class _DetailPage extends ConsumerWidget {
   });
 
   void _openFontSizeSheet(BuildContext context, WidgetRef ref) {
-    showModalBottomSheet(
-      context: context,
-      sheetAnimationStyle: AppMotion.modalStyle,
-      backgroundColor: AppTheme.darkGreen,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              AppLocalizations.of(context).fontSize,
-              style: GoogleFonts.poppins(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        sheetAnimationStyle: AppMotion.modalStyle,
+        backgroundColor: AppTheme.darkGreen,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        builder: (_) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppLocalizations.of(context).fontSize,
+                style: GoogleFonts.poppins(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Consumer(
-              builder: (_, r, _) {
-                final size = r.watch(hadithFontSizeProvider);
-                return Row(
-                  children: [
-                    const Text(
-                      'A',
-                      style: TextStyle(color: Colors.white54, fontSize: 13),
-                    ),
-                    Expanded(
-                      child: Slider(
-                        value: size,
-                        min: 12,
-                        max: 22,
-                        divisions: 10,
-                        activeColor: AppTheme.primaryGreen,
-                        label: size.round().toString(),
-                        onChanged: (v) =>
-                            r.read(hadithFontSizeProvider.notifier).state = v,
+              const SizedBox(height: 8),
+              Consumer(
+                builder: (_, r, _) {
+                  final size = r.watch(hadithFontSizeProvider);
+                  return Row(
+                    children: [
+                      const Text(
+                        'A',
+                        style: TextStyle(color: Colors.white54, fontSize: 13),
                       ),
-                    ),
-                    const Text(
-                      'A',
-                      style: TextStyle(color: Colors.white54, fontSize: 22),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
+                      Expanded(
+                        child: Slider(
+                          value: size,
+                          min: 12,
+                          max: 22,
+                          divisions: 10,
+                          activeColor: AppTheme.primaryGreen,
+                          label: size.round().toString(),
+                          onChanged: (v) =>
+                              r.read(hadithFontSizeProvider.notifier).state = v,
+                        ),
+                      ),
+                      const Text(
+                        'A',
+                        style: TextStyle(color: Colors.white54, fontSize: 22),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -332,7 +337,7 @@ class _DetailPage extends ConsumerWidget {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.menu_book_rounded,
                     size: 14,
                     color: AppTheme.accentOrange,
@@ -388,7 +393,9 @@ class _DetailPage extends ConsumerWidget {
                   label: AppLocalizations.of(context).copy,
                   color: Colors.white70,
                   onTap: () {
-                    Clipboard.setData(ClipboardData(text: _shareText()));
+                    unawaited(
+                      Clipboard.setData(ClipboardData(text: _shareText())),
+                    );
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(AppLocalizations.of(context).copied),

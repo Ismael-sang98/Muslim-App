@@ -28,7 +28,11 @@ class BlobBackground extends StatelessWidget {
           Positioned(
             top: -70,
             left: -100,
-            child: _Blob(color: AppTheme.primaryGreen, size: 380, opacity: 0.50),
+            child: _Blob(
+              color: AppTheme.primaryGreen,
+              size: 380,
+              opacity: 0.50,
+            ),
           ),
           // Sage (light green) — right / middle
           Positioned(
@@ -46,7 +50,11 @@ class BlobBackground extends StatelessWidget {
           Positioned(
             bottom: 40,
             left: -90,
-            child: _Blob(color: AppTheme.primaryGreen, size: 280, opacity: 0.30),
+            child: _Blob(
+              color: AppTheme.primaryGreen,
+              size: 280,
+              opacity: 0.30,
+            ),
           ),
         ],
       ),

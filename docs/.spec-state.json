@@ -1,0 +1,36 @@
+{
+  "specForgeVersion": "1.0.0",
+  "projectName": "Muslim App (namaz_vakti)",
+  "platform": "mobile",
+  "profile": "full",
+  "mode": "retro-spec+roadmap",
+  "conversationLanguage": "fr",
+  "docsLanguage": "fr",
+  "status": "READY_TO_CODE",
+  "currentPhase": 4,
+  "completedPhases": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "stackSummary": "Flutter (Dart ^3.12) Android · Riverpod 2 · Hive · Dio · flutter_local_notifications · just_audio/audio_service · home_widget",
+  "verifyCommand": "./scripts/verify.sh (created in Slice 0)",
+  "updatedAt": "2026-12-11T05:03:48Z",
+  "unlockedAt": "2026-12-11T05:03:48Z",
+  "decisions": {
+    "prayerEndpoint": "v1 (keep)",
+    "architecture": "feature-first layered",
+    "riverpod": "2.x Notifier/AsyncNotifier",
+    "maxFileLines": 300,
+    "quranKey": "--dart-define-from-file",
+    "roadmapScope": "refactor + DEF High/Medium + dead code",
+    "design": "codify+harmonize",
+    "lightTheme": "real light theme",
+    "navLabels": "icons only + Semantics",
+    "testing": "unit + targeted widget",
+    "ci": "GitHub Actions verify",
+    "sliceOrder": "foundations -> prayer -> rest",
+    "totalSlices": 13
+  }
+}
