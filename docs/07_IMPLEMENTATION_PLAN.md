@@ -6,6 +6,8 @@
 >
 > 🌗 **ADR 0003** : chaque slice qui migre un écran remplace `LegacyScaffold` par `AppScaffold` (thème clair réel pour cet écran) et fait sa recette visuelle en clair et en sombre.
 >
+> 🎨 **ADR 0004** : chaque slice qui migre un écran y applique le raffinement visuel de `05` §3 (en-tête `AppTopBar`, actions jamais posées sur le contenu, orange réservé au « maintenant », durées et courbes `AppMotion` uniquement, respect de `disableAnimations`) et joint une capture émulateur clair + sombre.
+>
 > Portée (ADR 0001 §5.3) : refactoring vers l'architecture cible, défauts de gravité **Haute/Moyenne**, suppression du code mort (DEF-20), vrai thème clair (DEF-23). Backlog hors roadmap : DEF-07, DEF-11, DEF-12, DEF-17, DEF-21.
 >
 > Légende des couches : **[V]** validation/DTO · **[DB]** persistance Hive · **[S]** service/domaine & transactions · **[T]** tests · **[W]** wiring providers/canaux · **[UI]** écrans/widgets · **[✓]** verify & acceptation.
@@ -53,6 +55,7 @@
 - [ ] [DB] `PrayerTimesRepository` (TX-01, `readCachedMonth`, `readCachedMonthsFrom`, `fetchAndCache`) au-dessus de `prayer_cache` et du proxy (`AppEnv.prayerApiBaseUrl`).
 - [ ] [W] `PrayerDataNotifier` (`AsyncNotifier.family` par district) : cache-first, single-flight (TX-02), retry 5 min, reconnexion, changement de mois via `clockProvider` ; `nextPrayerProvider`, `currentPrayerProvider`.
 - [ ] [UI] `PrayerHome` découpé (≤ 300 lignes/fichier) : `prayer_home_screen.dart`, `home_header.dart`, `next_prayer_card.dart`, `qibla_entry_button.dart`, `daily_verse_card.dart`, `prayer_list_panel.dart`, `exact_alarm_banner.dart` ; `OfflineBadge` branché sur `DataFreshness`.
+- [ ] [UI] Raffinement ADR 0004 : ordre prochaine prière → « Prières du jour » (`todayPrayers` ×3) → Qibla → verset du jour ; fondu sous l'en-tête fixe ; animations de l'Accueil sur `AppMotion` + `disableAnimations`.
 - [ ] [T] Tous les exemples PRD §5.3, §5.4, §5.6 ; fixture réelle 403 lignes ⇒ mois persistés attendus ; transitions `03` §2.1 (dont interdites) ; repository avec Hive temporaire + `MockDio`.
 - [ ] [✓] `verify` vert ; recette : mode avion, pull-to-refresh, passage de minuit.
 
@@ -70,6 +73,7 @@
 - [ ] [DB] `LocationRepository` (geolocator/geocoding → `DeviceException`).
 - [ ] [W] `OnboardingNotifier` (`Notifier`) : `copyWith` à sentinelle, district remis à `null` au changement de province (DEF-01) ; `pendingOnboardingPermissions` traité par `MainShell` au premier affichage.
 - [ ] [UI] Découpage `onboarding_screen.dart` (splash, city_step, loading_step) avec `SelectionSheet`.
+- [ ] [UI] Raffinement ADR 0004 : logo du splash natif Android 12+ non rogné (asset centré dans la zone sûre de l'icône, sans traits de construction).
 - [ ] [T] `DEF-01: changing province clears district`, normalisation (İstanbul, Üsküdar, « (Merkez) »), matching exact/containment/merkez, widget test : « Continuer » désactivé après changement de province.
 - [ ] [✓] `verify` vert ; recette : GPS accordé/refusé/définitivement refusé.
 
@@ -78,6 +82,7 @@
 - [ ] [W] `SettingsNotifier` + TX-05 (district) et TX-06 (langue) ; délai et bascules ⇒ `NotificationScheduler.request`.
 - [ ] [UI] Découpage `settings_screen.dart` : une section par fichier (`appearance_section`, `language_section`, `location_section`, `reminder_section`, `notifications_section`, `about_section`) ; `ToggleTile` avec noms localisés et heure **réactive** (DEF-08).
 - [ ] [UI] `About` : pied de page localisé (DEF-08).
+- [ ] [UI] Raffinement ADR 0004 : `core/widgets/app_top_bar.dart` (`tab`/`page`, retour avec `tooltip` localisé, tests clair/sombre) adopté par Réglages et À propos ; `SectionHeader` et interrupteurs à couleur unique ; valeurs d'À propos alignées à droite.
 - [ ] [S] `features/app_update/` : `AppRelease`, `isNewerVersion` pur (PRD §5.7), `AppUpdateRepository`, dialogue localisé (DEF-08), une vérification par process.
 - [ ] [T] `isNewerVersion` (exemples §5.7), TX-05/TX-06 (scheduler appelé, providers invalidés), widget test bascule ⇒ `request`.
 - [ ] [✓] `verify` vert ; recette : changer langue ⇒ notifications et widgets dans la nouvelle langue.
@@ -88,6 +93,7 @@
 - [ ] [S] URL audio verset durcie (absolue / `//` / relative) ; `translationFontSize` pur (§5.14) ; `translationText` pur.
 - [ ] [W] Éclatement de `quran_provider.dart` (723 l.) : `quran_providers.dart` (chapitres, sourate), `daily_verse_provider.dart`, `quran_search_notifier.dart`, `quran_reading_prefs_notifier.dart` ; `activeTabProvider` déplacé dans `app/`.
 - [ ] [UI] Découpage `quran_screen.dart` (928 l.) et `surah_screen.dart` (1326 l.) : `surah_list`, `juz_grid`, `quran_search_results`, `resume_reading_card` (libellé verset localisé — DEF-08), `verse_tile`, `verse_actions_sheet`, `surah_header`, `reading_position_tracker` ; `favorites_screen.dart` (traduction de la langue du favori — DEF-06).
+- [ ] [UI] Raffinement ADR 0004 : A− / A+ retirés de dessus les versets → action « Aa » (`textSize`) dans `AppTopBar` ouvrant un sheet ; bouton récitateur à icône de voix (`reciter`) ; notes `<sup>` retirées avec leur contenu dans `translationText` (verset du jour compris) ; « ayet » remplacé par `versesCount` ×3 ; `AppTopBar` sur Coran, sourate et Favoris.
 - [ ] [T] `DEF-06: favorite stores current-language translation`, validations §5.10, LRU §5.12, recherche hors ligne, URL audio (3 formes), `translationFontSize` (24→15, 16→10, 40→22).
 - [ ] [✓] `verify` vert ; recette : reprise de lecture, favoris en fr/en/tr, recherche hors ligne.
 
@@ -96,6 +102,7 @@
 - [ ] [DB] `QuranAudioCatalogRepository` (récitateurs, fichiers, URLs versets, caches de repli).
 - [ ] [W] `VerseAudioNotifier` et `FullSurahAudioNotifier` (éclatement de `full_surah_audio_provider.dart`, 1128 l.) ; exclusion mutuelle ; contrôles réclamés **uniquement au démarrage de la lecture** ; marque-page 3 s.
 - [ ] [UI] Découpage `quran_audio_screen.dart` (1165 l.) : `reciter_selector`, `resume_listening_card`, `surah_audio_list`, `full_surah_player_bar`.
+- [ ] [UI] Raffinement ADR 0004 : une action principale par ligne (lecture), statut de téléchargement en icône secondaire ; placeholder de recherche adapté aux sourates ; `AppTopBar.page`.
 - [ ] [T] `DEF-04: opening a surah does not steal media controls from full-surah playback`, marque-page (round-trip, bornes), auto-avance sautant les pistes indisponibles, exclusion mutuelle.
 - [ ] [✓] `verify` vert ; recette : écran verrouillé, contrôles notification dans les deux modes, bascule de mode.
 
@@ -104,6 +111,7 @@
 - [ ] [DB] `QuranDownloadRepository` (fichiers locaux, suppression, espace utilisé, canal natif) ; définition Wi-Fi unifiée = réseau non facturé (DEF-14).
 - [ ] [W] `DownloadQueueNotifier` : polling 700 ms **uniquement** si écran monté ou statut actif (DEF-15 inclus) ; téléchargement unitaire refusé si la file native traite la même sourate (`DOWNLOAD_CONFLICT`, DEF-14) et soumis à « Wi-Fi uniquement ».
 - [ ] [UI] Découpage `quran_downloads_screen.dart` (886 l.) : `downloads_header`, `queue_status_card`, `download_filters`, `downloadable_surah_tile`, `download_confirm_dialog`, `delete_all_dialog`.
+- [ ] [UI] Raffinement ADR 0004 : barre d'action toujours visible (télécharger désactivé sans sélection) ; `AppTopBar.page`.
 - [ ] [T] `DEF-14` (conflit + Wi-Fi unitaire), mapping des statuts natifs, `requiredStorage` (170 MiB), signature MP3, arrêt du polling à l'inactivité.
 - [ ] [✓] `verify` vert ; recette : lot en Wi-Fi, perte de Wi-Fi, pause/reprise depuis la notification, redémarrage pendant un lot.
 
@@ -113,6 +121,7 @@
 - [ ] [S] `dailyHadith(items, date)` pur (§5.9) ; recherche pure (texte / numéro).
 - [ ] [W] `HadithEditionNotifier` (`AsyncNotifier.family(lang, collection)`), sélection/recherche/police en `Notifier`.
 - [ ] [UI] Découpage `hadith_screen.dart` (1182 l.) et `hadith_detail_screen.dart` (565 l.) : `collection_chips`, `hadith_search_bar`, `resume_hadith_banner`, `hadith_list`, `hadith_card`, `hadith_actions_sheet`, `hadith_page`, `hadith_detail_actions` ; chaque page de `PageView` porte sa propre édition (DEF-05).
+- [ ] [UI] Raffinement ADR 0004 : textes de hadith alignés à gauche (liste, détail, Hub) ; `AppTopBar.page` sur la liste et le détail.
 - [ ] [T] `DEF-05: favorite toggle uses the page's own edition`, `DEF-16` (box lazy : aucune édition chargée au démarrage), `dailyHadith` (dayOfYear 344 au 2026-12-11), repli anglais (tr/qudsi), recherche.
 - [ ] [✓] `verify` vert ; recette : mémoire au démarrage avec 3 éditions en cache, favoris mixtes.
 
@@ -121,6 +130,7 @@
 - [ ] [W] `QiblaNotifier` (machine `03` §2.4, réinit au resume) ; `LocationRepository` réutilisé.
 - [ ] [UI] Découpage `qibla_screen.dart` (902 l.) : `qibla_compass` (CustomPainter), `qibla_status_badge`, `qibla_error_view`, `qibla_info_footer` ; taille du cadran `min(w, h) × 0,45` bornée.
 - [ ] [UI] `hub_screen.dart` (376 l.) découpé (`hub_tile`, `daily_hadith_card`) ; `calendar_screen.dart` (413 l.) découpé (`month_grid`, `day_cell`, `day_detail_sheet`) avec `calendarDataProvider` en `Provider`.
+- [ ] [UI] Raffinement ADR 0004 : écran d'explication avant la permission Qibla (`qiblaPermissionRationale`, `qiblaPermissionContinue` ×3) et badge d'état non interactif ; calendrier : aujourd'hui en cercle `accentNext`, vendredi en `accentPositive` gras, icônes Material dans `DayDetail` ; Hub en grille 2 colonnes ; `AppTopBar` sur les trois écrans.
 - [ ] [T] Qibla (İstanbul 151,6°, New York 58,5°, alignement 2,6° vs 11,6°), transitions Qibla (dont `NoSensor` terminal), grille calendrier (lundi en premier, jours sans données non cliquables).
 - [ ] [✓] `verify` vert ; recette boussole sur appareil réel.
 

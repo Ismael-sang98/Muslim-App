@@ -19,6 +19,7 @@ Suite de spécification **SpecForge** (profil *Full Enterprise*, mode *retro-spe
 | — | [adr/0001-stack-and-architecture.md](./adr/0001-stack-and-architecture.md) | Stack, architecture cible, proxy v1, secrets | Avant toute décision structurante |
 | — | [adr/0002-material-ui-migration-deferred.md](./adr/0002-material-ui-migration-deferred.md) | Report de la migration `material_ui`, analyseur | Avant de toucher `analysis_options.yaml` |
 | — | [adr/0003-light-theme-per-screen-rollout.md](./adr/0003-light-theme-per-screen-rollout.md) | Thème clair activé écran par écran (`LegacyScaffold` → `AppScaffold`) | Avant de migrer un écran ou de toucher au thème |
+| — | [adr/0004-ui-refinement-per-slice.md](./adr/0004-ui-refinement-per-slice.md) | Raffinement de l'interface intégré aux slices (ordre de l'Accueil, `AppTopBar`, placement des actions, couleur, mouvement) | Avant de migrer un écran |
 
 Gouvernance racine : [`AGENTS.md`](../AGENTS.md) (constitution), [`CLAUDE.md`](../CLAUDE.md), [`.cursorrules`](../.cursorrules), [`.env.example`](../.env.example).
 
