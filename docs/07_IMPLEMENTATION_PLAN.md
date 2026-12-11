@@ -4,6 +4,8 @@
 >
 > 🔒 **INV-12** : chaque slice préserve le comportement documenté dans `01_PRD.md`, sauf les défauts `DEF-xx` qu'elle corrige explicitement (chacun avec un test `DEF-xx: …`).
 >
+> 🌗 **ADR 0003** : chaque slice qui migre un écran remplace `LegacyScaffold` par `AppScaffold` (thème clair réel pour cet écran) et fait sa recette visuelle en clair et en sombre.
+>
 > Portée (ADR 0001 §5.3) : refactoring vers l'architecture cible, défauts de gravité **Haute/Moyenne**, suppression du code mort (DEF-20), vrai thème clair (DEF-23). Backlog hors roadmap : DEF-07, DEF-11, DEF-12, DEF-17, DEF-21.
 >
 > Légende des couches : **[V]** validation/DTO · **[DB]** persistance Hive · **[S]** service/domaine & transactions · **[T]** tests · **[W]** wiring providers/canaux · **[UI]** écrans/widgets · **[✓]** verify & acceptation.
@@ -37,13 +39,13 @@
 - [x] [✓] `verify` vert ; erreur volontaire en debug ⇒ journalisée, pas d'écran rouge en release (build profile).
 
 ## Slice 2 — Design system, thème clair & composants partagés
-- [ ] [S] `core/theme/app_colors.dart`, `app_palette.dart` (`ThemeExtension`), `app_typography.dart`, `app_spacing.dart` (espaces + rayons) selon `05` §1.
-- [ ] [UI] `app_theme.dart` : `ThemeData` sombre et **clair** reconstruits sur les tokens (DEF-23) ; suppression de la palette « GitHub ».
-- [ ] [UI] `BlobBackground` paramétré par thème (§1.4) ; `AppScaffold` remplace `GradientScaffold`.
-- [ ] [UI] `GlassCard` aux tokens ; nouveaux `PrimaryButton`, `SecondaryButton`, `SelectionSheet<T>`, `StatusBanner`, `EmptyState`, `ErrorState`, `LoadingSkeleton`, `OfflineBadge`, `FallbackBadge`, `SectionHeader`.
-- [ ] [UI] `app/app.dart`, `app/main_shell.dart`, `app/widgets/app_bottom_nav.dart` : `IndexedStack` **sans** `ValueKey` (transition par `AnimatedOpacity` des enfants ou suppression de l'animation) (DEF-10) ; Semantics + Tooltip localisés (`navHome`, `navQuran`, `navExplore`, `navSettings`) ; titre `MaterialApp` = « Muslim ».
-- [ ] [T] Tests : contraste des paires §1.2 (calcul WCAG dans un test pur), `AppBottomNav` (4 labels Semantics, sélection), `MainShell` conserve l'état d'un onglet (DEF-10 : position de scroll conservée après aller-retour).
-- [ ] [✓] `verify` vert ; recette visuelle clair/sombre sur les 4 onglets ; `app/` et `core/theme`, `core/widgets` ajoutés à `migrated_paths.txt`.
+- [x] [S] `core/theme/app_colors.dart`, `app_palette.dart` (`ThemeExtension`), `app_typography.dart`, `app_spacing.dart` (espaces + rayons) selon `05` §1.
+- [x] [UI] `app_theme.dart` : `ThemeData` sombre et **clair** reconstruits sur les tokens (DEF-23) ; suppression de la palette « GitHub ».
+- [x] [UI] `BlobBackground` paramétré par thème (§1.4) ; `AppScaffold` (écrans migrés) et `LegacyScaffold` + `LegacyDarkTheme` (écrans non migrés, rendus en sombre — ADR 0003) remplacent `GradientScaffold`.
+- [x] [UI] `GlassCard` aux tokens ; nouveaux `PrimaryButton`, `SecondaryButton`, `SelectionSheet<T>`, `StatusBanner`, `EmptyState`, `ErrorState`, `LoadingSkeleton`, `OfflineBadge`, `FallbackBadge`, `SectionHeader`.
+- [x] [UI] `app/app.dart`, `app/main_shell.dart`, `app/widgets/app_bottom_nav.dart` : `IndexedStack` **sans** `ValueKey` (transition par `AnimatedOpacity` des enfants ou suppression de l'animation) (DEF-10) ; Semantics + Tooltip localisés (`navHome`, `navQuran`, `navExplore`, `navSettings`) ; titre `MaterialApp` = « Muslim ».
+- [x] [T] Tests : contraste des paires §1.2 (calcul WCAG dans un test pur), `AppBottomNav` (4 labels Semantics, sélection), `MainShell` conserve l'état d'un onglet (DEF-10 : position de scroll conservée après aller-retour).
+- [x] [✓] `verify` vert ; recette visuelle clair/sombre du shell et des composants, 4 onglets sans régression dans les deux modes (ADR 0003) ; `app/` et `core/theme`, `core/widgets` ajoutés à `migrated_paths.txt`.
 
 ## Slice 3 — Horaires de prière (cœur)
 - [ ] [V] `features/prayer_times/domain/` : `PrayerKey` (enum), `DailyPrayerTimes`, `MonthlyPrayerSchedule`, `DataFreshness {fresh, aging, stale}` (DEF-13), `PrayerDataState` (sealed).

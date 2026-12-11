@@ -9,7 +9,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/localized_names.dart';
 import '../../core/widgets/blob_background.dart';
 import '../../core/widgets/glass_card.dart';
-import '../../core/widgets/gradient_scaffold.dart';
+import '../../core/widgets/legacy_dark_theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'calendar_provider.dart';
 import 'widgets/day_detail_sheet.dart';
@@ -51,7 +51,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final selectedMonth = _pageToMonth(_currentPage);
     final canPop = ModalRoute.of(context)?.canPop ?? false;
 
-    return GradientScaffold(
+    return LegacyScaffold(
       body: Stack(
         children: [
           const Positioned.fill(child: BlobBackground()),

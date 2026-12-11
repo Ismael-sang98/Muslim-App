@@ -1437,6 +1437,30 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu sure zaten indiriliyor.'**
   String get downloadAlreadyQueued;
+
+  /// No description provided for @navHome.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana sayfa'**
+  String get navHome;
+
+  /// No description provided for @navQuran.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an'**
+  String get navQuran;
+
+  /// No description provided for @navExplore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Keşfet'**
+  String get navExplore;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar'**
+  String get navSettings;
 }
 
 class _AppLocalizationsDelegate

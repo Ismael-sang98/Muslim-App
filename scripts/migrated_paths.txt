@@ -3,11 +3,11 @@
 # only apply to these until the final slice (docs/06_CODING_RULES.md §5).
 # Slice 1 — error model, logging, bootstrap, Hive robustness
 lib/main.dart
-lib/app/bootstrap.dart
-lib/app/error_handlers.dart
-lib/app/main_shell.dart
-lib/app/startup_error_app.dart
 lib/core/api/
 lib/core/log/
 lib/core/hive/hive_box_opener.dart
 lib/core/hive/hive_service.dart
+# Slice 2 — design system, shell (ADR 0003)
+lib/app/
+lib/core/theme/
+lib/core/widgets/

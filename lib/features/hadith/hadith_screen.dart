@@ -13,7 +13,7 @@ import '../../core/hive/hive_service.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/blob_background.dart';
-import '../../core/widgets/gradient_scaffold.dart';
+import '../../core/widgets/legacy_dark_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../settings/settings_provider.dart';
 import 'hadith_detail_screen.dart';
@@ -50,7 +50,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
     final showFavorites = ref.watch(hadithShowFavoritesProvider);
     final canPop = ModalRoute.of(context)?.canPop ?? false;
 
-    return GradientScaffold(
+    return LegacyScaffold(
       body: Stack(
         children: [
           const Positioned.fill(child: BlobBackground()),

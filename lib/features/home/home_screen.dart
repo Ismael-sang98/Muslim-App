@@ -11,7 +11,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/hijri_converter.dart';
 import '../../core/utils/localized_names.dart';
 import '../../core/notifications/notification_service.dart';
-import '../../core/widgets/gradient_scaffold.dart';
+import '../../core/widgets/legacy_dark_theme.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/blob_background.dart';
 import '../../core/widgets/home_widget_service.dart';
@@ -126,7 +126,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       }
     });
 
-    return GradientScaffold(
+    return LegacyScaffold(
       body: switch (prayerState) {
         PrayerDataLoading() => _buildShimmer(),
         PrayerDataError(:final message) => _buildError(context, message),

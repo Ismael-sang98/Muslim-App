@@ -746,4 +746,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloadAlreadyQueued => 'This surah is already being downloaded.';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navQuran => 'Quran';
+
+  @override
+  String get navExplore => 'Explore';
+
+  @override
+  String get navSettings => 'Settings';
 }

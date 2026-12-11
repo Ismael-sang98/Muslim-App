@@ -7,7 +7,7 @@ import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/blob_background.dart';
 import '../../core/widgets/glass_card.dart';
-import '../../core/widgets/gradient_scaffold.dart';
+import '../../core/widgets/legacy_dark_theme.dart';
 import '../../core/widgets/location_detect_button.dart';
 import '../../l10n/app_localizations.dart';
 import 'onboarding_provider.dart';
@@ -30,7 +30,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return GradientScaffold(
+    return LegacyScaffold(
       body: Stack(
         children: [
           const Positioned.fill(child: BlobBackground()),

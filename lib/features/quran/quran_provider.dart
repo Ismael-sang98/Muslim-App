@@ -12,8 +12,6 @@ import '../../core/utils/quran_cache_utils.dart';
 import '../settings/settings_provider.dart';
 
 // Global bottom-nav index — lets any screen switch tabs
-final activeTabProvider = StateProvider<int>((ref) => 0);
-
 // Quran translation language — unified with the app language (settings.langue).
 final selectedQuranLanguageProvider = Provider<String>(
   (ref) => ref.watch(settingsProvider).langue,

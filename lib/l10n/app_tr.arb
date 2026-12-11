@@ -407,5 +407,9 @@
   "errorDiyanetStructure": "Resmî kaynak değişti. Bir güncelleme gerekiyor.",
   "errorQuranUnavailable": "Çevrimiçi Kur'an içeriği bu sürümde kullanılamıyor.",
   "errorStorage": "Uygulama verileri okunamıyor.",
-  "downloadAlreadyQueued": "Bu sure zaten indiriliyor."
+  "downloadAlreadyQueued": "Bu sure zaten indiriliyor.",
+  "navHome": "Ana sayfa",
+  "navQuran": "Kur'an",
+  "navExplore": "Keşfet",
+  "navSettings": "Ayarlar"
 }

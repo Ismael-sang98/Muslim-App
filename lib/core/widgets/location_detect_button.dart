@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_typography.dart';
 import '../../features/onboarding/onboarding_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../services/location_city_service.dart';
@@ -78,10 +79,13 @@ class _LocationDetectButtonState extends ConsumerState<LocationDetectButton> {
     return GestureDetector(
       onTap: _run,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.space16,
+          vertical: AppSpacing.space12,
+        ),
         decoration: BoxDecoration(
           color: fg.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: fg.withValues(alpha: 0.30)),
         ),
         child: Row(
@@ -95,12 +99,11 @@ class _LocationDetectButtonState extends ConsumerState<LocationDetectButton> {
                 child: CircularProgressIndicator(strokeWidth: 2, color: fg),
               )
             else
-              Icon(Icons.my_location_rounded, size: 18, color: fg),
-            const SizedBox(width: 10),
+              Icon(Icons.my_location_rounded, size: AppIconSize.sm, color: fg),
+            const SizedBox(width: AppSpacing.space12),
             Text(
               _loading ? l10n.locating : l10n.useMyLocation,
-              style: GoogleFonts.poppins(
-                fontSize: 14,
+              style: AppTypography.body.copyWith(
                 fontWeight: FontWeight.w500,
                 color: fg,
               ),

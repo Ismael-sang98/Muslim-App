@@ -6,7 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/quran_colors.dart';
-import '../../core/widgets/gradient_scaffold.dart';
+import '../../core/widgets/legacy_dark_theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'full_surah_audio_provider.dart';
 import 'quran_error_message.dart';
@@ -285,7 +285,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen>
       }
     });
 
-    return GradientScaffold(
+    return LegacyScaffold(
       body: SafeArea(
         bottom: false,
         child: Column(

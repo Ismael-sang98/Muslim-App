@@ -1,76 +1,79 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
-/// Reusable frosted-glass (glassmorphism) surface: real backdrop blur + a
-/// low-opacity WHITE fill (no colour tint, so the blurred background stays
-/// clearly visible through it) + a thin luminous rim + a soft shadow.
+import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
+import '../theme/app_spacing.dart';
+
+/// Frosted-glass surface (docs/05_UI_UX_DESIGN.md §2): real backdrop blur, a
+/// fill and rim taken from [AppPalette], and the `shadowCard` elevation.
 ///
-/// Gold is never used as a fill here — only borders/text/icons carry the gold
-/// accent (passed via [borderColor]). Meant for fixed cards, never for the
-/// scrolling background; each instance is a separate GPU pass.
+/// Meant for fixed cards, never for scrolling backgrounds: each instance is a
+/// separate GPU pass.
 class GlassCard extends StatelessWidget {
+  const GlassCard({
+    super.key,
+    required this.child,
+    this.radius = AppRadius.xl,
+    this.blur = blurDefault,
+    this.padding,
+    this.borderColor,
+    this.fillOpacity,
+    this.shadow,
+  });
+
+  /// `glassBlurDefault` (§1.8).
+  static const double blurDefault = 18;
+
+  /// `glassBlurSubtle` (§1.8), e.g. the prayer list.
+  static const double blurSubtle = 10;
+
   final Widget child;
   final double radius;
   final double blur;
   final EdgeInsetsGeometry? padding;
 
-  /// Rim colour; defaults to a soft white edge. Pass gold for the hero.
+  /// Rim colour; defaults to the palette's `glassBorder`.
   final Color? borderColor;
 
-  /// White translucency of the frost fill (0.15–0.20 keeps real transparency).
-  final double fillOpacity;
+  /// White fill opacity override, kept for screens not migrated yet
+  /// (ADR 0003); `null` uses the palette's glass fill.
+  final double? fillOpacity;
 
+  /// Elevation override; defaults to the palette's `shadowCard`.
   final List<BoxShadow>? shadow;
-
-  const GlassCard({
-    super.key,
-    required this.child,
-    this.radius = 22,
-    this.blur = 18,
-    this.padding,
-    this.borderColor,
-    this.fillOpacity = 0.16,
-    this.shadow,
-  });
 
   @override
   Widget build(BuildContext context) {
-    final br = BorderRadius.circular(radius);
+    final palette = AppPalette.of(context);
+    final opacity = fillOpacity;
+    final fill = opacity == null
+        ? [palette.glassFill, palette.glassFillEnd]
+        : [
+            AppColors.white.withValues(alpha: opacity),
+            AppColors.white.withValues(alpha: opacity * 0.6),
+          ];
+    final shape = BorderRadius.circular(radius);
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: br,
-        boxShadow:
-            shadow ??
-            [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.20),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
-              ),
-            ],
+        borderRadius: shape,
+        boxShadow: shadow ?? palette.shadowCard,
       ),
       child: ClipRRect(
-        borderRadius: br,
+        borderRadius: shape,
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
           child: Container(
             padding: padding,
             decoration: BoxDecoration(
-              borderRadius: br,
-              // Pure white frost, slightly stronger at the top-left so the card
-              // reads as glass without hiding the green blobs behind it.
+              borderRadius: shape,
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: fillOpacity),
-                  Colors.white.withValues(alpha: fillOpacity * 0.6),
-                ],
+                colors: fill,
               ),
-              border: Border.all(
-                color: borderColor ?? Colors.white.withValues(alpha: 0.22),
-                width: 1,
-              ),
+              border: Border.all(color: borderColor ?? palette.glassBorder),
             ),
             child: child,
           ),

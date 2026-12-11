@@ -1,60 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/theme/app_motion.dart';
 import '../features/home/home_screen.dart';
 import '../features/hub/hub_screen.dart';
-import '../features/quran/quran_provider.dart';
 import '../features/quran/quran_screen.dart';
 import '../features/settings/settings_screen.dart';
+import 'app_tab.dart';
 import 'widgets/app_bottom_nav.dart';
+import 'widgets/fade_indexed_stack.dart';
 
-class MainShell extends ConsumerStatefulWidget {
+/// Root of the app once onboarding is done: the four tabs and the
+/// navigation bar.
+///
+/// Every tab stays mounted, so its state (scroll position, loaded data)
+/// survives a round trip (DEF-10). Switching only cross-fades opacity.
+class MainShell extends ConsumerWidget {
   const MainShell({super.key});
 
-  @override
-  ConsumerState<MainShell> createState() => _MainShellState();
-}
-
-class _MainShellState extends ConsumerState<MainShell> {
-  static const _screens = [
-    HomeScreen(),
-    QuranScreen(),
-    HubScreen(),
-    SettingsScreen(),
-  ];
-
-  static const _icons = [
-    Icons.home_rounded,
-    Icons.auto_stories,
-    Icons.menu_open,
-    Icons.settings_rounded,
-  ];
+  static const _screens = <AppTab, Widget>{
+    AppTab.home: HomeScreen(),
+    AppTab.quran: QuranScreen(),
+    AppTab.explore: HubScreen(),
+    AppTab.settings: SettingsScreen(),
+  };
 
   @override
-  Widget build(BuildContext context) {
-    final currentIndex = ref.watch(activeTabProvider);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final active = ref.watch(activeTabProvider);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBody: true,
-      body: AnimatedSwitcher(
-        duration: AppMotion.page,
-        reverseDuration: AppMotion.page,
-        switchInCurve: AppMotion.curve,
-        switchOutCurve: AppMotion.exitCurve,
-        transitionBuilder: (child, animation) =>
-            AppMotion.fadeScaleTransition(animation: animation, child: child),
-        child: IndexedStack(
-          key: ValueKey(currentIndex),
-          index: currentIndex,
-          children: _screens,
-        ),
+      body: FadeIndexedStack(
+        index: active.index,
+        children: [for (final tab in AppTab.values) _screens[tab]!],
       ),
       bottomNavigationBar: AppBottomNav(
-        currentIndex: currentIndex,
-        icons: _icons,
-        onTap: (i) => ref.read(activeTabProvider.notifier).state = i,
+        active: active,
+        onSelect: ref.read(activeTabProvider.notifier).select,
       ),
     );
   }

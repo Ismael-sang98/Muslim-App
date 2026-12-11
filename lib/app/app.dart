@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme/app_motion.dart';
 import '../core/theme/app_theme.dart';
+import '../core/theme/user_theme_scope.dart';
+import '../core/widgets/legacy_dark_theme.dart';
 import '../features/onboarding/onboarding_provider.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/settings/settings_provider.dart';
@@ -12,6 +14,9 @@ import 'main_shell.dart';
 class NamazVaktiApp extends ConsumerWidget {
   const NamazVaktiApp({super.key});
 
+  /// Brand name shown by the OS task switcher; not translated.
+  static const String _appName = 'Muslim';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
@@ -19,7 +24,7 @@ class NamazVaktiApp extends ConsumerWidget {
     final locale = ref.watch(appLocaleProvider);
 
     return MaterialApp(
-      title: 'Namaz Vakti',
+      title: _appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
@@ -29,6 +34,12 @@ class NamazVaktiApp extends ConsumerWidget {
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // Screens not migrated to the design tokens render dark whatever the
+      // mode; AppScaffold restores the user's theme (ADR 0003).
+      builder: (context, child) => UserThemeScope(
+        theme: Theme.of(context),
+        child: LegacyDarkTheme(child: child!),
+      ),
       home: onboardingDone ? const MainShell() : const OnboardingScreen(),
     );
   }

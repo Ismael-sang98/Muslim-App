@@ -758,4 +758,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get downloadAlreadyQueued =>
       'Cette sourate est déjà en cours de téléchargement.';
+
+  @override
+  String get navHome => 'Accueil';
+
+  @override
+  String get navQuran => 'Coran';
+
+  @override
+  String get navExplore => 'Découvrir';
+
+  @override
+  String get navSettings => 'Réglages';
 }

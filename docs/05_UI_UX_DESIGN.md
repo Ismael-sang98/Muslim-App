@@ -126,6 +126,7 @@ Exceptions autorisées aux littéraux : `Colors.transparent`, `Colors.black`/`Co
 
 | Composant | Spécification |
 | :--- | :--- |
+| `LegacyScaffold` / `LegacyDarkTheme` / `UserThemeScope` | Transitoires (ADR 0003) : le navigateur est rendu avec `AppTheme.darkTheme` quel que soit le mode, `AppScaffold` réapplique le thème de l'utilisateur aux écrans migrés ; supprimés à la slice finale. |
 | `AppScaffold` | Remplace `GradientScaffold` : `BlobBackground` + `SafeArea`, `extendBody: true`, padding bas `space96` quand affiché dans `MainShell`. |
 | `GlassCard` | Rayon `radiusXl`, blur `glassBlurDefault`, remplissage et bordure §1.2, ombre `shadowCard` ; paramètres optionnels `radius`, `blur`, `fillOpacity` limités aux tokens. |
 | `PrimaryButton` | Hauteur 56, rayon `radiusPill` (onboarding) ou `radiusMd` (formulaire), `buttonFilledBg/Fg`, texte `titleSmall` ; état désactivé opacité 0,4 ; état chargement : spinner 20 px. |
