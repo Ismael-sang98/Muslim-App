@@ -27,8 +27,8 @@
 | `backgroundBase` | `#0C2A19` | `#EEF5F0` |
 | `backgroundGradient` | `#1A3025 → #0A1510` (haut → bas) | `#F4FAF6 → #E3EFE7` |
 | `surface` (cartes opaques, sheets) | `#153624` | `#FFFFFF` |
-| `surfaceGlassFill` | blanc 16 % (dégradé → 9,6 %) | blanc 72 % (dégradé → 60 %) |
-| `surfaceGlassBorder` | blanc 22 % | `#0C2A19` à 8 % |
+| `surfaceGlassFill` | blanc 16 % (dégradé → 9,6 %) | `brandGreenLight` 16 % (dégradé → 7 %) — ADR 0005 §5 |
+| `surfaceGlassBorder` | blanc 22 % | `#0C2A19` à 12 % |
 | `textPrimary` | `#FFFFFF` (15,4:1) | `#1E1E1E` (15,0:1) |
 | `textSecondary` | blanc 70 % ≈ `#B6BFBA` (8,2:1) | `#5F6B66` (5,0:1) |
 | `textMuted` (≥ 14 px uniquement) | blanc 60 % ≈ `#9EAAA3` (6,4:1) | `#5F6B66` |
@@ -108,7 +108,7 @@ Marge horizontale d'écran : `space16`. Espace entre cartes : `space12`. Espacem
 | :--- | :--- |
 | `glassBlurDefault` | sigma 18 |
 | `glassBlurSubtle` | sigma 10 (liste des prières) |
-| `shadowCard` | noir 20 %, blur 24, offset (0, 10) — sombre ; noir 8 %, blur 20, offset (0, 6) — clair |
+| `shadowCard` | noir 20 %, blur 24, offset (0, 10) — sombre ; `#0C2A19` 6 %, blur 20, offset (0, 6) — clair (ADR 0005 §5) |
 | `shadowNav` | `#40000000`, blur 4, offset (0, −3) |
 | `glowQibla` | `brandGreen` alpha 0,15 ↔ 0,35, blur 40, spread 12, cycle `ambient` |
 Exceptions autorisées aux littéraux : `Colors.transparent`, `Colors.black`/`Colors.white` **avec** `withValues(alpha:)` dans `core/theme/` uniquement ; couleurs natives Kotlin/XML (widgets, notifications) qui recopient ces tokens : `#2EA85D`, `#FF9000`, `#124225`, `#0A2A18`, `#B3FFFFFF`.
@@ -133,7 +133,7 @@ Exceptions autorisées aux littéraux : `Colors.transparent`, `Colors.black`/`Co
 | `SecondaryButton` | Contour 1,5 px `textPrimary` 60 %, même géométrie. |
 | `SelectionSheet<T>` | Bottom sheet `DraggableScrollableSheet` (initial 0,75, min 0,5, max 0,95), fond `brandGreenDark` (les deux thèmes), coins `radius2xl`, champ de recherche (rayon `radiusMd`), liste filtrée insensible à la casse/diacritiques turcs. |
 | `PrayerRow` | Hauteur 56, rayon `radius2xl`, marge `space12 × space4` ; états `passed` (opacité `passedPrayerOpacity`), `current` (fond `accentNext` 85 %, texte `#0C2A19`), `next` (bordure 1,5 px `accentNext`), `upcoming`. |
-| `NextPrayerCard` | `overline` + nom (`titleLarge`, `accentNext`) + heure (`displayHero`) + compte à rebours (`countdown`, `accentNext`) + poignée `showAllPrayers` et chevron. Carte entière tactile (ADR 0005) : déplie les 6 `PrayerRow` dans la carte (taille + fondu décalé `AppMotion`, chevron 180°, instantané si `disableAnimations`) ; repliée à chaque lancement, état non persisté ; `Semantics(button, expanded)` libellé `showAllPrayers`/`hideAllPrayers`. |
+| `NextPrayerCard` | `overline` + nom (`titleLarge`, `accentNext`) + heure (`displayHero`) + compte à rebours (`countdown`, `accentNext`, `RollingDigits`) · `PrayerRow` de la prochaine prière épinglée (la prière en cours après Yatsı) · 5 autres lignes repliées · poignée `showAllPrayers`/`hideAllPrayers` + chevron en bas. Carte entière tactile (`PressableScale`) ; un contrôleur pilote la cascade (intervalles décalés) et le chevron ; repliée à chaque lancement, état non persisté ; `Semantics(button, expanded)`, lignes en nœuds distincts ; changement de prière en fondu + zoom (ADR 0005 §5). |
 | `SectionHeader` | Icône 18 px + `overline`, tous deux dans la couleur d'accent du thème (`accentPositive`), identique pour toutes les sections (ADR 0004) ; marge haute `space24`. |
 | `AppTopBar` | En-tête unique (ADR 0004). `AppTopBar.tab` : grand titre `headline` à gauche, sous-titre optionnel `bodySmall textSecondary`, actions à droite. `AppTopBar.page` : bouton retour (`tooltip` localisé), titre `title` à gauche, sous-titre optionnel, actions à droite (icônes 24 px, zone 48 × 48, `tooltip` localisé). Aucun titre en majuscules ni centré. |
 | `SettingsTile` / `ToggleTile` | Hauteur min 56, icône pastille 36 px rayon `radiusMd` (couleur par prière §1.3 autorisée sur la pastille uniquement), titre `body`, sous-titre `bodySmall textSecondary`, `Switch` thème (même couleur pour toutes les lignes). |

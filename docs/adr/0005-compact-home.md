@@ -43,3 +43,22 @@ La liste des 6 prières occupe aussi la moitié de l'écran, si bien que la Qibl
   - la ville au bord droit ;
   - les thèmes clair et sombre.
 - Rien ne change pour le tirer-pour-rafraîchir, les états `Loading`/`Error`, la bannière d'alarmes exactes et le fondu sous l'en-tête.
+
+## 5. Révision 1 (2026-12-12) — retours de l'utilisateur
+
+Constats sur la première version :
+
+- Repliée, la carte ne montrait aucune ligne de prière.
+- En thème clair, le fond blanc à 72 % des cartes cassait l'ambiance verte.
+
+Décisions :
+
+1. **Prochaine prière épinglée** : repliée, la carte affiche sous le compte à rebours la `PrayerRow` de la prochaine prière. Après Yatsı, la prochaine prière est l'İmsak du lendemain : c'est alors la prière en cours qui est épinglée, et l'İmsak passé du jour n'est jamais marqué « prochaine ». Au dépliage, les 5 autres lignes apparaissent en cascade dans l'ordre de lecture et se replient dans l'ordre inverse. Un seul contrôleur pilote la cascade et le chevron. La poignée est en bas de la carte.
+2. **Cartes en verre (thème clair)** : `surfaceGlassFill` devient un voile vert menthe (`brandGreenLight` 16 % → 7 %), avec une bordure `#0C2A19` à 12 %. L'ombre `shadowCard` claire passe du noir 8 % à `brandGreenDeep` 6 %, car elle transparaît sous le verre et grisait le voile. Cela s'applique à toutes les `GlassCard` du thème clair, pour la cohérence entre écrans.
+3. **Mouvement de l'Accueil** (toutes les durées viennent d'`AppMotion` ; tout devient instantané si `disableAnimations`) :
+   - entrée des sections : fondu + montée de `entranceRise` ;
+   - cartes tactiles : enfoncement `pressScale` sous le doigt (`PressableScale`) ;
+   - changement de prochaine prière : fondu + zoom du nom et de l'heure ;
+   - compte à rebours : seuls les chiffres qui changent défilent (`RollingDigits`, réduits plutôt que de déborder) ;
+   - statut d'une `PrayerRow` : couleur, bordure et opacité animées ;
+   - bannière d'alarmes exactes et `OfflineBadge` : apparition et disparition en douceur.
