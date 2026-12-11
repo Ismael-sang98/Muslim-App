@@ -22,7 +22,7 @@
 - [x] [T] Créer `test/helpers/` (builders, fake_clock, hive_test_env, mocks, pump_app) et `test/fixtures/` (dont `diyanet_v1_9541_2026-12-11.json` capturé depuis le proxy) ; `arb_parity_test.dart`.
 - [x] [T] Tests existants déplacés en miroir de `lib/` et toujours verts.
 - [x] [W] Commandes de build documentées : `flutter run --dart-define-from-file=env/prod.json`, `flutter build apk --release --dart-define-from-file=env/prod.json`.
-- [ ] [✓] `verify` vert en local **et** en CI ; un clone neuf compile sans aucun fichier secret.
+- [x] [✓] `verify` vert en local **et** en CI ; un clone neuf compile sans aucun fichier secret.
 **Acceptation** : `git clone` → `flutter pub get` → `./scripts/verify.sh` vert ; app lancée sans clé ⇒ Coran en ligne affiche l'état `QURAN_KEY_MISSING`, le reste fonctionne.
 
 ## Slice 1 — Modèle d'erreurs, bootstrap & robustesse Hive
