@@ -7,7 +7,8 @@ import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/utils/localized_names.dart';
+import '../../../../core/widgets/prayer_row.dart';
 import '../../../../core/widgets/pressable_scale.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/daily_prayer_times.dart';
@@ -29,9 +30,10 @@ class TodayPrayersExpanded extends Notifier<bool> {
 }
 
 /// Hero of the home screen: next prayer, its time and countdown, then the
-/// day's prayers with the next one pinned and the others folded (docs/05 §2
-/// `NextPrayerCard`, ADR 0005). The whole card is the tap target; one
-/// controller drives the cascade and the chevron so they never drift apart.
+/// prayer that follows it; unfolding swaps that line for the day's six
+/// prayers (docs/05 §2 `NextPrayerCard`, ADR 0005 §6). Transparent card with
+/// an outline only. The whole card is the tap target; one controller drives
+/// the swap, the cascade and the chevron so they never drift apart.
 class NextPrayerCard extends ConsumerStatefulWidget {
   const NextPrayerCard({
     super.key,
@@ -39,9 +41,13 @@ class NextPrayerCard extends ConsumerStatefulWidget {
     required this.today,
     required this.now,
     required this.current,
+    required this.following,
   });
 
   final NextPrayer next;
+
+  /// The marker after [next], shown while folded.
+  final NextPrayer? following;
   final DailyPrayerTimes? today;
   final DateTime now;
   final PrayerKey? current;
@@ -70,7 +76,7 @@ class _NextPrayerCardState extends ConsumerState<NextPrayerCard>
   }
 
   /// The next marker belongs to today's list only before Yatsı; afterwards
-  /// it is tomorrow's İmsak and the current prayer is pinned instead.
+  /// it is tomorrow's İmsak and no row of today is marked next.
   PrayerKey? get _nextToday {
     final day = widget.today?.day;
     final at = widget.next.scheduledAt;
@@ -90,19 +96,24 @@ class _NextPrayerCardState extends ConsumerState<NextPrayerCard>
       unawaited(open ? _reveal.forward() : _reveal.reverse());
     });
     final day = widget.today;
-    final nextToday = _nextToday;
+    final palette = AppPalette.of(context);
+    final shape = BorderRadius.circular(AppRadius.xl);
+    final following = widget.following;
     return PressableScale(
       child: Semantics(
         button: true,
         expanded: expanded,
         label: expanded ? l10n.hideAllPrayers : l10n.showAllPrayers,
-        child: GlassCard(
-          blur: GlassCard.blurSubtle,
-          padding: EdgeInsets.zero,
+        // Outline only: no fill, blur or shadow (ADR 0005 §6).
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: shape,
+            border: Border.all(color: palette.glassBorder),
+          ),
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
-              borderRadius: BorderRadius.circular(AppRadius.xl),
+              borderRadius: shape,
               onTap: ref.read(todayPrayersExpandedProvider.notifier).toggle,
               child: Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.space20),
@@ -111,13 +122,19 @@ class _NextPrayerCardState extends ConsumerState<NextPrayerCard>
                   children: [
                     NextPrayerHero(next: widget.next),
                     const SizedBox(height: AppSpacing.space12),
+                    if (following != null)
+                      _FollowingRow(
+                        following: following,
+                        now: widget.now,
+                        reveal: _reveal,
+                      ),
                     if (day != null)
                       TodayPrayersList(
                         today: day,
                         now: widget.now,
                         current: widget.current,
-                        next: nextToday,
-                        pinned: nextToday ?? widget.current,
+                        next: _nextToday,
+                        pinned: null,
                         reveal: _reveal,
                       ),
                     _Handle(expanded: expanded, turn: _reveal),
@@ -176,6 +193,54 @@ class _Handle extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The prayer after the next one, in the neutral `upcoming` style (orange
+/// stays for the next prayer). It folds away as the full list unfolds.
+class _FollowingRow extends StatelessWidget {
+  const _FollowingRow({
+    required this.following,
+    required this.now,
+    required this.reveal,
+  });
+
+  final NextPrayer following;
+  final DateTime now;
+  final Animation<double> reveal;
+
+  /// Leaves during the first part of the unfolding, before the cascade.
+  static final Animatable<double> _leave = CurveTween(
+    curve: const Interval(0, 0.4, curve: AppMotion.curve),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final at = following.scheduledAt;
+    final sameDay =
+        at.year == now.year && at.month == now.month && at.day == now.day;
+    final name = prayerName(l10n, following.key.id);
+    final stay = ReverseAnimation(reveal.drive(_leave));
+    return AnimatedBuilder(
+      animation: reveal,
+      // Its own node, not merged into the card's button label.
+      builder: (_, child) => ExcludeSemantics(
+        excluding: reveal.value == 1,
+        child: Semantics(container: true, child: child),
+      ),
+      child: SizeTransition(
+        sizeFactor: stay,
+        axisAlignment: -1,
+        child: FadeTransition(
+          opacity: stay,
+          child: PrayerRow(
+            name: sameDay ? name : l10n.prayerTomorrow(name),
+            time: following.time,
+          ),
         ),
       ),
     );

@@ -252,5 +252,6 @@
   "navSettings": "Settings",
   "showAllPrayers": "All prayer times",
   "hideAllPrayers": "Hide prayer times",
+  "prayerTomorrow": "{prayer} · Tomorrow",
   "countdownSemantics": "{prayer} in {hours} h {minutes} min"
 }

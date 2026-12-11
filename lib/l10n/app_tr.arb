@@ -435,6 +435,15 @@
   "navSettings": "Ayarlar",
   "showAllPrayers": "Tüm vakitler",
   "hideAllPrayers": "Vakitleri gizle",
+  "prayerTomorrow": "{prayer} · Yarın",
+  "@prayerTomorrow": {
+    "description": "Name of a prayer that falls on the next day.",
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
   "countdownSemantics": "{prayer} vaktine {hours} sa {minutes} dk",
   "@countdownSemantics": {
     "description": "Screen-reader label of the next-prayer countdown, updated once a minute.",

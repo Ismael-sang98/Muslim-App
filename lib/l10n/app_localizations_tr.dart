@@ -767,6 +767,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get hideAllPrayers => 'Vakitleri gizle';
 
   @override
+  String prayerTomorrow(String prayer) {
+    return '$prayer · Yarın';
+  }
+
+  @override
   String countdownSemantics(String prayer, int hours, int minutes) {
     return '$prayer vaktine $hours sa $minutes dk';
   }

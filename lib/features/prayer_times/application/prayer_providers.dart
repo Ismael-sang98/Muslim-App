@@ -37,6 +37,18 @@ final nextPrayerProvider = Provider.family<NextPrayer?, String>((
   return nextPrayer(state.schedule.days, ref.watch(currentTimeProvider));
 });
 
+/// The marker right after the next one (ADR 0005 §6), possibly tomorrow's;
+/// `null` when the cached range ends before it.
+final followingPrayerProvider = Provider.family<NextPrayer?, String>((
+  ref,
+  districtId,
+) {
+  final next = ref.watch(nextPrayerProvider(districtId));
+  final state = ref.watch(prayerDataProvider(districtId));
+  if (next == null || state is! PrayerDataLoaded) return null;
+  return nextPrayer(state.schedule.days, next.scheduledAt);
+});
+
 /// docs/01 §5.6 current marker, or `null` before imsak.
 final currentPrayerProvider = Provider.family<PrayerKey?, String>((
   ref,

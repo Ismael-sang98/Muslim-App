@@ -247,4 +247,19 @@ void main() {
       expect(repository.fetchCount, 0);
     },
   );
+
+  test('followingPrayerProvider: the marker after the next, '
+      'crossing midnight (ADR 0005 §6)', () async {
+    repository.cache['2026-12'] = _month('2026-12', referenceNow, from: 11);
+    await start();
+    final following = container.read(followingPrayerProvider('9541'))!;
+    expect(following.key.id, 'ikindi');
+    expect(following.time, '15:23');
+
+    clock.instant = DateTime(2026, 12, 11, 18, 0);
+    container.read(currentTimeProvider.notifier).refresh();
+    final late = container.read(followingPrayerProvider('9541'))!;
+    expect(late.key.id, 'imsak');
+    expect(late.scheduledAt.day, 12);
+  });
 }

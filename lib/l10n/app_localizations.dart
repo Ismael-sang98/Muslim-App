@@ -1468,6 +1468,12 @@ abstract class AppLocalizations {
   /// **'Vakitleri gizle'**
   String get hideAllPrayers;
 
+  /// Name of a prayer that falls on the next day.
+  ///
+  /// In tr, this message translates to:
+  /// **'{prayer} · Yarın'**
+  String prayerTomorrow(String prayer);
+
   /// Screen-reader label of the next-prayer countdown, updated once a minute.
   ///
   /// In tr, this message translates to:

@@ -80,7 +80,7 @@ void main() {
   for (final MapEntry(key: name, value: themeOf) in themes.entries) {
     group('$name theme', () {
       testWidgets('ADR 0005 order: next prayer card, Qibla, verse; '
-          'next prayer pinned, the rest folded', (tester) async {
+          'the prayer after the next shown, the rest folded', (tester) async {
         tester.view.physicalSize = const Size(1080, 4000);
         addTearDown(tester.view.reset);
         await pumpBody(tester, _loaded(), theme: themeOf());
@@ -93,10 +93,12 @@ void main() {
         expect(next, lessThan(handle));
         expect(handle, lessThan(qibla));
         expect(qibla, lessThan(verse));
-        // Folded: only the next prayer's row is visible.
+        // Folded: no repeat of the hero — the prayer after Dhuhr shows.
         final visible = find.byType(PrayerRow).hitTestable();
         expect(visible, findsOneWidget);
-        expect(tester.widget<PrayerRow>(visible).name, 'Dhuhr');
+        final row = tester.widget<PrayerRow>(visible);
+        expect(row.name, 'Asr');
+        expect(row.status, PrayerRowStatus.upcoming);
         await unmount(tester);
       });
 
@@ -146,7 +148,7 @@ void main() {
     });
   }
 
-  testWidgets('after Yatsı the current prayer is pinned, never a passed '
+  testWidgets('after Yatsı the folded line is tomorrow\'s Sunrise, and no '
       'İmsak marked next', (tester) async {
     await pumpBody(
       tester,
@@ -157,8 +159,8 @@ void main() {
     final visible = find.byType(PrayerRow).hitTestable();
     expect(visible, findsOneWidget);
     final row = tester.widget<PrayerRow>(visible);
-    expect(row.name, 'Isha');
-    expect(row.status, PrayerRowStatus.current);
+    expect(row.name, 'Sunrise · Tomorrow');
+    expect(row.status, PrayerRowStatus.upcoming);
     final rows = tester.widgetList<PrayerRow>(find.byType(PrayerRow));
     expect(rows.where((r) => r.status == PrayerRowStatus.next), isEmpty);
     await unmount(tester);

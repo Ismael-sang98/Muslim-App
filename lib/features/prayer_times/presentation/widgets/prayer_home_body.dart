@@ -73,7 +73,13 @@ class _HomeContent extends ConsumerWidget {
     final current = ref.watch(currentPrayerProvider(districtId));
     final sections = <Widget>[
       if (next != null)
-        NextPrayerCard(next: next, today: today, now: now, current: current)
+        NextPrayerCard(
+          next: next,
+          today: today,
+          now: now,
+          current: current,
+          following: ref.watch(followingPrayerProvider(districtId)),
+        )
       // No next marker published yet (end of the cached range): the day's
       // prayers stay visible without the hero.
       else if (today != null)

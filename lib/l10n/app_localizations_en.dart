@@ -763,6 +763,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hideAllPrayers => 'Hide prayer times';
 
   @override
+  String prayerTomorrow(String prayer) {
+    return '$prayer · Tomorrow';
+  }
+
+  @override
   String countdownSemantics(String prayer, int hours, int minutes) {
     return '$prayer in $hours h $minutes min';
   }
