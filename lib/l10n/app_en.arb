@@ -105,7 +105,6 @@
   "langFrench": "Français",
   "searchHint": "Search...",
   "continueButton": "Continue",
-  "otherPrayers": "Other prayers",
   "badgeStale": "Old",
   "badgeOffline": "Offline",
   "exactAlarmsDisabled": "Exact notifications disabled — Tap to enable",
@@ -250,5 +249,7 @@
   "navHome": "Home",
   "navQuran": "Quran",
   "navExplore": "Explore",
-  "navSettings": "Settings"
+  "navSettings": "Settings",
+  "todayPrayers": "Today's prayers",
+  "countdownSemantics": "{prayer} in {hours} h {minutes} min"
 }

@@ -11,3 +11,6 @@ lib/core/hive/hive_service.dart
 lib/app/
 lib/core/theme/
 lib/core/widgets/
+# Slice 3 — prayer times core (ADR 0004 home refinement)
+lib/features/prayer_times/
+lib/core/time/

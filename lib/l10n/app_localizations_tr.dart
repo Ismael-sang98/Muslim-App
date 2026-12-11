@@ -263,9 +263,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get continueButton => 'Devam';
 
   @override
-  String get otherPrayers => 'Diğer vakitler';
-
-  @override
   String get badgeStale => 'Eski';
 
   @override
@@ -762,4 +759,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get navSettings => 'Ayarlar';
+
+  @override
+  String get todayPrayers => 'Günün vakitleri';
+
+  @override
+  String countdownSemantics(String prayer, int hours, int minutes) {
+    return '$prayer vaktine $hours sa $minutes dk';
+  }
 }

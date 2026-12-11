@@ -586,12 +586,6 @@ abstract class AppLocalizations {
   /// **'Devam'**
   String get continueButton;
 
-  /// No description provided for @otherPrayers.
-  ///
-  /// In tr, this message translates to:
-  /// **'Diğer vakitler'**
-  String get otherPrayers;
-
   /// No description provided for @badgeStale.
   ///
   /// In tr, this message translates to:
@@ -1461,6 +1455,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Ayarlar'**
   String get navSettings;
+
+  /// No description provided for @todayPrayers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günün vakitleri'**
+  String get todayPrayers;
+
+  /// Screen-reader label of the next-prayer countdown, updated once a minute.
+  ///
+  /// In tr, this message translates to:
+  /// **'{prayer} vaktine {hours} sa {minutes} dk'**
+  String countdownSemantics(String prayer, int hours, int minutes);
 }
 
 class _AppLocalizationsDelegate

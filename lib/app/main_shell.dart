@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../features/home/home_screen.dart';
+import '../features/prayer_times/presentation/screens/prayer_home_screen.dart';
 import '../features/hub/hub_screen.dart';
 import '../features/quran/quran_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -18,7 +18,7 @@ class MainShell extends ConsumerWidget {
   const MainShell({super.key});
 
   static const _screens = <AppTab, Widget>{
-    AppTab.home: HomeScreen(),
+    AppTab.home: PrayerHomeScreen(),
     AppTab.quran: QuranScreen(),
     AppTab.explore: HubScreen(),
     AppTab.settings: SettingsScreen(),

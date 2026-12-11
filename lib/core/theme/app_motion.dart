@@ -23,6 +23,11 @@ class AppMotion {
     reverseDuration: fast,
   );
 
+  /// [duration], or zero when the user turned animations off (A11Y-07,
+  /// docs/05_UI_UX_DESIGN.md §1.9).
+  static Duration of(BuildContext context, Duration duration) =>
+      MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
+
   static Duration stagger(
     int index, {
     int stepMilliseconds = 45,

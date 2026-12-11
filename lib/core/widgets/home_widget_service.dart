@@ -4,7 +4,8 @@ import 'package:home_widget/home_widget.dart';
 import '../hive/hive_service.dart';
 import '../hive/models/horaires_jour_model.dart';
 import '../hive/models/prayer_cache_model.dart';
-import '../utils/prayer_schedule_validator.dart';
+import '../../features/prayer_times/data/prayer_times_mapper.dart';
+import '../../features/prayer_times/domain/prayer_schedule_rules.dart';
 
 /// One prayer row pushed to the widgets.
 typedef WidgetPrayer = ({String key, String name, String time});
@@ -32,9 +33,10 @@ class HomeWidgetService {
       final byDate = <String, HorairesJourModel>{};
       for (final cache in HiveService.getCachesForCity(cityId)) {
         if (cache.moisAnnee.compareTo(currentMonth) < 0 ||
-            !isPrayerScheduleValidForMonth(
-              cache.horairesMensuels,
+            !isScheduleValidForMonth(
+              cache.horairesMensuels.map(dailyTimesFromModel).toList(),
               cache.moisAnnee,
+              referenceDate: DateTime.now(),
             )) {
           continue;
         }

@@ -105,7 +105,6 @@
   "langFrench": "Français",
   "searchHint": "Rechercher...",
   "continueButton": "Continuer",
-  "otherPrayers": "Autres prières",
   "badgeStale": "Ancien",
   "badgeOffline": "Hors ligne",
   "exactAlarmsDisabled": "Notifications exactes désactivées — Appuyez pour activer",
@@ -250,5 +249,7 @@
   "navHome": "Accueil",
   "navQuran": "Coran",
   "navExplore": "Découvrir",
-  "navSettings": "Réglages"
+  "navSettings": "Réglages",
+  "todayPrayers": "Prières du jour",
+  "countdownSemantics": "{prayer} dans {hours} h {minutes} min"
 }

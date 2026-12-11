@@ -5,7 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../home/home_provider.dart';
+import '../../prayer_times/application/legacy_prayer_bridge.dart';
+import '../../prayer_times/application/prayer_providers.dart';
+import '../../prayer_times/domain/prayer_data_state.dart';
 import '../settings_provider.dart';
 
 class NotificationToggleTile extends ConsumerWidget {

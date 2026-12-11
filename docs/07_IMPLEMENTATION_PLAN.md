@@ -50,14 +50,14 @@
 - [x] [✓] `verify` vert ; recette visuelle clair/sombre du shell et des composants, 4 onglets sans régression dans les deux modes (ADR 0003) ; `app/` et `core/theme`, `core/widgets` ajoutés à `migrated_paths.txt`.
 
 ## Slice 3 — Horaires de prière (cœur)
-- [ ] [V] `features/prayer_times/domain/` : `PrayerKey` (enum), `DailyPrayerTimes`, `MonthlyPrayerSchedule`, `DataFreshness {fresh, aging, stale}` (DEF-13), `PrayerDataState` (sealed).
-- [ ] [S] Fonctions pures : `nextPrayer(schedule, now)`, `currentPrayer(...)`, `countdown(...)`, `freshness(cachedAt, now)`, `parseDiyanetDate`, `scheduleForMonth`, `completeSchedulesByMonth`, `isScheduleValidForMonth` (déplacées depuis `core/utils` + modèle).
-- [ ] [DB] `PrayerTimesRepository` (TX-01, `readCachedMonth`, `readCachedMonthsFrom`, `fetchAndCache`) au-dessus de `prayer_cache` et du proxy (`AppEnv.prayerApiBaseUrl`).
-- [ ] [W] `PrayerDataNotifier` (`AsyncNotifier.family` par district) : cache-first, single-flight (TX-02), retry 5 min, reconnexion, changement de mois via `clockProvider` ; `nextPrayerProvider`, `currentPrayerProvider`.
-- [ ] [UI] `PrayerHome` découpé (≤ 300 lignes/fichier) : `prayer_home_screen.dart`, `home_header.dart`, `next_prayer_card.dart`, `qibla_entry_button.dart`, `daily_verse_card.dart`, `prayer_list_panel.dart`, `exact_alarm_banner.dart` ; `OfflineBadge` branché sur `DataFreshness`.
-- [ ] [UI] Raffinement ADR 0004 : ordre prochaine prière → « Prières du jour » (`todayPrayers` ×3) → Qibla → verset du jour ; fondu sous l'en-tête fixe ; animations de l'Accueil sur `AppMotion` + `disableAnimations`.
-- [ ] [T] Tous les exemples PRD §5.3, §5.4, §5.6 ; fixture réelle 403 lignes ⇒ mois persistés attendus ; transitions `03` §2.1 (dont interdites) ; repository avec Hive temporaire + `MockDio`.
-- [ ] [✓] `verify` vert ; recette : mode avion, pull-to-refresh, passage de minuit.
+- [x] [V] `features/prayer_times/domain/` : `PrayerKey` (enum), `DailyPrayerTimes`, `MonthlyPrayerSchedule`, `DataFreshness {fresh, aging, stale}` (DEF-13), `PrayerDataState` (sealed).
+- [x] [S] Fonctions pures : `nextPrayer(schedule, now)`, `currentPrayer(...)`, `countdown(...)`, `freshness(cachedAt, now)`, `parseDiyanetDate`, `scheduleForMonth`, `completeSchedulesByMonth`, `isScheduleValidForMonth` (déplacées depuis `core/utils` + modèle).
+- [x] [DB] `PrayerTimesRepository` (TX-01, `readCachedMonth`, `readCachedMonthsFrom`, `fetchAndCache`) au-dessus de `prayer_cache` et du proxy (`AppEnv.prayerApiBaseUrl`).
+- [x] [W] `PrayerDataNotifier` (`Notifier.family` par district — l'état scellé `PrayerDataState` porte déjà le chargement, cf. 03 §2.1) : cache-first, single-flight (TX-02), retry 5 min, reconnexion, changement de mois via `clockProvider` ; `nextPrayerProvider`, `currentPrayerProvider`.
+- [x] [UI] `PrayerHome` découpé (≤ 300 lignes/fichier) : `prayer_home_screen.dart`, `home_header.dart`, `next_prayer_card.dart`, `qibla_entry_button.dart`, `daily_verse_card.dart`, `prayer_list_panel.dart`, `exact_alarm_banner.dart` ; `OfflineBadge` branché sur `DataFreshness`.
+- [x] [UI] Raffinement ADR 0004 : ordre prochaine prière → « Prières du jour » (`todayPrayers` ×3) → Qibla → verset du jour ; fondu sous l'en-tête fixe ; animations de l'Accueil sur `AppMotion` + `disableAnimations`.
+- [x] [T] Tous les exemples PRD §5.3, §5.4, §5.6 ; fixture réelle 403 lignes ⇒ mois persistés attendus ; transitions `03` §2.1 (dont interdites) ; repository avec Hive temporaire + `MockDio`.
+- [x] [✓] `verify` vert ; recette : mode avion, pull-to-refresh (émulateur, clair/sombre) ; passage de minuit et de mois couverts par tests (`clockProvider`).
 
 ## Slice 4 — Notifications, notification persistante & widgets
 - [ ] [S] `core/notifications/notification_plan.dart` (pur) : `buildNotificationPlan(schedules, settings, now, l10n)` → liste d'entrées `(id, at, title, body, kind)` sur 30 jours, IDs §5.1 (DEF-02 via `readCachedMonthsFrom`).

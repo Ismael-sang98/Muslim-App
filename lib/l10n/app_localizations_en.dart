@@ -263,9 +263,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueButton => 'Continue';
 
   @override
-  String get otherPrayers => 'Other prayers';
-
-  @override
   String get badgeStale => 'Old';
 
   @override
@@ -758,4 +755,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navSettings => 'Settings';
+
+  @override
+  String get todayPrayers => 'Today\'s prayers';
+
+  @override
+  String countdownSemantics(String prayer, int hours, int minutes) {
+    return '$prayer in $hours h $minutes min';
+  }
 }
