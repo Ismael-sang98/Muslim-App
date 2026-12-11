@@ -62,3 +62,16 @@ Décisions :
    - compte à rebours : seuls les chiffres qui changent défilent (`RollingDigits`, réduits plutôt que de déborder) ;
    - statut d'une `PrayerRow` : couleur, bordure et opacité animées ;
    - bannière d'alarmes exactes et `OfflineBadge` : apparition et disparition en douceur.
+
+## 6. Révision 2 (2026-12-12) — pas de répétition, carte transparente
+
+Constats sur la révision 1 :
+
+- La ligne épinglée répétait en petit la prière déjà affichée en grand.
+- La carte des heures gardait un fond clair qui cassait le fond vert.
+
+Décisions (elles remplacent §5.1) :
+
+1. **Repliée**, la carte affiche sous le compte à rebours la prière **qui suit** la prochaine, prise sur la vraie chronologie (`nextPrayer(days, next.scheduledAt)`). Exemples : İmsak en grand → Güneş ; Yatsı en grand → İmsak du lendemain. Cette ligne a le statut `upcoming`, sans bordure : l'orange reste réservé à la prochaine prière. Quand elle tombe le lendemain, son nom est suffixé « Yarın / Tomorrow / Demain » (clé `prayerTomorrow`).
+2. **Dépliée** : la ligne « suivante » se replie et s'efface, et les 6 prières du jour apparaissent en cascade avec leurs statuts habituels (la prochaine garde sa bordure).
+3. **Carte des heures transparente** : aucun remplissage, aucun flou, aucune ombre ; seul reste un contour fin `surfaceGlassBorder`, qui signale la zone tactile. L'enfoncement et l'ondulation au toucher sont conservés. Les cartes Qibla et Verset gardent le verre.

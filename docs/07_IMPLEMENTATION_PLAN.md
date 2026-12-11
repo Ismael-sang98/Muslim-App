@@ -58,6 +58,7 @@
 - [x] [UI] Raffinement ADR 0004 : ordre prochaine prière → « Prières du jour » (`todayPrayers` ×3) → Qibla → verset du jour ; fondu sous l'en-tête fixe ; animations de l'Accueil sur `AppMotion` + `disableAnimations`.
 - [x] [UI] Accueil compact ADR 0005 : ville alignée à droite ; liste des 6 prières repliée dans `NextPrayerCard` (carte entière tactile, `showAllPrayers`/`hideAllPrayers` ×3, `todayPrayers` retirée) ; tests repli/dépliage clair/sombre.
 - [x] [UI] Révision ADR 0005 §5 : prochaine prière épinglée, cascade au dépliage, verre vert en thème clair, mouvement de l'Accueil (`PressableScale`, `RollingDigits`, entrées, changement de prière).
+- [x] [UI] Révision ADR 0005 §6 : repliée, ligne de la prière qui suit la prochaine (`prayerTomorrow` ×3 si lendemain) ; carte des heures transparente (contour seul).
 - [x] [T] Tous les exemples PRD §5.3, §5.4, §5.6 ; fixture réelle 403 lignes ⇒ mois persistés attendus ; transitions `03` §2.1 (dont interdites) ; repository avec Hive temporaire + `MockDio`.
 - [x] [✓] `verify` vert ; recette : mode avion, pull-to-refresh (émulateur, clair/sombre) ; passage de minuit et de mois couverts par tests (`clockProvider`).
 
