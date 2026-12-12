@@ -171,8 +171,8 @@
 - [x] [W] Passer chaque ligne de `PROD_CONFIG.md` à ✅ (ou justification) ; mettre à jour `CLAUDE.md`, `AGENTS.md`, `README.md` (build avec `--dart-define-from-file`). *Audit 2026-12-12 : correctifs STO-04 (`.part` orphelins), SEC-11 (URL audio en https), PERF-04 (compte à rebours suspendu hors écran) ; lignes ⏳ = étapes release (APK signé, recette, publication).*
 - [x] [UI] Retrait de `LegacyScaffold`/`LegacyDarkTheme`/`UserThemeScope` (ADR 0003 §5) : onboarding et dialogues au thème de l'utilisateur, après aperçu validé. *Aperçu validé le 2026-12-13 ; correctif : étape de chargement centrée.*
 - [x] [UI] Recette complète `08` §6 sur appareil physique (mise à jour par-dessus 2.7.2). *Pixel 2026-12-13 ; correctifs ADR 0008 et DEF-24.*
-- [ ] [W] Bump de version (`2.8.0+2`) *(fait)*, APK release signé, publication GitHub Release (asset `.apk` pour `AppUpdateRepository`).
-- [ ] [✓] `verify` vert ; 0 fichier > 300 lignes ; 0 issue d'analyse ; release publiée.
+- [x] [W] Bump de version (`2.8.0+2`) *(fait)*, APK release signé, publication GitHub Release (asset `.apk` pour `AppUpdateRepository`). *v2.8.0 publiée le 2026-12-13.*
+- [x] [✓] `verify` vert ; 0 fichier > 300 lignes ; 0 issue d'analyse ; release publiée.
 
 ---
 

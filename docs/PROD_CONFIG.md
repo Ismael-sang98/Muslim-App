@@ -55,7 +55,7 @@
 | INT-03 | Quota Vercel / rate-limit | 429 en pic (ex. Ramadan) | Cache CDN `s-maxage=86400` actif ; vérifier les en-têtes `Cache-Control` | ✅ 2026-12-13 : second appel `x-vercel-cache: HIT` (Vercel consomme `s-maxage` et ne renvoie que `public` au client) |
 | INT-04 | quran.com | Clé révoquée | Test manuel des 8 endpoints Q1–Q8 avec la clé de production | ✅ recette 2026-12-13 : texte + traduction d'une sourate, verset du jour, audio de sourate téléchargé ; liste exhaustive Q1–Q8 non rejouée |
 | INT-05 | jsDelivr hadith-api@1 | Version majeure changée | URL épinglée `@1` ; 1 édition par langue testée | ✅ `hadith-api@1` |
-| INT-06 | GitHub Releases | Dialogue de mise à jour cassé | Release contient un asset `.apk` ; `tag_name` = `v<major.minor.patch>` sans suffixe | ⏳ à la publication |
+| INT-06 | GitHub Releases | Dialogue de mise à jour cassé | Release contient un asset `.apk` ; `tag_name` = `v<major.minor.patch>` sans suffixe | ✅ `releases/latest` ⇒ `v2.8.0`, asset `Muslim.V2.8.0.apk` |
 | INT-07 | Erreurs non capturées | Crash silencieux | `FlutterError.onError` + `PlatformDispatcher.onError` installés (DEF-18) ; aucune télémétrie tierce (choix vie privée) | ✅ `lib/app/error_handlers.dart` |
 
 ## 5. Performance & durcissement du binaire
@@ -75,10 +75,10 @@
 | ID | Étape | Action obligatoire | Statut |
 | :--- | :--- | :--- | :---: |
 | DEP-01 | Version | `pubspec.yaml` `version: X.Y.Z+N` incrémentée ; `N` strictement croissant (sinon Android refuse la mise à jour). Avec `--split-per-abi`, l'APK arm64 a le `versionCode` 2000 + N : il doit dépasser celui de la release précédente (`aapt2 dump badging`) | ✅ `2.8.0+2` ⇒ `versionCode` 2002 en `--split-per-abi` (arm64 = 2000 + N) > 2001 de la v2.7.2 |
-| DEP-02 | Porte qualité | `./scripts/verify.sh` vert + CI verte sur le commit taggé | ✅ `verify.sh` local ; CI au push |
+| DEP-02 | Porte qualité | `./scripts/verify.sh` vert + CI verte sur le commit taggé | ✅ `verify.sh` local ; CI verte sur la PR #1 et sur le push du commit fusionné |
 | DEP-03 | Build | `flutter clean` puis `flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json` ; publier **uniquement** `app-arm64-v8a-release.apk` (renommé `Muslim.VX.Y.Z.apk`) | ✅ 2026-12-13 : `flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json` après `flutter clean` ; APK arm64 SHA-256 `4c5d5fac…270d` (build final après ADR 0008 et DEF-24) |
 | DEP-04 | Recette | `08_TESTING_STRATEGY.md` §6 complète sur l'APK release | ✅ 2026-12-13 sur le Pixel : mise à jour 2.7.2, mode avion (accueil, sourate en cache, audio téléchargé), clair/sombre, tr/en/fr, widgets, notification. Défauts trouvés et corrigés avant publication : progression des hadiths (ADR 0008), rafraîchissement des widgets (DEF-24) |
-| DEP-05 | Tag & release | `git tag vX.Y.Z` ; GitHub Release avec notes (tr/en/fr) et asset `.apk` (+ SHA-256 dans les notes) | ⏳ avec accord explicite |
+| DEP-05 | Tag & release | `git tag vX.Y.Z` ; GitHub Release avec notes (tr/en/fr) et asset `.apk` (+ SHA-256 dans les notes) | ✅ 2026-12-13 : tag `v2.8.0` sur `b60ebe8` (fusion PR #1, CI verte) ; GitHub Release « Version 2.8.0 », notes tr/en/fr + SHA-256, asset unique `Muslim.V2.8.0.apk` (SHA-256 du téléchargement vérifié) |
 | DEP-06 | Rollback | Rétrograder la version est **impossible** par mise à jour (versionCode). Procédure : publier `X.Y.(Z+1)` avec correctif ; conserver l'APK et les symboles de chaque release | ✅ procédure documentée |
 | DEP-07 | Proxy | Aucun déploiement proxy requis par cette roadmap ; tout déploiement futur : `npm test` vert + vérification INT-01 après `vercel --prod` ; rollback via « Promote previous deployment » Vercel | ✅ aucun déploiement |
 | DEP-08 | Documentation | `README.md`, `CLAUDE.md`, `AGENTS.md` à jour (commandes de build, onglets, secrets) | ✅ README/CLAUDE/AGENTS à jour |
