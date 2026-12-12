@@ -16,7 +16,10 @@ void main() {
   Future<void> pumpCalendar(WidgetTester tester, {ThemeData? theme}) async {
     final days = [
       for (final day in monthDays('2026-12', fromDay: 11))
-        dayTimes(day.date, dateHijri: '1 Receb 1448'),
+        dayTimes(
+          day.date,
+          dateHijri: '${int.parse(day.date.substring(8)) - 9} Recep 1448',
+        ),
     ];
     await pumpApp(
       tester,
@@ -35,9 +38,11 @@ void main() {
   Future<void> unmount(WidgetTester tester) =>
       tester.pumpWidget(const SizedBox.shrink());
 
-  DayCell cell(WidgetTester tester, int day) => tester.widget<DayCell>(
-    find.byWidgetPredicate((w) => w is DayCell && w.day == day),
-  );
+  Finder cellFinder(int day) =>
+      find.byWidgetPredicate((w) => w is DayCell && w.day == day);
+
+  DayCell cell(WidgetTester tester, int day) =>
+      tester.widget<DayCell>(cellFinder(day));
 
   testWidgets('Monday first, Friday in bold accentPositive', (tester) async {
     await pumpCalendar(tester);
@@ -68,7 +73,7 @@ void main() {
     expect(cell(tester, 5).onTap, isNull);
     expect(cell(tester, 12).onTap, isNotNull);
 
-    await tester.tap(find.text('5'));
+    await tester.tap(cellFinder(5));
     await tester.pumpAndSettle();
     expect(find.byType(PrayerRow), findsNothing);
     await unmount(tester);
@@ -77,13 +82,28 @@ void main() {
   testWidgets('a loaded day opens its sheet: date, hijri, six times with '
       'Material icons', (tester) async {
     await pumpCalendar(tester);
-    await tester.tap(find.text('12'));
+    await tester.tap(cellFinder(12));
     await tester.pumpAndSettle();
     expect(find.text('Saturday 12 December 2026'), findsOneWidget);
-    expect(find.text('1 Receb 1448'), findsOneWidget);
+    expect(find.text('3 Recep 1448'), findsOneWidget);
     expect(find.byType(PrayerRow), findsNWidgets(6));
     expect(find.byIcon(Icons.nights_stay_rounded), findsOneWidget);
     expect(find.text('19 : 10'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('ADR 0006: Hijri day under each day, month on its first day, '
+      'span in the header', (tester) async {
+    await pumpCalendar(tester);
+    expect(find.text('Jumada al-Akhirah – Rajab 1448'), findsOneWidget);
+    // Diyanet where loaded…
+    expect(cell(tester, 12).hijri, '3');
+    expect(cell(tester, 12).semanticsLabel, '12, 3 Rajab 1448');
+    // …the aligned calculation before: 10 Dec is 1 Rajab, not a duplicate 2.
+    expect(cell(tester, 10).hijri, '1 Raj');
+    expect(cell(tester, 10).hijriMonthStart, isTrue);
+    expect(cell(tester, 9).hijri, isNot('1 Raj'));
+    expect(cell(tester, 9).hijriMonthStart, isFalse);
     await unmount(tester);
   });
 

@@ -40,6 +40,7 @@ Les 6 clés de prière (`imsak`, `gunes`, `ogle`, `ikindi`, `aksam`, `yatsi`) so
 | Qibla | `qiblaBearing` | — | `kiblaAngle`, `meccaDirection` | Azimut initial orthodromique (degrés, sens horaire depuis le nord vrai) de l'utilisateur vers la Kaaba. |
 | Cap boussole | `heading` | — | `azimuth`, `compassAngle` | Angle magnétique renvoyé par `flutter_compass`. |
 | Angle relatif Qibla | `qiblaRelativeAngle` | `qiblaAngle` | — | `(qiblaBearing − heading + 360) mod 360`. |
+| Date hégirienne | `HijriDate` | `dateHijri` (texte Diyanet) | `islamicDate` | Date (année, mois 1–12, jour) du calendrier hégirien : Diyanet pour un jour chargé, sinon calcul tabulaire aligné (PRD §5.15). |
 | Aligné | `isAligned` | — | `facingQibla` (pour la logique) | `qiblaRelativeAngle < 5 ∨ qiblaRelativeAngle > 355`. |
 | Date hégirienne | `hijriDate` | `dateHijri` / `date_hijri` | `islamicDate`, `lunarDate` | Date du calendrier islamique. Source primaire : chaîne fournie par Diyanet ; repli : algorithme tabulaire local. |
 | Sourate | `Surah` | `chapter` (API quran.com), `surahId` | `sura`, `chapterNo` (nouveau code) | Chapitre du Coran, id ∈ [1, 114]. |

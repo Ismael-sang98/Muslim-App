@@ -146,7 +146,7 @@ L'application n'a **aucune authentification** ; il existe un seul rôle applicat
 4. Affichage : cap Qibla à 1 décimale, cadran pivoté de `−heading`, diamètre = `min(45 % de la hauteur disponible, largeur − 2 × marge d'écran)` borné [180, 320] (`qiblaDialSize`).
 
 ### M7 — Calendrier
-1. Grille mensuelle (lundi en premier), navigation ± 500 mois, aujourd'hui surligné.
+1. Grille mensuelle (lundi en premier), navigation ± 500 mois, aujourd'hui surligné. Sous chaque jour, son jour hégirien (§5.15) ; le 1ᵉʳ d'un mois hégirien porte le nom abrégé du mois ; l'en-tête donne les mois hégiriens couverts (ADR 0006).
 2. Seuls les jours présents dans le calendrier mensuel chargé sont cliquables ⇒ bottom sheet : date formatée, date hégirienne Diyanet, 6 horaires.
 
 ### M8 — Hub « Découvrir »
@@ -320,6 +320,16 @@ translationFontSize = clamp(arabicFontSize × 15 / 24, 10, 22)
 - 24 ⇒ **15** ; 16 ⇒ **10** ; 40 ⇒ 25 → **22**.
 
 ---
+
+### 5.15 Date hégirienne d'un jour du calendrier (ADR 0006)
+```
+diyanet(d)   = dateHijri du jour chargé d, lue « J Mois AAAA » (mois comparé sans lettres turques ni casse), sinon ∅
+anchor       = jour chargé A avec diyanet(A) ≠ ∅ le plus proche de d, si |d − A| ≤ 45 jours
+k            = l'unique k ∈ [−2, 2] tel que tabulaire(A + k) = diyanet(A) (0 sans anchor ou sans solution)
+hégirien(d)  = diyanet(d) si ≠ ∅, sinon tabulaire(d + k)        (tabulaire : §5.5)
+```
+- Diyanet donne « 2 Recep 1448 » pour le 2026-12-11, le calcul tabulaire « 1 Recep 1448 » ⇒ k = 1. Le 2026-12-10, non chargé, vaut tabulaire(2026-12-11) = **1 Recep 1448** ; le 2026-11-20 vaut tabulaire(2026-11-21) = **10 Cemaziyelahir 1448**. La suite reste continue avec les jours Diyanet : ni doublon ni jour sauté.
+- Aucun jour chargé à moins de 45 jours ⇒ calcul seul (± 1 jour).
 
 ## 6. Registre des défauts connus (entrée de la roadmap de refactoring)
 

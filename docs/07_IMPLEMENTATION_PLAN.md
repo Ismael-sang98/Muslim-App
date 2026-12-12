@@ -138,6 +138,13 @@
 - [x] [T] Qibla (İstanbul 151,6°, New York 58,5°, alignement 2,6° vs 11,6°), transitions Qibla (dont `NoSensor` terminal), grille calendrier (lundi en premier, jours sans données non cliquables).
 - [x] [✓] `verify` vert ; recette boussole sur appareil réel. _Fait sur Pixel 10 Pro (sombre et clair) : boussole réelle, alignement (badge, halo, vibration), cap localisé ; Hub (2 tuiles, hadith du jour ⇒ Bukhari filtré) ; Calendrier (aujourd'hui cerclé, fiche du jour avec icônes, janvier sans données inerte sauf le 1ᵉʳ). L'écran d'explication n'a pas été vu sur l'appareil (permission déjà accordée, non révoquée) : couvert par les tests de widget._
 
+## Slice 11.1 — Calendrier hégirien (ADR 0006)
+- [x] [S] `tabularHijri` structuré (`HijriDate`) ; `parseDiyanetHijri` (lettres turques et casse ignorées) ; `calendarHijriDays` (Diyanet, sinon calcul recalé sur le jour chargé le plus proche à ≤ 45 jours, PRD §5.15) ; `hijriSpan`.
+- [x] [W] `calendarMonthHijriProvider` (par mois, hors `build`).
+- [x] [UI] Jour hégirien sous chaque jour (mois abrégé le 1ᵉʳ), mois hégiriens couverts sous le titre, libellé lecteur d'écran ; clés ARB ×3 `hijriMonth`, `hijriMonthShort`, `calendarDaySemantics`.
+- [x] [T] Lecture Diyanet (« Rebiulevvel » = « Rebiülevvel »), vecteurs §5.5, alignement sans doublon ni saut, repli au-delà de 45 jours, grille (« 1 Raj » le 10 décembre 2026).
+- [x] [✓] `verify` vert ; recette Pixel en clair et en sombre.
+
 ## Slice finale — Durcissement production & audit `PROD_CONFIG`
 - [ ] [W] Activer `strict-casts: true` ; corriger toutes les violations.
 - [ ] [W] Étendre `check_file_size.sh`, `check_layers.sh`, `check_hardcoded_strings.sh` à **tout** `lib/` (suppression de `migrated_paths.txt`).

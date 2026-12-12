@@ -10,7 +10,10 @@ import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../application/calendar_providers.dart';
 import '../../domain/calendar_rules.dart';
+import '../../domain/hijri_days.dart';
+import '../hijri_labels.dart';
 import '../widgets/calendar_month_header.dart';
 import '../widgets/day_cell.dart';
 import '../widgets/month_grid.dart';
@@ -35,7 +38,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   bool _stepping = false;
 
   /// Height taken by the card's padding, month header and weekday row.
-  static const double _chromeHeight = 120;
+  static const double _chromeHeight = 140;
 
   DateTime _monthOf(int page) =>
       calendarMonthAt(_now, page - calendarMonthRange);
@@ -57,6 +60,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       curve: AppMotion.emphasizedCurve,
     );
     _stepping = false;
+  }
+
+  String _hijriSpan(DateTime month) {
+    final span = hijriSpan(ref.watch(calendarMonthHijriProvider(month)));
+    return hijriSpanLabel(AppLocalizations.of(context), span.first, span.last);
   }
 
   void _onPageChanged(int page) {
@@ -95,6 +103,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                       children: [
                         CalendarMonthHeader(
                           month: _monthOf(_page),
+                          hijriSpan: _hijriSpan(_monthOf(_page)),
                           onPrevious: _page > 0
                               ? () => unawaited(_step(-1))
                               : null,

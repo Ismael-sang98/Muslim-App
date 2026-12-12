@@ -632,5 +632,34 @@
     }
   },
   "previousMonth": "Önceki ay",
-  "nextMonth": "Sonraki ay"
+  "nextMonth": "Sonraki ay",
+  "hijriMonth": "{month, select, m1{Muharrem} m2{Safer} m3{Rebiülevvel} m4{Rebiülahir} m5{Cemaziyelevvel} m6{Cemaziyelahir} m7{Recep} m8{Şaban} m9{Ramazan} m10{Şevval} m11{Zilkade} m12{Zilhicce} other{}}",
+  "hijriMonthShort": "{month, select, m1{Muh} m2{Saf} m3{R.Ev} m4{R.Ah} m5{C.Ev} m6{C.Ah} m7{Rec} m8{Şab} m9{Ram} m10{Şev} m11{Zlk} m12{Zlh} other{}}",
+  "calendarDaySemantics": "{day}, {hijri}",
+  "@hijriMonth": {
+    "description": "Hijri month name; month is m1…m12.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "@hijriMonthShort": {
+    "description": "Abbreviated Hijri month (calendar cells, ≤ 5 characters).",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "@calendarDaySemantics": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "hijri": {
+        "type": "String"
+      }
+    }
+  }
 }

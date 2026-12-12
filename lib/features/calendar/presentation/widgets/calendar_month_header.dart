@@ -6,17 +6,21 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/localized_names.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// "December 2026" between the previous and next month arrows. The title
-/// slides in the direction of travel.
+/// "December 2026" over its Hijri months, between the previous and next
+/// month arrows. The titles slide in on a month change.
 class CalendarMonthHeader extends StatelessWidget {
   const CalendarMonthHeader({
     super.key,
     required this.month,
+    required this.hijriSpan,
     required this.onPrevious,
     required this.onNext,
   });
 
   final DateTime month;
+
+  /// Hijri months covered ("Cemaziyelahir – Recep 1448", ADR 0006).
+  final String hijriSpan;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
 
@@ -51,13 +55,27 @@ class CalendarMonthHeader extends StatelessWidget {
               key: ValueKey(month),
               liveRegion: true,
               header: true,
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: AppTypography.titleSmall.copyWith(
-                  color: palette.textPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.titleSmall.copyWith(
+                      color: palette.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    hijriSpan,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption.copyWith(
+                      color: palette.accentPositive,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

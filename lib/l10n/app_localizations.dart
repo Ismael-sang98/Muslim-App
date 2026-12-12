@@ -1743,6 +1743,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Sonraki ay'**
   String get nextMonth;
+
+  /// Hijri month name; month is m1…m12.
+  ///
+  /// In tr, this message translates to:
+  /// **'{month, select, m1{Muharrem} m2{Safer} m3{Rebiülevvel} m4{Rebiülahir} m5{Cemaziyelevvel} m6{Cemaziyelahir} m7{Recep} m8{Şaban} m9{Ramazan} m10{Şevval} m11{Zilkade} m12{Zilhicce} other{}}'**
+  String hijriMonth(String month);
+
+  /// Abbreviated Hijri month (calendar cells, ≤ 5 characters).
+  ///
+  /// In tr, this message translates to:
+  /// **'{month, select, m1{Muh} m2{Saf} m3{R.Ev} m4{R.Ah} m5{C.Ev} m6{C.Ah} m7{Rec} m8{Şab} m9{Ram} m10{Şev} m11{Zlk} m12{Zlh} other{}}'**
+  String hijriMonthShort(String month);
+
+  /// No description provided for @calendarDaySemantics.
+  ///
+  /// In tr, this message translates to:
+  /// **'{day}, {hijri}'**
+  String calendarDaySemantics(int day, String hijri);
 }
 
 class _AppLocalizationsDelegate

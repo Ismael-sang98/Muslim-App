@@ -1,3 +1,33 @@
+/// A Hijri calendar date (year, month 1–12, day 1–30).
+class HijriDate {
+  const HijriDate(this.year, this.month, this.day);
+
+  final int year;
+  final int month;
+  final int day;
+
+  @override
+  bool operator ==(Object other) =>
+      other is HijriDate &&
+      other.year == year &&
+      other.month == month &&
+      other.day == day;
+
+  @override
+  int get hashCode => Object.hash(year, month, day);
+
+  @override
+  String toString() => 'HijriDate($year-$month-$day)';
+}
+
+/// Tabular Hijri date of [gregorian] (PRD §5.5, ± 1 day).
+HijriDate tabularHijri(DateTime gregorian) {
+  final parts = HijriConverter._julianDayToHijri(
+    HijriConverter._gregorianToJulianDay(gregorian),
+  );
+  return HijriDate(parts[0], parts[1], parts[2]);
+}
+
 class HijriConverter {
   static const List<String> _monthNames = [
     'Muharrem',
@@ -16,10 +46,12 @@ class HijriConverter {
 
   // Tabular Islamic calendar (Friday epoch) — accurate to ±1 day for Turkey
   static String toHijriString(DateTime gregorian) {
-    final jd = _gregorianToJulianDay(gregorian);
-    final hijri = _julianDayToHijri(jd);
-    return '${hijri[2]} ${_monthNames[hijri[1] - 1]} ${hijri[0]}';
+    final hijri = tabularHijri(gregorian);
+    return '${hijri.day} ${_monthNames[hijri.month - 1]} ${hijri.year}';
   }
+
+  /// Diyanet's Turkish month names, in order (index + 1 = month).
+  static List<String> get monthNames => _monthNames;
 
   static int _gregorianToJulianDay(DateTime date) {
     final y = date.year;

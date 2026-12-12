@@ -961,4 +961,49 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nextMonth => 'Mois suivant';
+
+  @override
+  String hijriMonth(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'm1': 'Mouharram',
+      'm2': 'Safar',
+      'm3': 'Rabia al-awal',
+      'm4': 'Rabia ath-thani',
+      'm5': 'Joumada al-oula',
+      'm6': 'Joumada ath-thania',
+      'm7': 'Rajab',
+      'm8': 'Chaabane',
+      'm9': 'Ramadan',
+      'm10': 'Chawwal',
+      'm11': 'Dhou al-qida',
+      'm12': 'Dhou al-hijja',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String hijriMonthShort(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'm1': 'Mouh',
+      'm2': 'Saf',
+      'm3': 'Rab I',
+      'm4': 'Rab II',
+      'm5': 'Jou I',
+      'm6': 'Jou II',
+      'm7': 'Raj',
+      'm8': 'Chaa',
+      'm9': 'Ram',
+      'm10': 'Chaw',
+      'm11': 'Qid',
+      'm12': 'Hij',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String calendarDaySemantics(int day, String hijri) {
+    return '$day, $hijri';
+  }
 }

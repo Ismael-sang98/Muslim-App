@@ -297,5 +297,8 @@
   "qiblaPermissionContinue": "Continue",
   "qiblaBearingSemantics": "Qibla bearing {bearing} degrees, {status}",
   "previousMonth": "Previous month",
-  "nextMonth": "Next month"
+  "nextMonth": "Next month",
+  "hijriMonth": "{month, select, m1{Muharram} m2{Safar} m3{Rabi al-Awwal} m4{Rabi al-Thani} m5{Jumada al-Ula} m6{Jumada al-Akhirah} m7{Rajab} m8{Shaban} m9{Ramadan} m10{Shawwal} m11{Dhu al-Qadah} m12{Dhu al-Hijjah} other{}}",
+  "hijriMonthShort": "{month, select, m1{Muh} m2{Saf} m3{Rab I} m4{Rab II} m5{Jum I} m6{Jum II} m7{Raj} m8{Sha} m9{Ram} m10{Shaw} m11{Qad} m12{Hij} other{}}",
+  "calendarDaySemantics": "{day}, {hijri}"
 }

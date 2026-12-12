@@ -5,6 +5,7 @@ import '../../prayer_times/domain/daily_prayer_times.dart';
 import '../../prayer_times/domain/prayer_data_state.dart';
 import '../../settings/application/settings_notifier.dart';
 import '../domain/calendar_rules.dart';
+import '../domain/hijri_days.dart';
 
 /// Days of the loaded monthly schedule of the saved district; empty while
 /// loading or on error.
@@ -19,4 +20,10 @@ final calendarDataProvider = Provider<List<DailyPrayerTimes>>((ref) {
 final calendarMonthDaysProvider =
     Provider.family<Map<int, DailyPrayerTimes>, DateTime>(
       (ref, month) => calendarDaysOf(ref.watch(calendarDataProvider), month),
+    );
+
+/// Hijri date of every day of one month (PRD §5.15, ADR 0006).
+final calendarMonthHijriProvider =
+    Provider.family<Map<int, HijriDate>, DateTime>(
+      (ref, month) => calendarHijriDays(ref.watch(calendarDataProvider), month),
     );
