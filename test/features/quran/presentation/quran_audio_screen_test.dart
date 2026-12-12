@@ -8,7 +8,7 @@ import 'package:namaz_vakti/features/quran/application/quran_providers.dart';
 import 'package:namaz_vakti/features/quran/data/local_surah_audio.dart';
 import 'package:namaz_vakti/features/quran/data/quran_cache_store.dart';
 import 'package:namaz_vakti/features/quran/data/quran_repository.dart';
-import 'package:namaz_vakti/features/quran/full_surah_download_provider.dart';
+import 'package:namaz_vakti/features/quran/application/download_queue_notifier.dart';
 import 'package:namaz_vakti/features/quran/presentation/screens/quran_audio_screen.dart';
 
 import '../../../helpers/fake_audio.dart';

@@ -464,6 +464,7 @@
   "errorQuranUnavailable": "Çevrimiçi Kur'an içeriği bu sürümde kullanılamıyor.",
   "errorStorage": "Uygulama verileri okunamıyor.",
   "downloadAlreadyQueued": "Bu sure zaten indiriliyor.",
+  "queuedForDownload": "Sırada",
   "navHome": "Ana sayfa",
   "navQuran": "Kur'an",
   "navExplore": "Keşfet",

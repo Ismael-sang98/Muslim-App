@@ -74,6 +74,12 @@ class QuranDownloadWorker(
             Result.retry()
         } catch (_: IOException) {
             if (QuranDownloadManager.isCurrentSession(applicationContext, sessionId)) {
+                // running → waiting_wifi on Wi-Fi loss (docs/03 §2.6); WorkManager
+                // retries once the UNMETERED constraint holds again.
+                if (QuranDownloadManager.lostUnmeteredNetwork(applicationContext)) {
+                    QuranDownloadManager.markWaitingAfterStop(applicationContext)
+                    return@withContext Result.retry()
+                }
                 QuranDownloadManager.markError(applicationContext)
             }
             Result.failure()

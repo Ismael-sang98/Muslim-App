@@ -30,7 +30,9 @@ lib/features/quran/data/
 lib/features/quran/application/
 lib/features/quran/presentation/
 lib/core/utils/quran_cache_utils.dart
-# Slice 8 — Quran audio (downloads at the feature root follow in slice 9)
+# Slice 8 — Quran audio
 lib/core/audio/media_controls.dart
 lib/core/audio/quran_audio_player.dart
 lib/core/audio/quran_audio_handler.dart
+# Slice 9 — Quran downloads (whole quran feature now migrated)
+lib/features/quran/

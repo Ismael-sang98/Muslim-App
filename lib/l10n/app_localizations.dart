@@ -1462,6 +1462,12 @@ abstract class AppLocalizations {
   /// **'Bu sure zaten indiriliyor.'**
   String get downloadAlreadyQueued;
 
+  /// No description provided for @queuedForDownload.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sırada'**
+  String get queuedForDownload;
+
   /// No description provided for @navHome.
   ///
   /// In tr, this message translates to:

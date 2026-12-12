@@ -771,6 +771,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get downloadAlreadyQueued => 'Bu sure zaten indiriliyor.';
 
   @override
+  String get queuedForDownload => 'Sırada';
+
+  @override
   String get navHome => 'Ana sayfa';
 
   @override

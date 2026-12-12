@@ -56,7 +56,7 @@ Les 6 clés de prière (`imsak`, `gunes`, `ogle`, `ikindi`, `aksam`, `yatsi`) so
 | Verset du jour | `dailyVerse` | clé `daily_verse` | `ayahOfTheDay` | Verset aléatoire tiré **une fois par jour calendaire local** et mis en cache. |
 | Téléchargement de sourate | `SurahAudioDownload` | fichier `quran_audio/{reciterId}/{NNN}.mp3` | `offlineAudio` | MP3 d'une sourate complète stocké localement. |
 | File de téléchargement | `DownloadQueue` | WorkManager `quran_complete_surah_downloads` / clé `full_surah_download_queue_v1` | `batch` | Ensemble ordonné de téléchargements de sourates. |
-| Wi-Fi uniquement | `wifiOnly` | clé `full_surah_download_wifi_only` (défaut `true`) | `unmeteredOnly` | Interdit le téléchargement par lot sur réseau mobile. |
+| Wi-Fi uniquement | `wifiOnly` | clé `full_surah_download_wifi_only` (défaut `true`) | `unmeteredOnly` | Interdit le téléchargement sur réseau facturé ; « Wi-Fi » = réseau non facturé (Wi-Fi ∨ Ethernet), décidé côté natif uniquement (DEF-14). |
 | Recueil de hadiths | `HadithCollection` | `bukhari`, `muslim`, `abudawud`, `ibnmajah`, `nasai`, `tirmidhi`, `qudsi`, `nawawi` | `book` | L'un des 8 recueils supportés. |
 | Édition | `HadithEdition` | ex. `tur-bukhari`, `fra-muslim`, `eng-qudsi` | `translation` | Couple (langue, recueil) publié par `fawazahmed0/hadith-api`. |
 | Repli anglais | `englishFallback` | `usedFallback` | — | Utilisation de l'édition `eng-*` quand le recueil n'existe pas dans la langue de l'app. |
@@ -111,7 +111,7 @@ Les 6 clés de prière (`imsak`, `gunes`, `ogle`, `ikindi`, `aksam`, `yatsi`) so
 `idle` · `queued` · `waiting_wifi` · `running` · `paused` · `error` · `complete` (+ `insufficient_storage` et `empty`, valeurs de retour de `start` uniquement, jamais persistées).
 
 ### `DownloadStartOutcome`
-`started` · `noWifi` · `insufficientStorage` · `empty`.
+`started` · `noWifi` (accepté, en attente d'un réseau non facturé) · `insufficientStorage` · `empty` · `conflict` (une file existe déjà, DEF-14). Mapping natif : `queued`/`running` ⇒ `started`, `waiting_wifi` ⇒ `noWifi`.
 
 ### `HadithCollection`
 `bukhari` (défaut) · `muslim` · `abudawud` · `ibnmajah` · `nasai` · `tirmidhi` · `qudsi` · `nawawi`.

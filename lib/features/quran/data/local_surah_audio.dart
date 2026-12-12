@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/audio/full_surah_download_service.dart';
+import 'surah_audio_files.dart';
 
 /// Complete-surah files already on the device (INV-11), as the player
-/// needs them. The download side is rebuilt in slice 9.
+/// needs them.
 abstract interface class LocalSurahAudio {
   /// Playable path of a downloaded surah, `null` when absent.
   Future<String?> pathOf(int reciterId, int chapterId);
@@ -13,23 +13,23 @@ abstract interface class LocalSurahAudio {
 }
 
 class FileLocalSurahAudio implements LocalSurahAudio {
-  const FileLocalSurahAudio(this._service);
+  const FileLocalSurahAudio(this._files);
 
-  final FullSurahDownloadService _service;
+  final SurahAudioFiles _files;
 
   @override
   Future<String?> pathOf(int reciterId, int chapterId) =>
-      _service.downloadedPath(reciterId: reciterId, chapterId: chapterId);
+      _files.pathOf(reciterId, chapterId);
 
   @override
   Future<Set<int>> downloadedChapters(int reciterId) async =>
-      (await _service.downloadedFiles(reciterId: reciterId)).keys.toSet();
+      (await _files.downloadedFiles(reciterId)).keys.toSet();
 }
 
-final fullSurahDownloadServiceProvider = Provider<FullSurahDownloadService>(
-  (_) => FullSurahDownloadService(),
+final surahAudioFilesProvider = Provider<SurahAudioFiles>(
+  (_) => SurahAudioFiles(),
 );
 
 final localSurahAudioProvider = Provider<LocalSurahAudio>(
-  (ref) => FileLocalSurahAudio(ref.watch(fullSurahDownloadServiceProvider)),
+  (ref) => FileLocalSurahAudio(ref.watch(surahAudioFilesProvider)),
 );

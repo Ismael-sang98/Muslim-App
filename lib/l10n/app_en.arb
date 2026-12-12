@@ -251,6 +251,7 @@
   "errorQuranUnavailable": "Online Quran content is unavailable in this version.",
   "errorStorage": "Unable to read the app's data.",
   "downloadAlreadyQueued": "This surah is already being downloaded.",
+  "queuedForDownload": "Queued",
   "navHome": "Home",
   "navQuran": "Quran",
   "navExplore": "Explore",

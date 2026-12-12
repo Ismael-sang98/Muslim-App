@@ -779,6 +779,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette sourate est déjà en cours de téléchargement.';
 
   @override
+  String get queuedForDownload => 'En file d’attente';
+
+  @override
   String get navHome => 'Accueil';
 
   @override

@@ -72,10 +72,10 @@ final class DomainException extends AppException { … }     // règles métier 
 | :--- | :---: | :--- | :--- |
 | `PRAYER_NO_CITY` | BLOCKING | `cityNotSelected` → « Aucune ville sélectionnée » | `villeId` vide ⇒ renvoi vers Réglages > Localisation. |
 | `PRAYER_NO_DATA` | BLOCKING | `noDataOffline` → « Les horaires sont temporairement indisponibles. La mise à jour automatique continue. » | Ni cache valide ni réseau ⇒ retry auto 5 min + reconnexion. |
-| `DOWNLOAD_NO_WIFI` | TRANSIENT | `wifiRequiredForDownloads` | Lot demandé, Wi-Fi uniquement, réseau facturé. |
+| `DOWNLOAD_NO_WIFI` | TRANSIENT | `waitingForWifi` | Lot demandé, Wi-Fi uniquement, réseau facturé : la file est acceptée et attend un réseau non facturé (`DownloadStartOutcome.noWifi`). |
 | `DOWNLOAD_INSUFFICIENT_STORAGE` | TRANSIENT | `insufficientStorageForDownloads(required, available)` | PRD §5.13. |
 | `DOWNLOAD_FAILED` | TRANSIENT | `downloadFailed` / `downloadPausedAfterError` | Échec réseau d'un fichier ⇒ file en pause, bouton reprendre. |
-| `DOWNLOAD_CONFLICT` | TRANSIENT | `downloadAlreadyQueued` → « Cette sourate est déjà en cours de téléchargement. » | Téléchargement unitaire alors que la file native traite la même sourate (DEF-14). |
+| `DOWNLOAD_CONFLICT` | TRANSIENT | `downloadAlreadyQueued` → « Cette sourate est déjà en cours de téléchargement. » | Nouveau lot alors qu'une file existe (le `start` natif la remplacerait), ou suppression d'une sourate / de tout pendant que la file la contient (son `.part` disparaîtrait) — DEF-14. |
 
 ---
 

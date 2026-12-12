@@ -10,18 +10,19 @@ import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../../../../core/widgets/error_state.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../application/download_queue_notifier.dart';
 import '../../application/full_surah_audio_notifier.dart';
 import '../../application/quran_audio_providers.dart';
 import '../../domain/audio_catalog.dart';
 import '../../domain/audio_rules.dart';
+import '../../domain/download_queue.dart';
 import '../../domain/full_surah_bookmark.dart';
-import '../../full_surah_download_provider.dart';
-import '../../quran_downloads_screen.dart';
 import '../widgets/audio_screen_header.dart';
 import '../widgets/delete_download_dialog.dart';
 import '../widgets/full_surah_player_bar.dart';
 import '../widgets/player_slide_in.dart';
 import '../widgets/surah_audio_list.dart';
+import 'quran_downloads_screen.dart';
 
 /// Full-surah listening (docs/05 §3 QuranAudio, PRD M10.2): reciter,
 /// « resume listening », surah search, the 114 surahs and the player.
@@ -135,19 +136,14 @@ class _QuranAudioScreenState extends ConsumerState<QuranAudioScreen> {
     final l10n = AppLocalizations.of(context);
     final confirmed = await confirmDeleteDownload(context, track.name);
     if (!confirmed || !mounted) return;
-    final audio = ref.read(fullSurahAudioProvider);
-    if (audio.chapterId == track.chapterId && audio.reciterId == reciterId) {
-      await ref.read(fullSurahAudioProvider.notifier).stop();
-    }
-    final key = FullSurahDownloadKey(
-      reciterId: reciterId,
-      chapterId: track.chapterId,
+    final outcome = await ref
+        .read(downloadQueueProvider.notifier)
+        .deleteSurah(reciterId, track.chapterId);
+    _snack(
+      outcome == DownloadDeleteOutcome.deleted
+          ? l10n.downloadDeleted
+          : l10n.downloadAlreadyQueued,
     );
-    await ref.read(fullSurahDownloadProvider.notifier).delete(key);
-    ref
-      ..invalidate(downloadedSurahPathProvider(key))
-      ..invalidate(downloadedSurahsProvider(reciterId));
-    _snack(l10n.downloadDeleted);
   }
 
   void _scrollTo(int chapterId) {

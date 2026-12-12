@@ -110,13 +110,14 @@
 - [ ] [✓] `verify` vert ✅ ; recette Pixel 10 Pro ✅ contrôles notification dans les deux modes, bascule de mode, DEF-04, stop système + reprise du marque-page — ⏳ **écran verrouillé restant à vérifier**.
 
 ## Slice 9 — Coran : téléchargements
-- [ ] [S] `requiredStorage` pur (§5.13), validation MP3 (INV-11) en `domain/`, mapping `start` → `DownloadStartOutcome`.
-- [ ] [DB] `QuranDownloadRepository` (fichiers locaux, suppression, espace utilisé, canal natif) ; définition Wi-Fi unifiée = réseau non facturé (DEF-14).
-- [ ] [W] `DownloadQueueNotifier` : polling 700 ms **uniquement** si écran monté ou statut actif (DEF-15 inclus) ; téléchargement unitaire refusé si la file native traite la même sourate (`DOWNLOAD_CONFLICT`, DEF-14) et soumis à « Wi-Fi uniquement ».
-- [ ] [UI] Découpage `quran_downloads_screen.dart` (886 l.) : `downloads_header`, `queue_status_card`, `download_filters`, `downloadable_surah_tile`, `download_confirm_dialog`, `delete_all_dialog`.
-- [ ] [UI] Raffinement ADR 0004 : barre d'action toujours visible (télécharger désactivé sans sélection) ; `AppTopBar.page`.
-- [ ] [T] `DEF-14` (conflit + Wi-Fi unitaire), mapping des statuts natifs, `requiredStorage` (170 MiB), signature MP3, arrêt du polling à l'inactivité.
-- [ ] [✓] `verify` vert ; recette : lot en Wi-Fi, perte de Wi-Fi, pause/reprise depuis la notification, redémarrage pendant un lot.
+- [x] [S] `requiredStorage` pur (§5.13), validation MP3 (INV-11) en `domain/`, mapping `start` → `DownloadStartOutcome`.
+- [x] [DB] `QuranDownloadRepository` (fichiers locaux, suppression, espace utilisé, canal natif) ; définition Wi-Fi unifiée = réseau non facturé (DEF-14).
+- [x] [W] `DownloadQueueNotifier` : polling 700 ms **uniquement** si écran monté ou statut actif (DEF-15 inclus) ; téléchargement unitaire refusé si la file native traite la même sourate (`DOWNLOAD_CONFLICT`, DEF-14) et soumis à « Wi-Fi uniquement ».
+- [x] [UI] Découpage `quran_downloads_screen.dart` (886 l.) : `downloads_header`, `queue_status_card`, `download_filters`, `downloadable_surah_tile`, `download_confirm_dialog`, `delete_all_dialog`.
+- [x] [UI] Raffinement ADR 0004 : barre d'action toujours visible (télécharger désactivé sans sélection) ; `AppTopBar.page`.
+- [x] [T] `DEF-14` (conflit + Wi-Fi unitaire), mapping des statuts natifs, `requiredStorage` (170 MiB), signature MP3, arrêt du polling à l'inactivité.
+- [ ] [✓] `verify` vert ✅ ; recette Pixel 10 Pro ✅ lot en Wi-Fi (liste et espace rafraîchis), perte de Wi-Fi (`waiting_wifi` puis reprise `Range` au retour), redémarrage pendant un lot (processus tué, réinstallation : le worker reprend), pause/reprise/annulation depuis l'écran — ⏳ **pause/reprise depuis la notification à revérifier** (échouait avant le correctif de course natif ci-dessous).
+  - Correctifs natifs trouvés en recette : (1) une écriture de progression en vol du worker écrasait `paused`/`idle` par `running` (pause sans effet, statut `running` avec file vide) ⇒ verrou + garde dans `updateRunningState`, et côté Dart une file vide hors `complete` se lit `idle` (DEF-15) ; (2) la perte du Wi-Fi donnait `error` (IOException avant l'arrêt par contrainte) ⇒ `waiting_wifi` + `Result.retry()` si « Wi-Fi uniquement » et plus de réseau non facturé (docs/03 §2.6).
 
 ## Slice 10 — Hadiths
 - [ ] [V] Domain : `HadithEdition`, `Hadith`, `HadithSection`, `HadithFavorite` ; rejet des `hadithnumber` non entiers (`HADITH_PARSE_ERROR` partiel : entrée ignorée et journalisée).

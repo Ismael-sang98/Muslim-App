@@ -108,7 +108,7 @@ Lecture : `readCachedMonth`, `readCachedMonthsFrom(districtId, monthKey)` (tous 
 | `chapter_reciters_{lang}` | `[{id, name, translated_name}]` | cache pour repli hors ligne |
 | `chapter_audio_files_{reciterId}` | `[{chapter_id, audio_url, file_size, format}]` | cache pour repli hors ligne |
 | `full_surah_last_listening_v1` | `{reciter_id, chapter_id, surah_name, reciter_name, position_ms, duration_ms, updated_at_ms}` | `reciter_id > 0`, `chapter_id ∈ [1,114]`, `0 ≤ position_ms ≤ duration_ms` |
-| `full_surah_download_queue_v1` | file Dart (non-Android) | inutilisé sur Android |
+| `full_surah_download_queue_v1` | ancienne file Dart (non-Android) | **retirée** (slice 9) : supprimée au démarrage du dépôt si présente |
 | `full_surah_download_wifi_only` | `"true"` \| `"false"` | défaut `"true"` |
 | `__surah_content_lru_v1` | `[chapterId…]` (plus récent en dernier) | ≤ 18 ids uniques ∈ [1,114] |
 | `__surah_evictions_v1` | `"n"` | 0..5 ; à 6 ⇒ compactage + remise à 0 |
