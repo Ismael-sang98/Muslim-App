@@ -921,4 +921,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get moreActions => 'Diğer işlemler';
+
+  @override
+  String get qiblaPermissionRationale =>
+      'Kâbe\'nin yönünü göstermek için uygulamanın konumunuza ihtiyacı var. Konumunuz yalnızca cihazınızda kullanılır, hiçbir yere gönderilmez.';
+
+  @override
+  String get qiblaPermissionContinue => 'Devam et';
+
+  @override
+  String qiblaBearingSemantics(String bearing, String status) {
+    return 'Kıble yönü $bearing derece, $status';
+  }
+
+  @override
+  String get previousMonth => 'Önceki ay';
+
+  @override
+  String get nextMonth => 'Sonraki ay';
 }

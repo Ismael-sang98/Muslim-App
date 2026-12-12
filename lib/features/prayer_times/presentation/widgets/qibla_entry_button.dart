@@ -6,7 +6,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/pressable_scale.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../qibla/qibla_screen.dart';
+import '../../../qibla/presentation/screens/qibla_screen.dart';
 
 /// Opens the Qibla compass (docs/05 §3 `PrayerHome`).
 class QiblaEntryButton extends StatelessWidget {

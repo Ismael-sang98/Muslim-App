@@ -617,5 +617,20 @@
     }
   },
   "hadithCollections": "Koleksiyonlar",
-  "moreActions": "Diğer işlemler"
+  "moreActions": "Diğer işlemler",
+  "qiblaPermissionRationale": "Kâbe'nin yönünü göstermek için uygulamanın konumunuza ihtiyacı var. Konumunuz yalnızca cihazınızda kullanılır, hiçbir yere gönderilmez.",
+  "qiblaPermissionContinue": "Devam et",
+  "qiblaBearingSemantics": "Kıble yönü {bearing} derece, {status}",
+  "@qiblaBearingSemantics": {
+    "placeholders": {
+      "bearing": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "previousMonth": "Önceki ay",
+  "nextMonth": "Sonraki ay"
 }

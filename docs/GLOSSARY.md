@@ -107,7 +107,7 @@ Les 6 clés de prière (`imsak`, `gunes`, `ogle`, `ikindi`, `aksam`, `yatsi`) so
 `no_city` (aucun district enregistré) · `no_data` (ni cache valide ni réseau).
 
 ### `QiblaStatus`
-`loading` · `ready` · `noSensor` · `locationServiceDisabled` · `permissionDenied` · `permissionDeniedForever` · `locationUnavailable`.
+`loading` · `ready` (cap + `approximate`) · `noSensor` · `locationServiceDisabled` · `permissionRationale` (écran d'explication, ADR 0004) · `permissionDenied` · `permissionDeniedForever` · `locationUnavailable`.
 
 ### `DownloadStatus` (natif, SharedPreferences `quran_background_downloads`)
 `idle` · `queued` · `waiting_wifi` · `running` · `paused` · `error` · `complete` (+ `insufficient_storage` et `empty`, valeurs de retour de `start` uniquement, jamais persistées).

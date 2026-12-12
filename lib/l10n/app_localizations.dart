@@ -1713,6 +1713,36 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Diğer işlemler'**
   String get moreActions;
+
+  /// No description provided for @qiblaPermissionRationale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kâbe\'nin yönünü göstermek için uygulamanın konumunuza ihtiyacı var. Konumunuz yalnızca cihazınızda kullanılır, hiçbir yere gönderilmez.'**
+  String get qiblaPermissionRationale;
+
+  /// No description provided for @qiblaPermissionContinue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam et'**
+  String get qiblaPermissionContinue;
+
+  /// No description provided for @qiblaBearingSemantics.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kıble yönü {bearing} derece, {status}'**
+  String qiblaBearingSemantics(String bearing, String status);
+
+  /// No description provided for @previousMonth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki ay'**
+  String get previousMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki ay'**
+  String get nextMonth;
 }
 
 class _AppLocalizationsDelegate

@@ -91,18 +91,20 @@ stateDiagram-v2
   [*] --> Loading
   Loading --> NoSensor: pas de boussole
   Loading --> ServiceDisabled: localisation désactivée
-  Loading --> PermissionDenied: refus
+  Loading --> PermissionRationale: permission non accordée, pas encore demandée sur cet écran
+  PermissionRationale --> Loading: tap Continuer (dialogue système)
+  Loading --> PermissionDenied: refus après le dialogue
   Loading --> PermissionDeniedForever: refus définitif
   Loading --> Ready: position obtenue
   Loading --> ReadyApproximate: timeout + dernière position connue
   Loading --> Unavailable: timeout sans position
-  PermissionDenied --> Loading: tap Accorder / resume
+  PermissionDenied --> Loading: tap Accorder (dialogue) / resume (revérifie sans dialogue)
   PermissionDeniedForever --> Loading: resume (après réglages)
   ServiceDisabled --> Loading: resume
   Unavailable --> Loading: Réessayer / resume
   Ready --> Ready: heading mis à jour (aligned ↔ notAligned, haptique à l'entrée)
 ```
-**Interdites** : sortir de `NoSensor` ; afficher un cap sans position.
+**Interdites** : sortir de `NoSensor` (une erreur du flux boussole y mène aussi) ; afficher un cap sans position ; ouvrir le dialogue de permission sans action de l'utilisateur. Ordre des vérifications : capteur ⇒ service ⇒ permission ⇒ position. Un contrôle dépassé par un plus récent (réessayer, resume) abandonne son résultat (`QiblaNotifier`).
 
 ### 2.5 `AudioPlaybackOwner` (TX-10)
 ```mermaid

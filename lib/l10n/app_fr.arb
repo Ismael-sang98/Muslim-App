@@ -292,5 +292,10 @@
   "hadithPosition": "{current} / {total}",
   "hadithCount": "{count, plural, =0{0 hadith} =1{1 hadith} other{{count} hadiths}}",
   "hadithCollections": "Recueils",
-  "moreActions": "Plus d’actions"
+  "moreActions": "Plus d’actions",
+  "qiblaPermissionRationale": "Pour vous indiquer la direction de la Kaaba, l'application a besoin de votre position. Elle sert uniquement sur votre appareil et n'est jamais envoyée.",
+  "qiblaPermissionContinue": "Continuer",
+  "qiblaBearingSemantics": "Cap Qibla {bearing} degrés, {status}",
+  "previousMonth": "Mois précédent",
+  "nextMonth": "Mois suivant"
 }

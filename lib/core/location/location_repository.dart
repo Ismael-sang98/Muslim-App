@@ -8,6 +8,17 @@ import '../api/app_exception.dart';
 /// A device position. Never logged (AGENTS.md §2: no GPS coordinates).
 typedef GeoPosition = ({double latitude, double longitude});
 
+/// Location permission, without the plugin's type.
+enum LocationAccess {
+  granted,
+
+  /// Not granted; asking again shows the system dialog.
+  denied,
+
+  /// Refused for good; only the app settings can grant it.
+  deniedForever,
+}
+
 /// geolocator + geocoding behind [DeviceException] codes (docs/02 §4.4,
 /// ERROR_CATALOG §2.3).
 class LocationRepository {
@@ -44,6 +55,26 @@ class LocationRepository {
     }
   }
 
+  /// Whether the device location service is on.
+  Future<bool> isServiceEnabled() => Geolocator.isLocationServiceEnabled();
+
+  /// The current permission, without asking.
+  Future<LocationAccess> access() async =>
+      _accessOf(await Geolocator.checkPermission());
+
+  /// Shows the system dialog when the permission can still be asked.
+  Future<LocationAccess> requestAccess() async =>
+      _accessOf(await Geolocator.requestPermission());
+
+  static LocationAccess _accessOf(LocationPermission permission) =>
+      switch (permission) {
+        LocationPermission.always ||
+        LocationPermission.whileInUse => LocationAccess.granted,
+        LocationPermission.deniedForever => LocationAccess.deniedForever,
+        LocationPermission.denied ||
+        LocationPermission.unableToDetermine => LocationAccess.denied,
+      };
+
   /// The last known fix, or `null`.
   Future<GeoPosition?> lastKnown() async {
     final position = await Geolocator.getLastKnownPosition();
@@ -74,6 +105,9 @@ class LocationRepository {
 
   /// Opens the app's system settings (permission permanently denied).
   Future<void> openAppSettings() => Geolocator.openAppSettings();
+
+  /// Opens the system location settings (service switched off).
+  Future<void> openLocationSettings() => Geolocator.openLocationSettings();
 }
 
 final locationRepositoryProvider = Provider<LocationRepository>(

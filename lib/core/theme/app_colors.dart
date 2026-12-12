@@ -55,6 +55,17 @@ abstract final class AppColors {
 
   // ── Elevation (§1.8) ───────────────────────────────────────────────────────
   /// `shadowNav`: `#40000000`, blur 4, offset (0, −3).
+  /// `glowQibla`: halo of the aligned Qibla dial; [pulse] in `[0, 1]` moves
+  /// its alpha from 0.15 to 0.35 over `AppMotion.ambient`.
+  static BoxShadow glowQibla(double pulse) => BoxShadow(
+    color: brandGreen.withValues(alpha: 0.15 + 0.2 * pulse),
+    blurRadius: 40,
+    spreadRadius: 12,
+  );
+
+  /// Static `glowQibla` when animations are off.
+  static const double glowQiblaStill = 0.5;
+
   static const List<BoxShadow> shadowNav = [
     BoxShadow(color: Color(0x40000000), offset: Offset(0, -3), blurRadius: 4),
   ];

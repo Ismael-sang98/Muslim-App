@@ -143,7 +143,7 @@ L'application n'a **aucune authentification** ; il existe un seul rôle applicat
 1. Pré-requis vérifiés dans l'ordre : capteur boussole présent ⇒ service de localisation actif ⇒ permission (demande ; refus ⇒ bouton réessayer ; refus définitif ⇒ ouvrir les réglages) ⇒ position (précision moyenne, délai 10 s ; repli dernière position connue avec avertissement ; sinon erreur + réessayer).
 2. Réinitialisation automatique au retour au premier plan si l'état était une erreur de permission, de service ou d'indisponibilité.
 3. Calcul : §5.2. Aligné si `qiblaRelativeAngle < 5° ∨ > 355°` ; une vibration `mediumImpact` à l'entrée dans l'alignement ; halo vert pulsé (1800 ms).
-4. Affichage : cap Qibla à 1 décimale, cadran pivoté de `−heading`, taille = 45 % de la hauteur disponible bornée [180, 320].
+4. Affichage : cap Qibla à 1 décimale, cadran pivoté de `−heading`, diamètre = `min(45 % de la hauteur disponible, largeur − 2 × marge d'écran)` borné [180, 320] (`qiblaDialSize`).
 
 ### M7 — Calendrier
 1. Grille mensuelle (lundi en premier), navigation ± 500 mois, aujourd'hui surligné.
@@ -220,7 +220,7 @@ qiblaRelativeAngle = (qiblaBearing − heading + 360) mod 360
 isAligned = qiblaRelativeAngle < 5 ∨ qiblaRelativeAngle > 355
 ```
 - İstanbul (41.0082, 28.9784) ⇒ **≈ 151,6°** (± 0,2). New York (40.7128, −74.0060) ⇒ **≈ 58,5°**.
-- Cap 150°, heading 148° ⇒ relatif 2,6° ⇒ aligné. Heading 140° ⇒ 11,6° ⇒ non aligné.
+- Cap 151,6° (İstanbul), heading 149° ⇒ relatif 2,6° ⇒ aligné. Heading 140° ⇒ 11,6° ⇒ non aligné. Les bornes 5° et 355° sont exclues.
 
 ### 5.3 Validité d'un calendrier mensuel (`isPrayerScheduleValidForMonth`)
 ```

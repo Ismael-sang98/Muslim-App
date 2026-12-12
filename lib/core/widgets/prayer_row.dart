@@ -18,6 +18,8 @@ class PrayerRow extends StatelessWidget {
     required this.name,
     required this.time,
     this.status = PrayerRowStatus.upcoming,
+    this.icon,
+    this.iconColor,
   });
 
   static const double height = 56;
@@ -29,6 +31,10 @@ class PrayerRow extends StatelessWidget {
   /// `HH:MM`; shown as `HH : MM`.
   final String time;
   final PrayerRowStatus status;
+
+  /// Optional leading icon (calendar day sheet), tinted [iconColor].
+  final IconData? icon;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +69,16 @@ class PrayerRow extends StatelessWidget {
         ),
         child: Row(
           children: [
+            if (icon case final leading?) ...[
+              ExcludeSemantics(
+                child: Icon(
+                  leading,
+                  size: AppIconSize.md,
+                  color: iconColor ?? foreground,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.space12),
+            ],
             Expanded(
               child: Text(
                 name,

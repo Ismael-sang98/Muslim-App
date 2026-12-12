@@ -61,6 +61,27 @@ abstract final class AppTypography {
     height: 1.4,
   );
 
+  /// Qibla dial: north letter (docs/05 §3 `Qibla`).
+  static const TextStyle compassNorth = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w800,
+  );
+
+  /// Qibla dial: E, S, W.
+  static const TextStyle compassCardinal = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// Qibla dial: NE, SE, SW, NW.
+  static const TextStyle compassIntercardinal = TextStyle(
+    fontSize: 9,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// Kaaba glyph of the Qibla marker.
+  static const TextStyle compassMarker = TextStyle(fontSize: 15);
+
   /// Material text theme built on the scale, coloured for a theme.
   static TextTheme textTheme({
     required Color primary,

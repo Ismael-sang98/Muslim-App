@@ -930,4 +930,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreActions => 'More actions';
+
+  @override
+  String get qiblaPermissionRationale =>
+      'To point you towards the Kaaba, the app needs your location. It is only used on your device and never sent anywhere.';
+
+  @override
+  String get qiblaPermissionContinue => 'Continue';
+
+  @override
+  String qiblaBearingSemantics(String bearing, String status) {
+    return 'Qibla bearing $bearing degrees, $status';
+  }
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
 }

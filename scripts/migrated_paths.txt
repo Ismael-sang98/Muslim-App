@@ -38,3 +38,7 @@ lib/core/audio/quran_audio_handler.dart
 lib/features/quran/
 # Slice 10 — Hadiths
 lib/features/hadith/
+# Slice 11 — Qibla, Hub & Calendrier
+lib/features/qibla/
+lib/features/calendar/
+lib/features/hub/

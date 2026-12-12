@@ -292,5 +292,10 @@
   "hadithPosition": "{current} / {total}",
   "hadithCount": "{count, plural, =1{1 hadith} other{{count} hadiths}}",
   "hadithCollections": "Collections",
-  "moreActions": "More actions"
+  "moreActions": "More actions",
+  "qiblaPermissionRationale": "To point you towards the Kaaba, the app needs your location. It is only used on your device and never sent anywhere.",
+  "qiblaPermissionContinue": "Continue",
+  "qiblaBearingSemantics": "Qibla bearing {bearing} degrees, {status}",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month"
 }

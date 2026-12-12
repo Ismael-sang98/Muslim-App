@@ -130,13 +130,13 @@
 - [x] [✓] `verify` vert ; recette : mémoire au démarrage avec 3 éditions en cache, favoris mixtes. _Fait sur Pixel 10 Pro (build debug, cache hadith 22 Mo, 5 éditions) : PSS au démarrage à froid ≈ 579 Mo contre ≈ 612 Mo avant (moyenne de 3 mesures, −33 Mo) ; favoris `eng-qudsi#1` + `fra-bukhari#1` : retirer la page 2 du lecteur n'a retiré que l'entrée française (DEF-05)._
 
 ## Slice 11 — Qibla, Hub & Calendrier
-- [ ] [S] `features/qibla/domain` : `qiblaBearing`, `qiblaRelativeAngle`, `isAligned` (§5.2), `QiblaStatus` sealed.
-- [ ] [W] `QiblaNotifier` (machine `03` §2.4, réinit au resume) ; `LocationRepository` réutilisé.
-- [ ] [UI] Découpage `qibla_screen.dart` (902 l.) : `qibla_compass` (CustomPainter), `qibla_status_badge`, `qibla_error_view`, `qibla_info_footer` ; taille du cadran `min(w, h) × 0,45` bornée.
-- [ ] [UI] `hub_screen.dart` (376 l.) découpé (`hub_tile`, `daily_hadith_card`) ; `calendar_screen.dart` (413 l.) découpé (`month_grid`, `day_cell`, `day_detail_sheet`) avec `calendarDataProvider` en `Provider`.
-- [ ] [UI] Raffinement ADR 0004 : écran d'explication avant la permission Qibla (`qiblaPermissionRationale`, `qiblaPermissionContinue` ×3) et badge d'état non interactif ; calendrier : aujourd'hui en cercle `accentNext`, vendredi en `accentPositive` gras, icônes Material dans `DayDetail` ; Hub en grille 2 colonnes ; `AppTopBar` sur les trois écrans.
-- [ ] [T] Qibla (İstanbul 151,6°, New York 58,5°, alignement 2,6° vs 11,6°), transitions Qibla (dont `NoSensor` terminal), grille calendrier (lundi en premier, jours sans données non cliquables).
-- [ ] [✓] `verify` vert ; recette boussole sur appareil réel.
+- [x] [S] `features/qibla/domain` : `qiblaBearing`, `qiblaRelativeAngle`, `isAligned` (§5.2), `QiblaStatus` sealed (+ `QiblaPermissionRationale`, ADR 0004 §7) ; `core/utils/qibla_calculator.dart` supprimé.
+- [x] [W] `QiblaNotifier` (machine `03` §2.4, réinit au resume) ; `LocationRepository` réutilisé (+ `isServiceEnabled`, `access`/`requestAccess`, `openLocationSettings`) ; `CompassRepository` ; cap, alignement et bascule d'alignement en providers dérivés (seul le pivotement suit le capteur).
+- [x] [UI] Découpage `qibla_screen.dart` (902 l.) : `qibla_compass` + `qibla_dial_painter` (CustomPainter), `qibla_halo`, `qibla_status_badge`, `qibla_error_view`, `qibla_rationale_view`, `qibla_ready_view`, `qibla_info_footer` ; taille du cadran `min(45 % de la hauteur, largeur − marges)` bornée [180, 320] (la formule littérale `min(w, h) × 0,45` donnait 185 px en portrait, corrigée dans PRD M6.4 et `05` PLAT-02).
+- [x] [UI] `hub_screen.dart` (376 l.) découpé (`hub_tile`, `daily_hadith_card`) ; `calendar_screen.dart` (413 l.) découpé (`month_grid`, `day_cell`, `day_detail_sheet`, `weekday_header`, `calendar_month_header`) avec `calendarDataProvider` en `Provider` (jours du domaine `DailyPrayerTimes`) et `calendarMonthDaysProvider` ; règles de grille pures dans `calendar/domain`.
+- [x] [UI] Raffinement ADR 0004 : écran d'explication avant la permission Qibla (`qiblaPermissionRationale`, `qiblaPermissionContinue` ×3) et badge d'état non interactif ; calendrier : aujourd'hui en cercle `accentNext`, vendredi en `accentPositive` gras, icônes Material dans `DayDetail` ; Hub en grille 2 colonnes ; `AppTopBar` sur les trois écrans.
+- [x] [T] Qibla (İstanbul 151,6°, New York 58,5°, alignement 2,6° vs 11,6°), transitions Qibla (dont `NoSensor` terminal), grille calendrier (lundi en premier, jours sans données non cliquables).
+- [x] [✓] `verify` vert ; recette boussole sur appareil réel. _Fait sur Pixel 10 Pro (sombre et clair) : boussole réelle, alignement (badge, halo, vibration), cap localisé ; Hub (2 tuiles, hadith du jour ⇒ Bukhari filtré) ; Calendrier (aujourd'hui cerclé, fiche du jour avec icônes, janvier sans données inerte sauf le 1ᵉʳ). L'écran d'explication n'a pas été vu sur l'appareil (permission déjà accordée, non révoquée) : couvert par les tests de widget._
 
 ## Slice finale — Durcissement production & audit `PROD_CONFIG`
 - [ ] [W] Activer `strict-casts: true` ; corriger toutes les violations.
