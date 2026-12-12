@@ -9,12 +9,12 @@ import '../../core/audio/quran_audio_handler.dart';
 import '../../core/config/quran_translation_id.dart';
 import '../../core/hive/hive_service.dart';
 import '../../core/utils/quran_cache_utils.dart';
-import '../settings/settings_provider.dart';
+import '../settings/application/settings_notifier.dart';
 
 // Global bottom-nav index — lets any screen switch tabs
-// Quran translation language — unified with the app language (settings.langue).
+// Quran translation language — unified with the app language (settings.language.name).
 final selectedQuranLanguageProvider = Provider<String>(
-  (ref) => ref.watch(settingsProvider).langue,
+  (ref) => ref.watch(settingsProvider).language.name,
 );
 
 // ── Helpers ──────────────────────────────────────────────────────────────────

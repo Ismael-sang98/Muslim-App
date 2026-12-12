@@ -10,7 +10,7 @@ import '../../../core/platform/persistent_notification_channel.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/time/istanbul_time.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../settings/settings_provider.dart';
+import '../../settings/application/settings_notifier.dart';
 import '../data/prayer_times_repository.dart';
 import '../domain/daily_prayer_times.dart';
 import '../domain/prayer_schedule_rules.dart';
@@ -156,11 +156,11 @@ final notificationSchedulerProvider = Provider<NotificationScheduler>((ref) {
     inputs: () {
       final settings = ref.read(settingsProvider);
       return (
-        districtId: settings.villeId,
-        city: settings.villeNom,
-        language: settings.langue,
-        enabled: settings.notificationsActives,
-        reminderMinutes: settings.minutesAvantRappel,
+        districtId: settings.districtId,
+        city: settings.districtName,
+        language: settings.language.name,
+        enabled: settings.enabledPrayers,
+        reminderMinutes: settings.reminderMinutes,
       );
     },
     days: (districtId, now) => mergeScheduleDays(

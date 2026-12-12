@@ -155,11 +155,7 @@ void main() {
             children: [
               OfflineBadge(),
               FallbackBadge(),
-              SectionHeader(
-                label: 'Apparence',
-                icon: Icons.palette,
-                color: Colors.orange,
-              ),
+              SectionHeader(label: 'Apparence', icon: Icons.palette),
             ],
           ),
         );

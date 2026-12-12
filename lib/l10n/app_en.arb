@@ -258,5 +258,11 @@
   "showAllPrayers": "All prayer times",
   "hideAllPrayers": "Hide prayer times",
   "prayerTomorrow": "{prayer} · Tomorrow",
-  "countdownSemantics": "{prayer} in {hours} h {minutes} min"
+  "countdownSemantics": "{prayer} in {hours} h {minutes} min",
+  "aboutPlatform": "Platform",
+  "aboutRights": "All rights reserved",
+  "updateAvailableTitle": "Update available",
+  "updateAvailableBody": "New version: v{latest}\nCurrent version: v{current}",
+  "updateLater": "Later",
+  "updateNow": "Update"
 }

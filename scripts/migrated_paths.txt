@@ -21,3 +21,6 @@ lib/core/platform/
 lib/features/onboarding/
 lib/core/location/
 lib/core/utils/turkish_text.dart
+# Slice 6 — settings, about, app update
+lib/features/settings/
+lib/features/app_update/

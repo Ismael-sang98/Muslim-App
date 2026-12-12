@@ -1509,6 +1509,42 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{prayer} vaktine {hours} sa {minutes} dk'**
   String countdownSemantics(String prayer, int hours, int minutes);
+
+  /// No description provided for @aboutPlatform.
+  ///
+  /// In tr, this message translates to:
+  /// **'Platform'**
+  String get aboutPlatform;
+
+  /// No description provided for @aboutRights.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm hakları saklıdır'**
+  String get aboutRights;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelleme mevcut'**
+  String get updateAvailableTitle;
+
+  /// Update dialog body.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni sürüm: v{latest}\nMevcut sürüm: v{current}'**
+  String updateAvailableBody(String latest, String current);
+
+  /// No description provided for @updateLater.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha sonra'**
+  String get updateLater;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelle'**
+  String get updateNow;
 }
 
 class _AppLocalizationsDelegate

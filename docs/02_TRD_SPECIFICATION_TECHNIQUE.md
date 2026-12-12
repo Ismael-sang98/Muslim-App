@@ -108,7 +108,7 @@ Mapping erreurs : timeout ⇒ `NET_TIMEOUT` ; connexion ⇒ `NET_OFFLINE` ; 401/
 | Normalisation | `hadithnumber` : **rejet** des numéros non entiers (au lieu de la troncature actuelle) ; HTML retiré, espaces fusionnés ; `grade` = premier grade non vide ; sections triées par `first` |
 | Erreurs | `FormatException` ⇒ `HADITH_PARSE_ERROR` ; Dio ⇒ mapping §3.1 ; édition `null` pour la langue ⇒ **pas une erreur** : repli `eng-*` + `usedFallback = true` |
 
-### 3.4 GitHub Releases — `UpdateService`
+### 3.4 GitHub Releases — `AppUpdateRepository` (`features/app_update/`)
 `GET https://api.github.com/repos/Ismael-sang98/Muslim-App/releases/latest`, timeouts 8 s. Exploite `tag_name`, `html_url`, `assets[{name, browser_download_url}]`. Toute erreur ⇒ `UPDATE_CHECK_FAILED` **silencieuse**. Textes du dialogue localisés (**correction DEF-08**).
 
 ---

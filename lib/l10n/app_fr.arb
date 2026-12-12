@@ -258,5 +258,11 @@
   "showAllPrayers": "Toutes les prières",
   "hideAllPrayers": "Masquer les prières",
   "prayerTomorrow": "{prayer} · Demain",
-  "countdownSemantics": "{prayer} dans {hours} h {minutes} min"
+  "countdownSemantics": "{prayer} dans {hours} h {minutes} min",
+  "aboutPlatform": "Plateforme",
+  "aboutRights": "Tous droits réservés",
+  "updateAvailableTitle": "Mise à jour disponible",
+  "updateAvailableBody": "Nouvelle version : v{latest}\nVersion actuelle : v{current}",
+  "updateLater": "Plus tard",
+  "updateNow": "Mettre à jour"
 }

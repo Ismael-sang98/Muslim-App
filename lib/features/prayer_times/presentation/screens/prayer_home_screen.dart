@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/services/update_service.dart';
 import '../../../../core/widgets/app_scaffold.dart';
-import '../../../settings/settings_provider.dart';
+import '../../../app_update/presentation/update_dialog.dart';
+import '../../../settings/application/settings_notifier.dart';
 import '../../application/prayer_home_sync.dart';
 import '../../application/prayer_providers.dart';
 import '../widgets/prayer_home_body.dart';
@@ -21,7 +21,7 @@ class PrayerHomeScreen extends ConsumerStatefulWidget {
 
 class _PrayerHomeScreenState extends ConsumerState<PrayerHomeScreen>
     with WidgetsBindingObserver {
-  String get _districtId => ref.read(settingsProvider).villeId;
+  String get _districtId => ref.read(settingsProvider).districtId;
 
   @override
   void initState() {
@@ -29,7 +29,7 @@ class _PrayerHomeScreenState extends ConsumerState<PrayerHomeScreen>
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      unawaited(UpdateService.checkForUpdate(context));
+      unawaited(offerUpdate(context, ref));
       ref.read(prayerHomeSyncProvider).pushWidgets(_districtId);
     });
   }
@@ -50,7 +50,7 @@ class _PrayerHomeScreenState extends ConsumerState<PrayerHomeScreen>
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
-    final districtId = settings.villeId;
+    final districtId = settings.districtId;
     // Widgets and the persistent notification follow the next prayer.
     ref.listen(
       nextPrayerProvider(districtId),
@@ -59,7 +59,10 @@ class _PrayerHomeScreenState extends ConsumerState<PrayerHomeScreen>
     );
     return AppScaffold(
       inShell: true,
-      body: PrayerHomeBody(districtId: districtId, cityName: settings.villeNom),
+      body: PrayerHomeBody(
+        districtId: districtId,
+        cityName: settings.districtName,
+      ),
     );
   }
 }

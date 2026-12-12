@@ -9,7 +9,7 @@ import '../../../core/notifications/notification_service.dart';
 import '../../../core/platform/home_widget_bridge.dart';
 import '../../../core/time/clock.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../settings/settings_provider.dart';
+import '../../settings/application/settings_notifier.dart';
 import '../data/prayer_times_repository.dart';
 import '../domain/prayer_data_state.dart';
 import '../domain/prayer_schedule_rules.dart';
@@ -72,10 +72,10 @@ class PrayerHomeSync {
             buildWidgetData(
               today: today,
               days: days,
-              city: settings.villeNom,
-              language: settings.langue,
+              city: settings.districtName,
+              language: settings.language.name,
               now: now,
-              l10n: lookupAppLocalizations(Locale(settings.langue)),
+              l10n: lookupAppLocalizations(Locale(settings.language.name)),
             ),
           ),
     );

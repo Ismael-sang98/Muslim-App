@@ -797,4 +797,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String countdownSemantics(String prayer, int hours, int minutes) {
     return '$prayer vaktine $hours sa $minutes dk';
   }
+
+  @override
+  String get aboutPlatform => 'Platform';
+
+  @override
+  String get aboutRights => 'Tüm hakları saklıdır';
+
+  @override
+  String get updateAvailableTitle => 'Güncelleme mevcut';
+
+  @override
+  String updateAvailableBody(String latest, String current) {
+    return 'Yeni sürüm: v$latest\nMevcut sürüm: v$current';
+  }
+
+  @override
+  String get updateLater => 'Daha sonra';
+
+  @override
+  String get updateNow => 'Güncelle';
 }

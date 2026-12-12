@@ -81,14 +81,14 @@
 - [x] [✓] `verify` vert ; recette : GPS accordé/refusé/définitivement refusé. *Recette Pixel 10 Pro 2026-12-12 : détection réelle MUŞ (Merkez) ; refus ⇒ snackbar ; 2ᵉ refus ⇒ réglages de l'app ; DEF-01 (İZMİR ⇒ district vidé, « Devam » désactivé) ; permissions demandées après l'affichage de l'accueil ; splash Android 12+ vérifié sur émulateur.*
 
 ## Slice 6 — Réglages, À propos & mise à jour
-- [ ] [DB] `SettingsRepository` (`read`, `update`) ; `hadithLangue` toujours réécrit = `langue`, jamais lu.
-- [ ] [W] `SettingsNotifier` + TX-05 (district) et TX-06 (langue) ; délai et bascules ⇒ `NotificationScheduler.request`.
-- [ ] [UI] Découpage `settings_screen.dart` : une section par fichier (`appearance_section`, `language_section`, `location_section`, `reminder_section`, `notifications_section`, `about_section`) ; `ToggleTile` avec noms localisés et heure **réactive** (DEF-08).
-- [ ] [UI] `About` : pied de page localisé (DEF-08).
-- [ ] [UI] Raffinement ADR 0004 : `core/widgets/app_top_bar.dart` (`tab`/`page`, retour avec `tooltip` localisé, tests clair/sombre) adopté par Réglages et À propos ; `SectionHeader` et interrupteurs à couleur unique ; valeurs d'À propos alignées à droite.
-- [ ] [S] `features/app_update/` : `AppRelease`, `isNewerVersion` pur (PRD §5.7), `AppUpdateRepository`, dialogue localisé (DEF-08), une vérification par process.
-- [ ] [T] `isNewerVersion` (exemples §5.7), TX-05/TX-06 (scheduler appelé, providers invalidés), widget test bascule ⇒ `request`.
-- [ ] [✓] `verify` vert ; recette : changer langue ⇒ notifications et widgets dans la nouvelle langue.
+- [x] [DB] `SettingsRepository` (`read`, `update`) ; `hadithLangue` toujours réécrit = `langue`, jamais lu.
+- [x] [W] `SettingsNotifier` + TX-05 (district) et TX-06 (langue) ; délai et bascules ⇒ `NotificationScheduler.request`.
+- [x] [UI] Découpage `settings_screen.dart` : une section par fichier (`appearance_section`, `language_section`, `location_section`, `reminder_section`, `notifications_section`, `about_section`) ; `ToggleTile` avec noms localisés et heure **réactive** (DEF-08).
+- [x] [UI] `About` : pied de page localisé (DEF-08).
+- [x] [UI] Raffinement ADR 0004 : `core/widgets/app_top_bar.dart` (`tab`/`page`, retour avec `tooltip` localisé, tests clair/sombre) adopté par Réglages et À propos ; `SectionHeader` et interrupteurs à couleur unique ; valeurs d'À propos alignées à droite.
+- [x] [S] `features/app_update/` : `AppRelease`, `isNewerVersion` pur (PRD §5.7), `AppUpdateRepository`, dialogue localisé (DEF-08), une vérification par process.
+- [x] [T] `isNewerVersion` (exemples §5.7), TX-05/TX-06 (scheduler appelé, providers invalidés), widget test bascule ⇒ `request`.
+- [x] [✓] `verify` vert ; recette : changer langue ⇒ notifications et widgets dans la nouvelle langue.
 
 ## Slice 7 — Coran : lecture
 - [ ] [V] Domain : `Surah`, `Verse`, `QuranFavorite` (+ `lang`), `LastRead`, `juzStartSurah` ; décodeurs `quran_cache_utils` déplacés en `data/`.
@@ -144,7 +144,7 @@
 - [ ] [T] Couverture : rapport ≥ 90 % `domain/`, ≥ 80 % `data/` + `application/` ; `hive_compat_test.dart` (données v2.7.2).
 - [ ] [W] Passer chaque ligne de `PROD_CONFIG.md` à ✅ (ou justification) ; mettre à jour `CLAUDE.md`, `AGENTS.md`, `README.md` (build avec `--dart-define-from-file`).
 - [ ] [UI] Recette complète `08` §6 sur appareil physique (mise à jour par-dessus 2.7.2).
-- [ ] [W] Bump de version (`2.8.0+2`), APK release signé, publication GitHub Release (asset `.apk` pour `UpdateService`).
+- [ ] [W] Bump de version (`2.8.0+2`), APK release signé, publication GitHub Release (asset `.apk` pour `AppUpdateRepository`).
 - [ ] [✓] `verify` vert ; 0 fichier > 300 lignes ; 0 issue d'analyse ; release publiée.
 
 ---

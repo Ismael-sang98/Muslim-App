@@ -3,29 +3,37 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:namaz_vakti/features/onboarding/application/onboarding_notifier.dart';
 import 'package:namaz_vakti/features/onboarding/application/onboarding_permissions.dart';
 import 'package:namaz_vakti/features/onboarding/domain/district_match.dart';
-import 'package:namaz_vakti/features/settings/settings_provider.dart';
+import 'package:namaz_vakti/features/prayer_times/application/notification_sync.dart';
+import 'package:namaz_vakti/features/settings/data/settings_repository.dart';
 
-import '../fake_settings.dart';
+import '../../../helpers/fake_settings.dart';
 import '../onboarding_fixtures.dart';
 
 void main() {
   late ProviderContainer container;
-  late FakeSettingsNotifier settings;
+  late InMemorySettingsRepository settings;
+  late RecordingScheduler scheduler;
 
   OnboardingNotifier notifier() => container.read(onboardingProvider.notifier);
   OnboardingState state() => container.read(onboardingProvider);
 
   setUp(() {
-    settings = FakeSettingsNotifier();
+    settings = InMemorySettingsRepository();
+    scheduler = RecordingScheduler();
     container = ProviderContainer(
-      overrides: [settingsProvider.overrideWith((_) => settings)],
+      overrides: [
+        settingsRepositoryProvider.overrideWithValue(settings),
+        notificationSchedulerProvider.overrideWithValue(scheduler.scheduler),
+      ],
     );
     notifier().start();
   });
   tearDown(() => container.dispose());
 
   test('starts on the splash, then the city step', () {
-    final fresh = ProviderContainer();
+    final fresh = ProviderContainer(
+      overrides: [settingsRepositoryProvider.overrideWithValue(settings)],
+    );
     addTearDown(fresh.dispose);
     expect(fresh.read(onboardingProvider).step, OnboardingStep.splash);
     expect(state().step, OnboardingStep.city);
@@ -80,7 +88,10 @@ void main() {
     await notifier().complete();
     expect(state().step, OnboardingStep.completing);
     expect(container.read(pendingOnboardingPermissionsProvider), isTrue);
-    expect(settings.savedCities, [('9541', 'ÜSKÜDAR', 'İSTANBUL')]);
+    expect(settings.current.districtId, '9541');
+    expect(settings.current.districtName, 'ÜSKÜDAR');
+    expect(settings.current.provinceName, 'İSTANBUL');
+    expect(scheduler.runs, isNotEmpty);
     expect(container.read(onboardingCompleteProvider), isTrue);
   });
 
@@ -88,7 +99,7 @@ void main() {
     notifier().selectProvince(istanbul);
     await notifier().complete();
     expect(state().step, OnboardingStep.city);
-    expect(settings.savedCities, isEmpty);
+    expect(settings.writes, 0);
     expect(container.read(pendingOnboardingPermissionsProvider), isFalse);
   });
 

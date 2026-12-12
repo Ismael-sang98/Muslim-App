@@ -805,4 +805,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String countdownSemantics(String prayer, int hours, int minutes) {
     return '$prayer dans $hours h $minutes min';
   }
+
+  @override
+  String get aboutPlatform => 'Plateforme';
+
+  @override
+  String get aboutRights => 'Tous droits réservés';
+
+  @override
+  String get updateAvailableTitle => 'Mise à jour disponible';
+
+  @override
+  String updateAvailableBody(String latest, String current) {
+    return 'Nouvelle version : v$latest\nVersion actuelle : v$current';
+  }
+
+  @override
+  String get updateLater => 'Plus tard';
+
+  @override
+  String get updateNow => 'Mettre à jour';
 }

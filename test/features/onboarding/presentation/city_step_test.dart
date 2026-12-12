@@ -5,11 +5,11 @@ import 'package:namaz_vakti/core/widgets/primary_button.dart';
 import 'package:namaz_vakti/features/onboarding/application/city_catalog.dart';
 import 'package:namaz_vakti/features/onboarding/application/onboarding_notifier.dart';
 import 'package:namaz_vakti/features/onboarding/presentation/widgets/city_step.dart';
-import 'package:namaz_vakti/features/settings/settings_provider.dart';
+import 'package:namaz_vakti/features/settings/data/settings_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../helpers/pump_app.dart';
-import '../fake_settings.dart';
+import '../../../helpers/fake_settings.dart';
 import '../onboarding_fixtures.dart';
 
 void main() {
@@ -21,7 +21,9 @@ void main() {
       theme: AppTheme.darkTheme,
       overrides: [
         provincesProvider.overrideWith((_) async => provinces),
-        settingsProvider.overrideWith((_) => FakeSettingsNotifier()),
+        settingsRepositoryProvider.overrideWithValue(
+          InMemorySettingsRepository(),
+        ),
       ],
     );
     final container = ProviderScope.containerOf(

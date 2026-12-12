@@ -15,7 +15,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/blob_background.dart';
 import '../../core/widgets/legacy_dark_theme.dart';
 import '../../l10n/app_localizations.dart';
-import '../settings/settings_provider.dart';
+import '../settings/application/settings_notifier.dart';
 import 'hadith_detail_screen.dart';
 import 'hadith_provider.dart';
 
@@ -261,7 +261,7 @@ class _CollectionChips extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final lang = ref.watch(settingsProvider).hadithLangue;
+    final lang = ref.watch(settingsProvider).language.name;
 
     return SizedBox(
       height: 48,

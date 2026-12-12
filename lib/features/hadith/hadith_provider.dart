@@ -6,7 +6,7 @@ import '../../core/api/hadith_api_service.dart';
 import '../../core/config/hadith_editions.dart';
 import '../../core/hive/hive_service.dart';
 import '../../core/log/app_log.dart';
-import '../settings/settings_provider.dart';
+import '../settings/application/settings_notifier.dart';
 
 // ── Result wrapper ─────────────────────────────────────────────────────────────
 
@@ -24,9 +24,9 @@ class HadithResult {
 
 // ── Providers ──────────────────────────────────────────────────────────────────
 
-// Unified with the app language: the hadith content follows settings.langue.
+// Unified with the app language: the hadith content follows settings.language.name.
 final hadithLangueProvider = Provider<String>(
-  (ref) => ref.watch(settingsProvider).langue,
+  (ref) => ref.watch(settingsProvider).language.name,
 );
 
 final selectedHadithCollectionProvider = StateProvider<String>(

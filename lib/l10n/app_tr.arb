@@ -489,5 +489,12 @@
         "type": "int"
       }
     }
-  }
+  },
+  "aboutPlatform": "Platform",
+  "aboutRights": "Tüm hakları saklıdır",
+  "updateAvailableTitle": "Güncelleme mevcut",
+  "updateAvailableBody": "Yeni sürüm: v{latest}\nMevcut sürüm: v{current}",
+  "@updateAvailableBody": {"description": "Update dialog body.", "placeholders": {"latest": {"type": "String"}, "current": {"type": "String"}}},
+  "updateLater": "Daha sonra",
+  "updateNow": "Güncelle"
 }

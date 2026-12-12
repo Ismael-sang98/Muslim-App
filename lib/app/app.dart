@@ -7,7 +7,7 @@ import '../core/theme/user_theme_scope.dart';
 import '../core/widgets/legacy_dark_theme.dart';
 import '../features/onboarding/application/onboarding_notifier.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
-import '../features/settings/settings_provider.dart';
+import '../features/settings/application/settings_notifier.dart';
 import '../l10n/app_localizations.dart';
 import 'main_shell.dart';
 

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
 
-import '../../settings/settings_provider.dart';
+import '../../settings/application/settings_notifier.dart';
 import '../domain/city_catalog.dart';
 import '../domain/district_match.dart';
 import 'onboarding_permissions.dart';
@@ -88,7 +88,11 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
     ref.read(pendingOnboardingPermissionsProvider.notifier).arm();
     await ref
         .read(settingsProvider.notifier)
-        .updateCity(district!.id, district.name, provinceNom: province!.name);
+        .updateDistrict(
+          districtId: district!.id,
+          districtName: district.name,
+          provinceName: province!.name,
+        );
   }
 }
 
@@ -99,5 +103,5 @@ final onboardingProvider =
 
 /// `isOnboardingComplete`: a district is saved.
 final onboardingCompleteProvider = Provider<bool>(
-  (ref) => ref.watch(settingsProvider).villeId.isNotEmpty,
+  (ref) => ref.watch(settingsProvider).hasDistrict,
 );

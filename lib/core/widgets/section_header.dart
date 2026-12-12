@@ -4,21 +4,14 @@ import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 
-/// Heading of a settings group (docs/05_UI_UX_DESIGN.md §2): 18 px icon in
-/// the section colour + uppercase `overline`, `space24` above.
+/// Heading of a settings group (docs/05_UI_UX_DESIGN.md §2): 18 px icon and
+/// uppercase `overline`, both in the theme accent (`accentPositive`, the same
+/// for every section — ADR 0004), `space24` above.
 class SectionHeader extends StatelessWidget {
-  const SectionHeader({
-    super.key,
-    required this.label,
-    required this.icon,
-    required this.color,
-  });
+  const SectionHeader({super.key, required this.label, required this.icon});
 
   final String label;
   final IconData icon;
-
-  /// Section colour (`AppColors.section*`).
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -34,14 +27,18 @@ class SectionHeader extends StatelessWidget {
         child: Row(
           children: [
             ExcludeSemantics(
-              child: Icon(icon, size: AppIconSize.sm, color: color),
+              child: Icon(
+                icon,
+                size: AppIconSize.sm,
+                color: palette.accentPositive,
+              ),
             ),
             const SizedBox(width: AppSpacing.space8),
             Expanded(
               child: Text(
                 label.toUpperCase(),
                 style: AppTypography.overline.copyWith(
-                  color: palette.textSecondary,
+                  color: palette.accentPositive,
                 ),
               ),
             ),
