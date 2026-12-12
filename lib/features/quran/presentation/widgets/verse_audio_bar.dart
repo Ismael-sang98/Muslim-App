@@ -4,13 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/reading_rules.dart';
 import 'audio_play_disc.dart';
 import 'audio_seek_bar.dart';
+import 'player_surface.dart';
+import 'playing_equalizer.dart';
 import '../../application/quran_audio_providers.dart';
 import '../../application/verse_audio_notifier.dart';
 
@@ -28,7 +29,6 @@ class VerseAudioBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppPalette.of(context);
     final l10n = AppLocalizations.of(context);
     final audio = ref.watch(verseAudioProvider);
     final notifier = ref.read(verseAudioProvider.notifier);
@@ -40,18 +40,7 @@ class VerseAudioBar extends ConsumerWidget {
               ' / ${formatPlaybackTime(duration)}'
         : null;
 
-    return Container(
-      margin: const EdgeInsets.fromLTRB(
-        AppSpacing.space12,
-        0,
-        AppSpacing.space12,
-        AppSpacing.space12,
-      ),
-      decoration: BoxDecoration(
-        color: palette.navBarBg,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        boxShadow: palette.shadowCard,
-      ),
+    return PlayerSurface(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -67,7 +56,7 @@ class VerseAudioBar extends ConsumerWidget {
                 AudioPlayDisc(
                   isPlaying: audio.isPlaying,
                   isLoading: audio.isLoading,
-                  iconColor: palette.navBarBg,
+                  iconColor: AppColors.brandGreenDeep,
                   tooltip: audio.isPlaying ? l10n.pauseAudio : l10n.resumeAudio,
                   onPressed: () => unawaited(notifier.togglePause()),
                 ),
@@ -82,6 +71,7 @@ class VerseAudioBar extends ConsumerWidget {
                       ?time,
                     ].join('  ·  '),
                     detailColor: muted,
+                    playing: audio.isPlaying,
                     semanticHint: l10n.openCurrentVerse,
                     onTap: onOpenVerse,
                   ),
@@ -124,6 +114,7 @@ class _NowPlaying extends StatelessWidget {
     required this.title,
     required this.detail,
     required this.detailColor,
+    required this.playing,
     required this.semanticHint,
     required this.onTap,
   });
@@ -131,6 +122,7 @@ class _NowPlaying extends StatelessWidget {
   final String title;
   final String detail;
   final Color detailColor;
+  final bool playing;
   final String semanticHint;
   final VoidCallback onTap;
 
@@ -156,16 +148,29 @@ class _NowPlaying extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleSmall.copyWith(
                   color: AppColors.white,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              Text(
-                detail,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.caption.copyWith(
-                  color: detailColor,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+              const SizedBox(height: AppSpacing.space2),
+              Row(
+                children: [
+                  PlayingEqualizer(
+                    playing: playing,
+                    color: AppColors.brandGreenLight,
+                  ),
+                  const SizedBox(width: AppSpacing.space6),
+                  Flexible(
+                    child: Text(
+                      detail,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(
+                        color: detailColor,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

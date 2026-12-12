@@ -34,6 +34,14 @@ class FullSurahAudioState {
 
   bool get isActive => chapterId != null;
 
+  /// Arabic name of the surah being played, empty when unknown.
+  String get arabicName {
+    for (final track in tracks) {
+      if (track.chapterId == chapterId) return track.arabicName;
+    }
+    return '';
+  }
+
   FullSurahAudioState copyWith({bool? isPlaying, bool? isLoading}) =>
       FullSurahAudioState(
         chapterId: chapterId,

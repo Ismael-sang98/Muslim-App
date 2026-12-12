@@ -68,7 +68,9 @@ void main() {
   testWidgets('tapping a row plays it and raises the player', (tester) async {
     await pumpAudio(tester);
     await tester.tap(find.text('Surah 1'));
-    await tester.pumpAndSettle();
+    // The playing equalizer loops: pump the slide-in, not until idle.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(player.played, ['https://cdn/1.mp3']);
     expect(player.controlsOwner, AudioPlaybackOwner.fullSurah);
     expect(find.byTooltip('Arrêter'), findsOneWidget);

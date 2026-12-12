@@ -33,6 +33,9 @@ class _AudioSeekBarState extends State<AudioSeekBar> {
   static const Color _accent = AppColors.brandGreenLight;
   static const double _trackAlpha = 0.2;
   static const double _timeAlpha = 0.72;
+  static const double _trackHeight = 3;
+  static const double _restThumb = AppSpacing.space4;
+  static const double _dragThumb = AppSpacing.space8;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +48,7 @@ class _AudioSeekBarState extends State<AudioSeekBar> {
         );
     final slider = SliderTheme(
       data: SliderTheme.of(context).copyWith(
-        trackHeight: AppSpacing.space4,
+        trackHeight: _trackHeight,
         padding: EdgeInsets.fromLTRB(
           AppSpacing.space24,
           AppSpacing.space12,
@@ -55,8 +58,13 @@ class _AudioSeekBarState extends State<AudioSeekBar> {
         activeTrackColor: _accent,
         inactiveTrackColor: _foreground.withValues(alpha: _trackAlpha),
         thumbColor: _accent,
-        thumbShape: const RoundSliderThumbShape(
-          enabledThumbRadius: AppSpacing.space6,
+        // The thumb stays discreet until it is held.
+        thumbShape: RoundSliderThumbShape(
+          enabledThumbRadius: _dragMilliseconds == null
+              ? _restThumb
+              : _dragThumb,
+          elevation: 0,
+          pressedElevation: 0,
         ),
         overlayColor: _accent.withValues(alpha: _trackAlpha),
         overlayShape: const RoundSliderOverlayShape(
@@ -87,7 +95,7 @@ class _AudioSeekBarState extends State<AudioSeekBar> {
       children: [
         slider,
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space20),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space24),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
