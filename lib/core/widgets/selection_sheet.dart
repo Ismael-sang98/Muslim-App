@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
+import '../utils/turkish_text.dart';
 
 /// One choice of a [SelectionSheet].
 @immutable
@@ -25,7 +27,7 @@ class SelectionSheet<T> extends StatefulWidget {
     required this.title,
     required this.items,
     this.selected,
-    this.normalize = _lowercase,
+    this.normalize = searchKey,
   });
 
   final String title;
@@ -34,7 +36,8 @@ class SelectionSheet<T> extends StatefulWidget {
   /// Currently selected value, marked with a check.
   final T? selected;
 
-  /// Folds labels and query before matching (e.g. Turkish diacritics).
+  /// Folds labels and query before matching; Turkish diacritics and case
+  /// are ignored by default.
   final String Function(String) normalize;
 
   /// Shows the sheet; resolves to the picked value, or `null` if dismissed.
@@ -43,9 +46,10 @@ class SelectionSheet<T> extends StatefulWidget {
     required String title,
     required List<SelectionItem<T>> items,
     T? selected,
-    String Function(String) normalize = _lowercase,
+    String Function(String) normalize = searchKey,
   }) => showModalBottomSheet<T>(
     context: context,
+    sheetAnimationStyle: AppMotion.modalStyle,
     isScrollControlled: true,
     backgroundColor: AppColors.brandGreenDark,
     builder: (_) => SelectionSheet<T>(
@@ -55,8 +59,6 @@ class SelectionSheet<T> extends StatefulWidget {
       normalize: normalize,
     ),
   );
-
-  static String _lowercase(String value) => value.toLowerCase();
 
   @override
   State<SelectionSheet<T>> createState() => _SelectionSheetState<T>();

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/onboarding/application/onboarding_permissions.dart';
 import '../features/prayer_times/presentation/screens/prayer_home_screen.dart';
 import '../features/hub/hub_screen.dart';
 import '../features/quran/quran_screen.dart';
@@ -14,9 +17,17 @@ import 'widgets/fade_indexed_stack.dart';
 ///
 /// Every tab stays mounted, so its state (scroll position, loaded data)
 /// survives a round trip (DEF-10). Switching only cross-fades opacity.
-class MainShell extends ConsumerWidget {
+///
+/// Its first frame runs the permission requests deferred by onboarding
+/// (`pendingOnboardingPermissions`, docs/03 §2.2).
+class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
+  @override
+  ConsumerState<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends ConsumerState<MainShell> {
   static const _screens = <AppTab, Widget>{
     AppTab.home: PrayerHomeScreen(),
     AppTab.quran: QuranScreen(),
@@ -25,7 +36,18 @@ class MainShell extends ConsumerWidget {
   };
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        ref.read(pendingOnboardingPermissionsProvider.notifier).runIfPending(),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final active = ref.watch(activeTabProvider);
 
     return Scaffold(

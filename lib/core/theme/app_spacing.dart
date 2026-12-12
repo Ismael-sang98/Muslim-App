@@ -77,3 +77,15 @@ abstract final class AppIconSize {
   /// Leading icon disc of settings tiles.
   static const double disc = 36;
 }
+
+/// Brand artwork heights (docs/05_UI_UX_DESIGN.md §3 Onboarding).
+abstract final class AppArtwork {
+  /// Logo of the onboarding splash.
+  static const double splashLogo = 280;
+
+  /// Logo above the city selection.
+  static const double cityLogo = 180;
+
+  /// Progress indicator of the completing step.
+  static const double loader = 70;
+}

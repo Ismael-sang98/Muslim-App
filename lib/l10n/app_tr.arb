@@ -19,6 +19,11 @@
   "selectCity": "Şehir Seç",
   "selectProvince": "İl Seç",
   "selectDistrict": "İlçe Seç",
+  "selectDistrictIn": "{province} — İlçe Seç",
+  "@selectDistrictIn": {
+    "description": "District picker title with the province name.",
+    "placeholders": {"province": {"type": "String"}}
+  },
   "darkMode": "Karanlık Mod",
   "lightMode": "Aydınlık Mod",
   "systemMode": "Sistem Modu",

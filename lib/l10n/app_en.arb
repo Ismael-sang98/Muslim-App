@@ -19,6 +19,7 @@
   "selectCity": "Select City",
   "selectProvince": "Select Province",
   "selectDistrict": "Select District",
+  "selectDistrictIn": "Select District — {province}",
   "darkMode": "Dark Mode",
   "lightMode": "Light Mode",
   "systemMode": "System Mode",

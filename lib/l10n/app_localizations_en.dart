@@ -66,6 +66,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectDistrict => 'Select District';
 
   @override
+  String selectDistrictIn(String province) {
+    return 'Select District — $province';
+  }
+
+  @override
   String get darkMode => 'Dark Mode';
 
   @override

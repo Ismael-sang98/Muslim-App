@@ -214,6 +214,12 @@ abstract class AppLocalizations {
   /// **'İlçe Seç'**
   String get selectDistrict;
 
+  /// District picker title with the province name.
+  ///
+  /// In tr, this message translates to:
+  /// **'{province} — İlçe Seç'**
+  String selectDistrictIn(String province);
+
   /// No description provided for @darkMode.
   ///
   /// In tr, this message translates to:

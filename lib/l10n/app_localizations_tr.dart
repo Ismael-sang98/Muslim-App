@@ -66,6 +66,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get selectDistrict => 'İlçe Seç';
 
   @override
+  String selectDistrictIn(String province) {
+    return '$province — İlçe Seç';
+  }
+
+  @override
   String get darkMode => 'Karanlık Mod';
 
   @override

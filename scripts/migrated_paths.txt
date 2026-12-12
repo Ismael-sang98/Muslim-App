@@ -17,3 +17,7 @@ lib/core/time/
 # Slice 4 — notifications, persistent notification, widgets
 lib/core/notifications/
 lib/core/platform/
+# Slice 5 — onboarding & localisation
+lib/features/onboarding/
+lib/core/location/
+lib/core/utils/turkish_text.dart

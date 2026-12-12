@@ -71,14 +71,14 @@
 - [x] [✓] `verify` vert ; recette : notifications le 30 → 2 du mois suivant sans rouvrir l'app (DEF-02), persistante, widgets, redémarrage. *Recette émulateur 2026-12-12 : 208 alarmes exactes du 12/12 au 01/01 (limite du cache proxy), conservées après redémarrage ; persistante native affichée ; 17 clés widgets écrites. Non vérifié : déclenchement réel d'une alarme (horloge de l'image non modifiable).*
 
 ## Slice 5 — Onboarding & localisation
-- [ ] [V] `Province`, `District` (domain) ; `CityCatalogRepository` (asset, cache mémoire).
-- [ ] [S] `matchDistrict(placemark, provinces)` pur (PRD §5.8) + `turkish_text.dart` (`foldTurkish`, `normalizePlaceName`).
-- [ ] [DB] `LocationRepository` (geolocator/geocoding → `DeviceException`).
-- [ ] [W] `OnboardingNotifier` (`Notifier`) : `copyWith` à sentinelle, district remis à `null` au changement de province (DEF-01) ; `pendingOnboardingPermissions` traité par `MainShell` au premier affichage.
-- [ ] [UI] Découpage `onboarding_screen.dart` (splash, city_step, loading_step) avec `SelectionSheet`.
-- [ ] [UI] Raffinement ADR 0004 : logo du splash natif Android 12+ non rogné (asset centré dans la zone sûre de l'icône, sans traits de construction).
-- [ ] [T] `DEF-01: changing province clears district`, normalisation (İstanbul, Üsküdar, « (Merkez) »), matching exact/containment/merkez, widget test : « Continuer » désactivé après changement de province.
-- [ ] [✓] `verify` vert ; recette : GPS accordé/refusé/définitivement refusé.
+- [x] [V] `Province`, `District` (domain) ; `CityCatalogRepository` (asset, cache mémoire).
+- [x] [S] `matchDistrict(placemark, provinces)` pur (PRD §5.8) + `turkish_text.dart` (`foldTurkish`, `normalizePlaceName`).
+- [x] [DB] `LocationRepository` (geolocator/geocoding → `DeviceException`).
+- [x] [W] `OnboardingNotifier` (`Notifier`) : `copyWith` à sentinelle, district remis à `null` au changement de province (DEF-01) ; `pendingOnboardingPermissions` traité par `MainShell` au premier affichage.
+- [x] [UI] Découpage `onboarding_screen.dart` (splash, city_step, loading_step) avec `SelectionSheet`.
+- [x] [UI] Raffinement ADR 0004 : logo du splash natif Android 12+ non rogné (asset centré dans la zone sûre de l'icône, sans traits de construction).
+- [x] [T] `DEF-01: changing province clears district`, normalisation (İstanbul, Üsküdar, « (Merkez) »), matching exact/containment/merkez, widget test : « Continuer » désactivé après changement de province.
+- [x] [✓] `verify` vert ; recette : GPS accordé/refusé/définitivement refusé. *Recette Pixel 10 Pro 2026-12-12 : détection réelle MUŞ (Merkez) ; refus ⇒ snackbar ; 2ᵉ refus ⇒ réglages de l'app ; DEF-01 (İZMİR ⇒ district vidé, « Devam » désactivé) ; permissions demandées après l'affichage de l'accueil ; splash Android 12+ vérifié sur émulateur.*
 
 ## Slice 6 — Réglages, À propos & mise à jour
 - [ ] [DB] `SettingsRepository` (`read`, `update`) ; `hadithLangue` toujours réécrit = `langue`, jamais lu.

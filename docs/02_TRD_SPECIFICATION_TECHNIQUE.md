@@ -140,7 +140,7 @@ Toutes les méthodes renvoient des types du `domain/` et lèvent uniquement des 
 | `PrayerTimesRepository` | `MonthlyPrayerSchedule? readCachedMonth(districtId, monthKey)` · `List<MonthlyPrayerSchedule> readCachedMonthsFrom(districtId, monthKey)` · `Future<Map<String, MonthlyPrayerSchedule>> fetchAndCache(districtId)` · `DateTime? cachedAt(districtId, monthKey)` | Hive `prayer_cache` + proxy |
 | `SettingsRepository` | `AppSettings read()` · `Future<void> update(AppSettings Function(AppSettings))` | Hive `settings` key 0 |
 | `CityCatalogRepository` | `Future<List<Province>> loadProvinces()` (cache mémoire après 1ᵉʳ chargement) | asset `villes_turquie.json` |
-| `LocationRepository` | `Future<GeoPosition> currentPosition({Duration timeLimit})` · `Future<GeoPosition?> lastKnown()` · `Future<Placemark?> reverseGeocode(GeoPosition)` | geolocator + geocoding |
+| `LocationRepository` | `Future<GeoPosition> currentPosition({Duration timeLimit})` · `Future<GeoPosition?> lastKnown()` · `Future<PlaceNames?> reverseGeocode(GeoPosition)` (noms du domaine, pas le type `Placemark`) · `openAppSettings()` — `lib/core/location/` (réutilisé par la Qibla) | geolocator + geocoding |
 | `QuranRepository` | `chapters()` · `surahVerses(id)` · `dailyVerse(today)` · `search(query, lang)` · `offlineSearch(query, lang)` | quran.com + `quran_cache` + `quran_content_cache` |
 | `QuranUserDataRepository` | `lastRead` get/set · `favorites` get/toggle · `arabicFontSize` get/set · `selectedVerseReciter` · `selectedChapterReciter` · `fullSurahResume` get/set · `wifiOnly` get/set | `quran_cache` |
 | `QuranAudioCatalogRepository` | `chapterReciters(lang)` · `chapterAudioFiles(reciterId)` · `verseReciters()` · `verseAudioUrls(recitationId, chapterId)` | quran.com + cache |
