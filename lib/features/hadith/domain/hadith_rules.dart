@@ -154,3 +154,12 @@ String hadithShareText(String collectionName, Hadith hadith) {
   final grade = hadith.grade.isEmpty ? '' : ' (${hadith.grade})';
   return '$collectionName #${hadith.number}$grade\n\n${hadith.text}';
 }
+
+/// Share of an edition download received (ADR 0008): `null` while the total
+/// is unknown, else within [0, 1] and floored to the whole percent, so the
+/// shown progress changes at most once per percent.
+double? downloadFraction(int received, int total) {
+  if (total <= 0) return null;
+  final percent = (received * 100 ~/ total).clamp(0, 100);
+  return percent / 100;
+}

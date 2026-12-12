@@ -34,7 +34,14 @@ class HadithEditionNotifier
   Future<HadithEditionView> build(HadithEditionKey key) async {
     final result = await ref
         .watch(hadithRepositoryProvider)
-        .edition(key.lang, key.collection);
+        .edition(
+          key.lang,
+          key.collection,
+          // Looked up per call: the progress state only lives while shown.
+          onProgress: (received, total) => ref
+              .read(hadithDownloadProgressProvider(key).notifier)
+              .report(received, total),
+        );
     return HadithEditionView(result.edition, usedFallback: result.usedFallback);
   }
 
@@ -60,6 +67,32 @@ final hadithEditionProvider = AsyncNotifierProvider.autoDispose
     .family<HadithEditionNotifier, HadithEditionView, HadithEditionKey>(
       HadithEditionNotifier.new,
     );
+
+/// A running edition download (ADR 0008): [fraction] received, `null`
+/// while the size is unknown.
+typedef HadithDownloadStatus = ({double? fraction});
+
+/// Progress of an edition download, `null` until the first bytes arrive.
+/// Watched only by the loading state, so a retry starts from scratch.
+class HadithDownloadProgressNotifier
+    extends AutoDisposeFamilyNotifier<HadithDownloadStatus?, HadithEditionKey> {
+  @override
+  HadithDownloadStatus? build(HadithEditionKey key) => null;
+
+  void report(int received, int total) {
+    final HadithDownloadStatus next = (
+      fraction: downloadFraction(received, total),
+    );
+    if (next != state) state = next;
+  }
+}
+
+final hadithDownloadProgressProvider = NotifierProvider.autoDispose
+    .family<
+      HadithDownloadProgressNotifier,
+      HadithDownloadStatus?,
+      HadithEditionKey
+    >(HadithDownloadProgressNotifier.new);
 
 /// The hadith of the day and where it comes from (PRD §5.9).
 typedef DailyHadith = ({Hadith hadith, String collectionName});

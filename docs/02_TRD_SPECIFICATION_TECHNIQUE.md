@@ -105,7 +105,8 @@ Mapping erreurs : timeout ⇒ `NET_TIMEOUT` ; connexion ⇒ `NET_OFFLINE` ; 401/
 | Repli | Sur 404 ou ≥ 500 : `GET …/{edition}.json` |
 | Timeouts | 10 s / 15 s |
 | Réponse | `{ metadata{ name, sections{ "n": name }, section_details{ "n": { hadithnumber_first, hadithnumber_last } } }, hadiths[{ hadithnumber: num, text, grades[{ name, grade }] }] }` |
-| Décodage | `HadithApi.fetchEdition` renvoie le JSON brut ; `HadithCodec` (data) le normalise dans `HadithRepository`. Le JSON du cache est décodé hors du thread UI (`compute`). |
+| Transfert | Client HTTP dédié sans décompression automatique (`autoUncompress = false`), `Accept-Encoding: gzip`, réponse en octets : le `Content-Length` compressé donne le total de `onProgress(received, total)` (ADR 0008). |
+| Décodage | `HadithApi.fetchEdition` décompresse (gzip si `Content-Encoding` l'indique), décode UTF-8 puis JSON **hors du thread UI** (`compute`) et renvoie le JSON brut ; `HadithCodec` (data) le normalise dans `HadithRepository`. Le JSON du cache est décodé hors du thread UI (`compute`). |
 | Normalisation | `hadithnumber` : **rejet** des numéros non entiers (`7.5`, `"7"`, absent ; `7.0` accepté) — entrée ignorée et journalisée `HADITH_PARSE_ERROR`, le reste de l'édition est servi ; HTML retiré, espaces fusionnés ; `grade` = premier grade non vide ; sections triées par `first` |
 | Erreurs | `FormatException` ⇒ `HADITH_PARSE_ERROR` ; Dio ⇒ mapping §3.1 ; édition `null` pour la langue ⇒ **pas une erreur** : repli `eng-*` + `usedFallback = true` |
 
@@ -128,6 +129,8 @@ Mapping erreurs : timeout ⇒ `NET_TIMEOUT` ; connexion ⇒ `NET_OFFLINE` ; 401/
 | | `getState` | — | `{ status: DownloadStatus, queue: [entry…], total: int, completed: int, progress: double 0..1, current_chapter: int, current_name: String, wifi_only: bool }` | `PlatformException` ⇒ `{status: "idle"}` |
 
 ### 4.2 Clés `home_widget` (immuables)
+Le rafraîchissement passe `qualifiedAndroidName: 'com.example.namaz_vakti.<Provider>'` : les classes vivent dans le namespace Gradle, pas sous l'`applicationId` (DEF-24).
+
 `next_label`, `city`, `date`, `language_code`, `prayer_schedule_json` (`[{date:"YYYY-MM-DD", imsak…yatsi:"HH:MM"}]`), `p_{imsak|gunes|ogle|ikindi|aksam|yatsi}_name`, `p_{…}_time`. Providers mis à jour : `NextPrayerWidgetProvider`, `PrayerTimesWidgetProvider`.
 
 ### 4.3 Actions Android (immuables)

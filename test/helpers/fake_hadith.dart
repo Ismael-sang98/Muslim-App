@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:namaz_vakti/core/api/app_exception.dart';
 import 'package:namaz_vakti/features/hadith/data/hadith_api.dart';
 import 'package:namaz_vakti/features/hadith/data/hadith_cache_store.dart';
@@ -46,9 +48,22 @@ class FakeHadithApi implements HadithApi {
   /// When set, every fetch throws it.
   AppException? failure;
 
+  /// Reported to `onProgress`, as (received, total), before answering.
+  List<(int, int)> progress = const [];
+
+  /// When set, fetches wait for it after reporting [progress].
+  Completer<void>? gate;
+
   @override
-  Future<Object?> fetchEdition(String edition) async {
+  Future<Object?> fetchEdition(
+    String edition, {
+    DownloadProgress? onProgress,
+  }) async {
     fetched.add(edition);
+    for (final (received, total) in progress) {
+      onProgress?.call(received, total);
+    }
+    await gate?.future;
     final error = failure;
     if (error != null) throw error;
     if (!payloads.containsKey(edition)) {

@@ -15,6 +15,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../application/hadith_browse_notifiers.dart';
 import '../../application/hadith_edition_notifier.dart';
 import '../widgets/collection_chips.dart';
+import '../widgets/hadith_download_progress.dart';
 import '../widgets/hadith_favorites_list.dart';
 import '../widgets/hadith_list.dart';
 import '../widgets/hadith_search_bar.dart';
@@ -164,9 +165,14 @@ class _EditionBody extends ConsumerWidget {
           AppSpacing.screenMargin,
           0,
         ),
-        child: LoadingSkeleton.list(
-          count: _skeletonCount,
-          height: _skeletonHeight,
+        child: Column(
+          children: [
+            HadithDownloadProgress(editionKey: editionKey),
+            LoadingSkeleton.list(
+              count: _skeletonCount,
+              height: _skeletonHeight,
+            ),
+          ],
         ),
       ),
     };

@@ -993,4 +993,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String calendarDaySemantics(int day, String hijri) {
     return '$day, $hijri';
   }
+
+  @override
+  String get hadithDownloading => 'Downloading the collection…';
+
+  @override
+  String hadithDownloadingPercent(int percent) {
+    return 'Downloading the collection… $percent%';
+  }
+
+  @override
+  String get hadithDownloadOnce =>
+      'Only once: it will then be available offline.';
 }

@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 
 import 'app_exception.dart';
 
@@ -17,6 +20,7 @@ abstract final class DioFactory {
     Duration receiveTimeout = defaultReceiveTimeout,
     Map<String, Object?> headers = const {},
     List<Interceptor> interceptors = const [],
+    bool decompress = true,
   }) {
     final dio = Dio(
       BaseOptions(
@@ -27,6 +31,13 @@ abstract final class DioFactory {
       ),
     );
     dio.interceptors.addAll(interceptors);
+    if (!decompress) {
+      // The compressed `Content-Length` stays the progress total (ADR 0008);
+      // the caller inflates the bytes itself.
+      dio.httpClientAdapter = IOHttpClientAdapter(
+        createHttpClient: () => HttpClient()..autoUncompress = false,
+      );
+    }
     return dio;
   }
 }

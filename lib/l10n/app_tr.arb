@@ -661,5 +661,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "hadithDownloading": "Koleksiyon indiriliyor…",
+  "hadithDownloadingPercent": "Koleksiyon indiriliyor… %{percent}",
+  "@hadithDownloadingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "hadithDownloadOnce": "Yalnızca bir kez: ardından çevrimdışı kullanılabilir."
 }

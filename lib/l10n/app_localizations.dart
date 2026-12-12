@@ -1761,6 +1761,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{day}, {hijri}'**
   String calendarDaySemantics(int day, String hijri);
+
+  /// No description provided for @hadithDownloading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koleksiyon indiriliyor…'**
+  String get hadithDownloading;
+
+  /// No description provided for @hadithDownloadingPercent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koleksiyon indiriliyor… %{percent}'**
+  String hadithDownloadingPercent(int percent);
+
+  /// No description provided for @hadithDownloadOnce.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca bir kez: ardından çevrimdışı kullanılabilir.'**
+  String get hadithDownloadOnce;
 }
 
 class _AppLocalizationsDelegate

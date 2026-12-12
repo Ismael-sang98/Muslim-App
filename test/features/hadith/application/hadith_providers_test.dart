@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:namaz_vakti/core/api/app_exception.dart';
@@ -68,6 +70,28 @@ void main() {
       expect(container.read(hadithEditionProvider(key)).value, same(view));
     },
   );
+
+  test('a download reports its progress per edition key (ADR 0008)', () async {
+    const key = (lang: 'tr', collection: 'bukhari');
+    api
+      ..progress = [(25, 100), (25, 100), (99, -1)]
+      ..gate = Completer<void>();
+    final progress = <HadithDownloadStatus?>[];
+    final watch = container.listen(
+      hadithDownloadProgressProvider(key),
+      (_, next) => progress.add(next),
+      fireImmediately: true,
+    );
+    addTearDown(watch.close);
+    final edition = container.listen(hadithEditionProvider(key), (_, _) {});
+    addTearDown(edition.close);
+    await Future<void>.delayed(Duration.zero);
+
+    // Duplicate reports are dropped; an unknown total is indeterminate.
+    expect(progress, [null, (fraction: 0.25), (fraction: null)]);
+    api.gate!.complete();
+    await container.read(hadithEditionProvider(key).future);
+  });
 
   test('font size steps by one within 12–22', () {
     final notifier = container.read(hadithFontSizeProvider.notifier);

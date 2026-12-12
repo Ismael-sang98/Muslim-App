@@ -10,9 +10,11 @@ import '../log/app_log.dart';
 class HomeWidgetBridge {
   const HomeWidgetBridge();
 
-  static const List<String> _providers = [
-    'NextPrayerWidgetProvider',
-    'PrayerTimesWidgetProvider',
+  /// Fully qualified: the classes live in the Gradle namespace, not under
+  /// the application id `home_widget` would prefix (DEF-24).
+  static const List<String> providers = [
+    'com.example.namaz_vakti.NextPrayerWidgetProvider',
+    'com.example.namaz_vakti.PrayerTimesWidgetProvider',
   ];
 
   /// Stores [data] then redraws both widgets. Failures (no widget placed,
@@ -22,8 +24,8 @@ class HomeWidgetBridge {
       for (final MapEntry(:key, :value) in data.entries) {
         await HomeWidget.saveWidgetData<String>(key, value);
       }
-      for (final provider in _providers) {
-        await HomeWidget.updateWidget(androidName: provider);
+      for (final provider in providers) {
+        await HomeWidget.updateWidget(qualifiedAndroidName: provider);
       }
     } on Object catch (error) {
       AppLog.w(

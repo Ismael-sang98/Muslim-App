@@ -154,6 +154,15 @@
 - [x] [T] `buildPersistentEntries` (passées du jour incluses), repli Flutter.
 - [x] [✓] `verify` vert ; recette Pixel widgets en clair et en sombre, notification. *Widgets validés en clair et en sombre ; notification vérifiée le 2026-12-13 (titre, ville, compte à rebours, frise de 5 segments).*
 
+## Slice 11.3 — Progression des hadiths (ADR 0008) et rafraîchissement des widgets (DEF-24)
+- [x] [S] `downloadFraction(received, total)` (domain) : `null` si total inconnu, bornée [0, 1], arrondie au pour cent inférieur.
+- [x] [D] `HadithApi` : client sans décompression automatique, octets + `onProgress`, gzip/UTF-8/JSON décodés par `compute` ; `HadithRepository.edition(…, onProgress:)`.
+- [x] [W] `hadithDownloadProgressProvider` (autoDispose, par clé d'édition), alimenté par `HadithEditionNotifier`.
+- [x] [UI] `HadithHome` : bloc de progression au-dessus des cartes de chargement ; ARB ×3 `hadithDownloading`, `hadithDownloadingPercent`, `hadithDownloadOnce`.
+- [x] [W] `HomeWidgetBridge` : `qualifiedAndroidName` (DEF-24).
+- [x] [T] `downloadFraction` ; API (gzip, identité, progression, repli `.json`) ; bloc de progression ; `DEF-24: …`.
+- [x] [✓] `verify` vert ; recette Pixel sur Wi-Fi lent (progression visible) et widgets rafraîchis après changement de langue. *Validé par l'utilisateur le 2026-12-13.*
+
 ## Slice finale — Durcissement production & audit `PROD_CONFIG`
 - [x] [W] Activer `strict-casts: true` ; corriger toutes les violations.
 - [x] [W] Étendre `check_file_size.sh`, `check_layers.sh`, `check_hardcoded_strings.sh` à **tout** `lib/` (suppression de `migrated_paths.txt`).
@@ -161,7 +170,7 @@
 - [x] [T] Couverture : rapport ≥ 90 % `domain/`, ≥ 80 % `data/` + `application/` ; `hive_compat_test.dart` (données v2.7.2). *Mesure 2026-12-12 : domain 100 %, application 81,8 %, data 84,9 %.*
 - [x] [W] Passer chaque ligne de `PROD_CONFIG.md` à ✅ (ou justification) ; mettre à jour `CLAUDE.md`, `AGENTS.md`, `README.md` (build avec `--dart-define-from-file`). *Audit 2026-12-12 : correctifs STO-04 (`.part` orphelins), SEC-11 (URL audio en https), PERF-04 (compte à rebours suspendu hors écran) ; lignes ⏳ = étapes release (APK signé, recette, publication).*
 - [x] [UI] Retrait de `LegacyScaffold`/`LegacyDarkTheme`/`UserThemeScope` (ADR 0003 §5) : onboarding et dialogues au thème de l'utilisateur, après aperçu validé. *Aperçu validé le 2026-12-13 ; correctif : étape de chargement centrée.*
-- [ ] [UI] Recette complète `08` §6 sur appareil physique (mise à jour par-dessus 2.7.2).
+- [x] [UI] Recette complète `08` §6 sur appareil physique (mise à jour par-dessus 2.7.2). *Pixel 2026-12-13 ; correctifs ADR 0008 et DEF-24.*
 - [ ] [W] Bump de version (`2.8.0+2`) *(fait)*, APK release signé, publication GitHub Release (asset `.apk` pour `AppUpdateRepository`).
 - [ ] [✓] `verify` vert ; 0 fichier > 300 lignes ; 0 issue d'analyse ; release publiée.
 

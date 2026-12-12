@@ -205,6 +205,25 @@ void main() {
     expect(edition.sectionFor(7)?.name, 'A');
     expect(edition.sectionFor(8), isNull);
   });
+
+  group('downloadFraction (ADR 0008)', () {
+    test('unknown total → null (indeterminate)', () {
+      expect(downloadFraction(500, -1), isNull);
+      expect(downloadFraction(500, 0), isNull);
+    });
+
+    test('floored to the whole percent', () {
+      expect(downloadFraction(0, 1738142), 0);
+      expect(downloadFraction(608350, 1738142), 0.35);
+      expect(downloadFraction(1738141, 1738142), 0.99);
+      expect(downloadFraction(1738142, 1738142), 1);
+    });
+
+    test('bounded to [0, 1]', () {
+      expect(downloadFraction(3000, 1000), 1);
+      expect(downloadFraction(-5, 1000), 0);
+    });
+  });
 }
 
 String _describe(HadithRow row) => switch (row) {

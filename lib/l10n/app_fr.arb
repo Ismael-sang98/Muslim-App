@@ -300,5 +300,8 @@
   "nextMonth": "Mois suivant",
   "hijriMonth": "{month, select, m1{Mouharram} m2{Safar} m3{Rabia al-awal} m4{Rabia ath-thani} m5{Joumada al-oula} m6{Joumada ath-thania} m7{Rajab} m8{Chaabane} m9{Ramadan} m10{Chawwal} m11{Dhou al-qida} m12{Dhou al-hijja} other{}}",
   "hijriMonthShort": "{month, select, m1{Mouh} m2{Saf} m3{Rab I} m4{Rab II} m5{Jou I} m6{Jou II} m7{Raj} m8{Chaa} m9{Ram} m10{Chaw} m11{Qid} m12{Hij} other{}}",
-  "calendarDaySemantics": "{day}, {hijri}"
+  "calendarDaySemantics": "{day}, {hijri}",
+  "hadithDownloading": "Téléchargement du recueil…",
+  "hadithDownloadingPercent": "Téléchargement du recueil… {percent} %",
+  "hadithDownloadOnce": "Une seule fois : il restera disponible hors ligne."
 }

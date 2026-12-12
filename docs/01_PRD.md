@@ -179,7 +179,7 @@ L'application n'a **aucune authentification** ; il existe un seul rôle applicat
 
 ### M12 — Hadiths
 1. 8 recueils ; édition choisie par `editionFor(langue, recueil)` ; `null` ⇒ édition anglaise + badge « repli ».
-2. Téléchargement de l'édition complète (`.min.json` puis repli `.json` sur 404/5xx) ; mise en cache permanente ; pull-to-refresh pour recharger.
+2. Téléchargement de l'édition complète (`.min.json` puis repli `.json` sur 404/5xx) ; mise en cache permanente ; pull-to-refresh pour recharger. Pendant le premier téléchargement, l'écran affiche le pourcentage reçu, ou une progression indéterminée si la taille est inconnue (ADR 0008).
 3. Navigation par sections ; recherche en mémoire (sous-chaîne insensible à la casse, ou numéro exact si la saisie est numérique).
 4. Détail : `PageView` précédent/suivant, grade, section, taille de police 12–22 (défaut 14), favori, copier, **partager** (`"{nomRecueil} #{n} ({grade})\n\n{texte}"`).
 5. Progression : dernier numéro par recueil ; bandeau « Reprendre ».
@@ -358,6 +358,7 @@ hégirien(d)  = diyanet(d) si ≠ ∅, sinon tabulaire(d + k)        (tabulaire 
 | DEF-21 | Config | Namespace Gradle `com.example.namaz_vakti` ≠ `applicationId` `com.ismaeldev.muslim` ; titre `MaterialApp` « Namaz Vakti » ≠ libellé « Muslim ». | Basse |
 | DEF-22 | Sécurité | La clé API Quran est compilée en clair dans l'APK ; aucun fichier modèle `quran_config.example.dart` ⇒ un clone neuf ne compile pas. | Moyenne |
 | DEF-23 | Thème | `BlobBackground` impose un fond vert foncé fixe : le mode clair n'a quasiment aucun effet visible. | Basse |
+| DEF-24 | Widgets | `HomeWidget.updateWidget(androidName:)` cherche la classe sous l'`applicationId` (`com.ismaeldev.muslim.*`) alors que les providers vivent dans `com.example.namaz_vakti` : le rafraîchissement demandé par Flutter échoue (`ClassNotFoundException`), les widgets n'attendent que leur mise à jour native. Constaté en recette 2.8.0 (2026-12-13), présent depuis la 2.7.2. | Moyenne |
 
 ---
 

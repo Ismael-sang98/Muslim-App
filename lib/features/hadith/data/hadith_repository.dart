@@ -27,14 +27,18 @@ class HadithRepository {
   final HadithCacheStore _store;
 
   /// Throws [AppException]s only; an unknown collection is
-  /// `HADITH_PARSE_ERROR`.
-  Future<HadithEditionResult> edition(String lang, String collection) async {
+  /// `HADITH_PARSE_ERROR`. [onProgress] follows a download, not a cache read.
+  Future<HadithEditionResult> edition(
+    String lang,
+    String collection, {
+    DownloadProgress? onProgress,
+  }) async {
     final resolved = _resolve(lang, collection);
     final cached = await _cached(resolved.id);
     if (cached != null) {
       return (edition: cached, usedFallback: resolved.usedFallback);
     }
-    return _download(resolved.id, resolved.usedFallback);
+    return _download(resolved.id, resolved.usedFallback, onProgress);
   }
 
   /// Pull-to-refresh: downloads again; the cached payload is replaced only
@@ -69,8 +73,12 @@ class HadithRepository {
     }
   }
 
-  Future<HadithEditionResult> _download(String id, bool usedFallback) async {
-    final json = await _api.fetchEdition(id);
+  Future<HadithEditionResult> _download(
+    String id,
+    bool usedFallback, [
+    DownloadProgress? onProgress,
+  ]) async {
+    final json = await _api.fetchEdition(id, onProgress: onProgress);
     final HadithEdition edition;
     try {
       edition = HadithCodec.decode(id, json);

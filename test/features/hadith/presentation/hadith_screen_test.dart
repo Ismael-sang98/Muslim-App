@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,7 +39,11 @@ void main() {
     userData = InMemoryHadithUserData();
   });
 
-  Future<void> pumpHome(WidgetTester tester, {String lang = 'en'}) async {
+  Future<void> pumpHome(
+    WidgetTester tester, {
+    String lang = 'en',
+    bool settle = true,
+  }) async {
     await pumpApp(
       tester,
       const HadithScreen(),
@@ -50,7 +56,7 @@ void main() {
         hadithLanguageProvider.overrideWithValue(lang),
       ],
     );
-    await tester.pumpAndSettle();
+    if (settle) await tester.pumpAndSettle();
   }
 
   testWidgets('lists the collection under its chapter headers', (tester) async {
@@ -140,6 +146,47 @@ void main() {
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(find.text('Back'), findsOneWidget);
+  });
+
+  testWidgets('a first download shows its progress, then the list', (
+    tester,
+  ) async {
+    api
+      ..progress = [(35, 100)]
+      ..gate = Completer<void>();
+    await pumpHome(tester, settle: false);
+    await tester.pump();
+
+    expect(find.text('Downloading the collection… 35%'), findsOneWidget);
+    expect(
+      find.text('Only once: it will then be available offline.'),
+      findsOneWidget,
+    );
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(bar.value, isNotNull);
+
+    api.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Revelation'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+
+  testWidgets('an unknown size shows an indeterminate bar', (tester) async {
+    api
+      ..progress = [(4096, -1)]
+      ..gate = Completer<void>();
+    await pumpHome(tester, settle: false);
+    await tester.pump();
+
+    expect(find.text('Downloading the collection…'), findsOneWidget);
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(bar.value, isNull);
+    api.gate!.complete();
+    await tester.pumpAndSettle();
   });
 
   test('HadithFavorite keys stay "{edition}#{number}"', () {

@@ -52,6 +52,27 @@ void main() {
     expect(api.fetched, isEmpty);
   });
 
+  test('a download relays its progress; a cache hit reports none', () async {
+    final seen = <(int, int)>[];
+    api.progress = [(10, 40), (40, 40)];
+
+    await repository.edition(
+      'tr',
+      'bukhari',
+      onProgress: (received, total) => seen.add((received, total)),
+    );
+    expect(seen, [(10, 40), (40, 40)]);
+
+    seen.clear();
+    await repository.edition(
+      'tr',
+      'bukhari',
+      onProgress: (received, total) => seen.add((received, total)),
+    );
+    expect(seen, isEmpty);
+    expect(api.fetched, ['tur-bukhari']);
+  });
+
   test('English fallback: tr/qudsi is the English edition, flagged', () async {
     final result = await repository.edition('tr', 'qudsi');
 

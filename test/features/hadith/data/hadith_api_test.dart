@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -43,6 +46,21 @@ DioException _dioError(
       : null,
 );
 
+Future<Response<Object?>> _get(MockDio dio, String url) => dio.get<Object?>(
+  url,
+  options: any(named: 'options'),
+  onReceiveProgress: any(named: 'onReceiveProgress'),
+);
+
+Response<Object?> _bytes(List<int> body, {String? encoding}) => Response(
+  requestOptions: RequestOptions(path: ''),
+  statusCode: 200,
+  data: body,
+  headers: Headers.fromMap({
+    if (encoding != null) HttpHeaders.contentEncodingHeader: [encoding],
+  }),
+);
+
 // ── Tests ──────────────────────────────────────────────────────────────────────
 
 void main() {
@@ -58,7 +76,7 @@ void main() {
   group('HadithApi.fetchEdition', () {
     test('1 — .min.json disponible → JSON brut de l\'édition', () async {
       when(
-        () => mockDio.get<Object?>('$_base/eng-bukhari.min.json'),
+        () => _get(mockDio, '$_base/eng-bukhari.min.json'),
       ).thenAnswer((_) async => _response(_fakePayload('Sahih al-Bukhari')));
 
       final result = await service.fetchEdition('eng-bukhari');
@@ -67,9 +85,7 @@ void main() {
     });
 
     test('1b — un corps texte est décodé', () async {
-      when(
-        () => mockDio.get<Object?>('$_base/eng-bukhari.min.json'),
-      ).thenAnswer(
+      when(() => _get(mockDio, '$_base/eng-bukhari.min.json')).thenAnswer(
         (_) async => Response(
           requestOptions: RequestOptions(path: ''),
           statusCode: 200,
@@ -84,11 +100,11 @@ void main() {
 
     test('2 — .min.json → 404, .json disponible → fallback réussi', () async {
       when(
-        () => mockDio.get<Object?>('$_base/eng-bukhari.min.json'),
+        () => _get(mockDio, '$_base/eng-bukhari.min.json'),
       ).thenThrow(_dioError(DioExceptionType.badResponse, statusCode: 404));
 
       when(
-        () => mockDio.get<Object?>('$_base/eng-bukhari.json'),
+        () => _get(mockDio, '$_base/eng-bukhari.json'),
       ).thenAnswer((_) async => _response(_fakePayload('Sahih al-Bukhari')));
 
       final result = await service.fetchEdition('eng-bukhari');
@@ -98,7 +114,7 @@ void main() {
 
     test('3 — timeout réseau → NET_TIMEOUT', () async {
       when(
-        () => mockDio.get<Object?>('$_base/eng-bukhari.min.json'),
+        () => _get(mockDio, '$_base/eng-bukhari.min.json'),
       ).thenThrow(_dioError(DioExceptionType.connectionTimeout));
 
       expect(
@@ -109,7 +125,7 @@ void main() {
 
     test('4 — pas de réseau → NET_OFFLINE', () async {
       when(
-        () => mockDio.get<Object?>('$_base/eng-bukhari.min.json'),
+        () => _get(mockDio, '$_base/eng-bukhari.min.json'),
       ).thenThrow(_dioError(DioExceptionType.connectionError));
 
       expect(
@@ -119,9 +135,7 @@ void main() {
     });
 
     test('5 — JSON malformé (String invalide) → HADITH_PARSE_ERROR', () async {
-      when(
-        () => mockDio.get<Object?>('$_base/eng-bukhari.min.json'),
-      ).thenAnswer(
+      when(() => _get(mockDio, '$_base/eng-bukhari.min.json')).thenAnswer(
         (_) async => Response(
           requestOptions: RequestOptions(path: ''),
           statusCode: 200,
@@ -133,6 +147,60 @@ void main() {
         () => service.fetchEdition('eng-bukhari'),
         throwsA(_code(AppErrorCode.hadithParseError)),
       );
+    });
+
+    test(
+      '6 — corps gzip en octets → décompressé puis décodé (ADR 0008)',
+      () async {
+        final body = gzip.encode(utf8.encode(jsonEncode(_fakePayload('Ş'))));
+        when(
+          () => _get(mockDio, '$_base/eng-bukhari.min.json'),
+        ).thenAnswer((_) async => _bytes(body, encoding: 'gzip'));
+
+        expect(await service.fetchEdition('eng-bukhari'), _fakePayload('Ş'));
+      },
+    );
+
+    test('7 — corps non compressé en octets → décodé', () async {
+      final body = utf8.encode(jsonEncode(_fakePayload('Muslim')));
+      when(
+        () => _get(mockDio, '$_base/eng-bukhari.min.json'),
+      ).thenAnswer((_) async => _bytes(body));
+
+      expect(await service.fetchEdition('eng-bukhari'), _fakePayload('Muslim'));
+    });
+
+    test('8 — gzip invalide → HADITH_PARSE_ERROR', () async {
+      when(
+        () => _get(mockDio, '$_base/eng-bukhari.min.json'),
+      ).thenAnswer((_) async => _bytes([1, 2, 3], encoding: 'gzip'));
+
+      expect(
+        () => service.fetchEdition('eng-bukhari'),
+        throwsA(_code(AppErrorCode.hadithParseError)),
+      );
+    });
+
+    test('9 — demande gzip en octets et relaie la progression', () async {
+      final seen = <(int, int)>[];
+      when(() => _get(mockDio, '$_base/eng-bukhari.min.json')).thenAnswer((
+        invocation,
+      ) async {
+        final options = invocation.namedArguments[#options] as Options;
+        expect(options.responseType, ResponseType.bytes);
+        expect(options.headers?[HttpHeaders.acceptEncodingHeader], 'gzip');
+        final progress =
+            invocation.namedArguments[#onReceiveProgress] as ProgressCallback;
+        progress(50, 200);
+        return _response(_fakePayload('Sahih al-Bukhari'));
+      });
+
+      await service.fetchEdition(
+        'eng-bukhari',
+        onProgress: (received, total) => seen.add((received, total)),
+      );
+
+      expect(seen, [(50, 200)]);
     });
   });
 
