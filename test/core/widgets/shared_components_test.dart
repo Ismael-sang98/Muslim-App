@@ -74,7 +74,7 @@ void main() {
         final side = button.style!.side!.resolve({})!;
         expect(side.width, SecondaryButton.borderWidth);
         final palette = themeOf().extension<AppPalette>()!;
-        expect(side.color, palette.textPrimary.withValues(alpha: 0.6));
+        expect(side.color, palette.glassBorder);
       });
 
       testWidgets('ErrorState shows the catalog message and retries', (

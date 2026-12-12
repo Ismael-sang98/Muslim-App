@@ -97,7 +97,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
     surface: const Color(0xFF153624),
     glassFill: AppColors.white.withValues(alpha: 0.16),
     glassFillEnd: AppColors.white.withValues(alpha: 0.096),
-    glassBorder: AppColors.white.withValues(alpha: 0.22),
+    // Green, never white: a white rim reads as a hard line on the dark green
+    // background.
+    glassBorder: AppColors.brandGreenLight.withValues(alpha: 0.14),
     textPrimary: AppColors.white,
     textSecondary: const Color(0xFFB6BFBA),
     textMuted: const Color(0xFF9EAAA3),

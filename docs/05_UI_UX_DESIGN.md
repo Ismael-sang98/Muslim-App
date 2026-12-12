@@ -28,7 +28,7 @@
 | `backgroundGradient` | `#1A3025 → #0A1510` (haut → bas) | `#F4FAF6 → #E3EFE7` |
 | `surface` (cartes opaques, sheets) | `#153624` | `#FFFFFF` |
 | `surfaceGlassFill` | blanc 16 % (dégradé → 9,6 %) | `brandGreenLight` 16 % (dégradé → 7 %) — ADR 0005 §5 |
-| `surfaceGlassBorder` | blanc 22 % | `#0C2A19` à 12 % |
+| `surfaceGlassBorder` | `#56BC7C` à 14 % (jamais blanc : un liseré blanc tranche sur le fond vert) | `#0C2A19` à 12 % |
 | `textPrimary` | `#FFFFFF` (15,4:1) | `#1E1E1E` (15,0:1) |
 | `textSecondary` | blanc 70 % ≈ `#B6BFBA` (8,2:1) | `#5F6B66` (5,0:1) |
 | `textMuted` (≥ 14 px uniquement) | blanc 60 % ≈ `#9EAAA3` (6,4:1) | `#5F6B66` |
@@ -130,7 +130,7 @@ Exceptions autorisées aux littéraux : `Colors.transparent`, `Colors.black`/`Co
 | `AppScaffold` | Remplace `GradientScaffold` : `BlobBackground` + `SafeArea`, `extendBody: true`, padding bas `space96` quand affiché dans `MainShell`. |
 | `GlassCard` | Rayon `radiusXl`, blur `glassBlurDefault`, remplissage et bordure §1.2, ombre `shadowCard` ; paramètres optionnels `radius`, `blur`, `fillOpacity` limités aux tokens. |
 | `PrimaryButton` | Hauteur 56, rayon `radiusPill` (onboarding) ou `radiusMd` (formulaire), `buttonFilledBg/Fg`, texte `titleSmall` ; état désactivé opacité 0,4 ; état chargement : spinner 20 px. |
-| `SecondaryButton` | Contour 1,5 px `textPrimary` 60 %, même géométrie. |
+| `SecondaryButton` | Contour 1,5 px `surfaceGlassBorder` (comme les cartes), même géométrie. |
 | `SelectionSheet<T>` | Bottom sheet `DraggableScrollableSheet` (initial 0,75, min 0,5, max 0,95), fond `brandGreenDark` (les deux thèmes), coins `radius2xl`, champ de recherche (rayon `radiusMd`), liste filtrée insensible à la casse/diacritiques turcs. |
 | `PrayerRow` | Hauteur 56, rayon `radius2xl`, marge `space12 × space4` ; états `passed` (opacité `passedPrayerOpacity`), `current` (fond `accentNext` 85 %, texte `#0C2A19`), `next` (bordure 1,5 px `accentNext`), `upcoming`. |
 | `NextPrayerCard` | Carte **transparente** (aucun remplissage, flou ni ombre ; contour `surfaceGlassBorder`, rayon `radiusXl`) · `overline` + nom (`titleLarge`, `accentNext`) + heure (`displayHero`) + compte à rebours (`countdown`, `accentNext`, `RollingDigits`) · repliée : `PrayerRow` `upcoming` de la prière **qui suit** la prochaine (suffixe `prayerTomorrow` si elle tombe le lendemain) · dépliée : cette ligne s'efface et les 6 prières du jour apparaissent en cascade · poignée `showAllPrayers`/`hideAllPrayers` + chevron en bas. Carte entière tactile (`PressableScale`) ; un contrôleur pilote cascade et chevron ; repliée à chaque lancement, non persistée ; `Semantics(button, expanded)`, lignes en nœuds distincts ; changement de prière en fondu + zoom (ADR 0005 §5–§6). |

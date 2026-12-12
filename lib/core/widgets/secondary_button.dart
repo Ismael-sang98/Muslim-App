@@ -6,7 +6,7 @@ import '../theme/app_typography.dart';
 import 'primary_button.dart';
 
 /// Outlined secondary action: same geometry as [PrimaryButton], 1.5 px rim in
-/// `textPrimary` at 60 %.
+/// the palette's `glassBorder`, like the cards it sits on.
 class SecondaryButton extends StatelessWidget {
   const SecondaryButton({
     super.key,
@@ -47,10 +47,7 @@ class SecondaryButton extends StatelessWidget {
             style: OutlinedButton.styleFrom(
               foregroundColor: foreground,
               disabledForegroundColor: foreground,
-              side: BorderSide(
-                color: foreground.withValues(alpha: 0.6),
-                width: borderWidth,
-              ),
+              side: BorderSide(color: palette.glassBorder, width: borderWidth),
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.space24,
               ),
