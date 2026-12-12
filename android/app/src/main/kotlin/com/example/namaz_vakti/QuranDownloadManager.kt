@@ -72,6 +72,9 @@ object QuranDownloadManager {
         }
         if (queue.length() == 0) return mapOf("status" to "empty")
 
+        // STO-04: a new session replaces the old one, so any `.part` left by a
+        // killed or cancelled worker is an orphan.
+        sweepPartialFiles(context)
         val availableBytes = context.filesDir.usableSpace
         if (requiredBytes + storageReserveBytes > availableBytes) {
             return mapOf(
@@ -116,10 +119,21 @@ object QuranDownloadManager {
         )
     }
 
+    /** Serialises user actions (pause/cancel) with the worker's progress writes. */
+    private val stateLock = Any()
+
+    private fun sweepPartialFiles(context: Context) {
+        File(context.filesDir, "quran_audio")
+            .walkTopDown()
+            .maxDepth(2)
+            .filter { it.isFile && it.name.endsWith(".mp3.part") }
+            .forEach { it.delete() }
+    }
+
     fun pause(context: Context) {
         val prefs = preferences(context)
         if (readQueue(context).length() == 0) return
-        prefs.edit().putString(statusKey, "paused").apply()
+        synchronized(stateLock) { prefs.edit().putString(statusKey, "paused").commit() }
         WorkManager.getInstance(context).cancelUniqueWork(uniqueWorkName)
         showPaused(context, error = false)
     }
@@ -143,7 +157,7 @@ object QuranDownloadManager {
         val prefs = preferences(context)
         val partPath = prefs.getString(currentPartPathKey, "").orEmpty()
         if (partPath.isNotEmpty()) File(partPath).delete()
-        prefs.edit()
+        synchronized(stateLock) { prefs.edit()
             .putString(queueKey, "[]")
             .putString(statusKey, "idle")
             .putInt(totalKey, 0)
@@ -153,7 +167,7 @@ object QuranDownloadManager {
             .putString(currentNameKey, "")
             .putString(currentPartPathKey, "")
             .putString(sessionKey, UUID.randomUUID().toString())
-            .apply()
+            .commit() }
         WorkManager.getInstance(context).cancelUniqueWork(uniqueWorkName)
         notificationManager(context).cancel(activeNotificationId)
         notificationManager(context).cancel(statusNotificationId)
@@ -243,8 +257,14 @@ object QuranDownloadManager {
         name: String,
         partPath: String,
         progress: Double,
-    ) {
-        preferences(context).edit()
+    ) = synchronized(stateLock) {
+        val prefs = preferences(context)
+        // A pause or cancel that just landed wins over an in-flight progress tick.
+        val status = prefs.getString(statusKey, "idle")
+        if (status == "paused" || status == "idle" || readQueue(context).length() == 0) {
+            return@synchronized
+        }
+        prefs.edit()
             .putString(statusKey, "running")
             .putInt(currentChapterKey, chapterId)
             .putString(currentNameKey, name)
@@ -274,6 +294,10 @@ object QuranDownloadManager {
             showWaiting(context)
         }
     }
+
+    /** « Wi-Fi only » and no unmetered network left: a failed file is a lost Wi-Fi, not an error. */
+    fun lostUnmeteredNetwork(context: Context): Boolean =
+        preferences(context).getBoolean(wifiOnlyKey, true) && !hasUnmeteredConnection(context)
 
     fun markError(context: Context) {
         if (readQueue(context).length() == 0) return

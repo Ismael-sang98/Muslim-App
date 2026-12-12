@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:namaz_vakti/core/hive/models/horaires_jour_model.dart';
 import 'package:namaz_vakti/core/hive/models/settings_model.dart';
-import 'package:namaz_vakti/core/utils/prayer_schedule_validator.dart';
+import 'package:namaz_vakti/features/prayer_times/domain/prayer_schedule_rules.dart';
 
 import 'builders.dart';
 import 'fake_clock.dart';
@@ -18,14 +18,10 @@ void main() {
   });
 
   test('monthSchedule builds a valid partial current month', () {
-    final schedule = monthSchedule('2026-12', fromDay: 11);
-    expect(schedule, hasLength(21));
+    expect(monthSchedule('2026-12', fromDay: 11), hasLength(21));
+    final schedule = monthDays('2026-12', fromDay: 11);
     expect(
-      isPrayerScheduleValidForMonth(
-        schedule,
-        '2026-12',
-        referenceDate: referenceNow,
-      ),
+      isScheduleValidForMonth(schedule, '2026-12', referenceDate: referenceNow),
       isTrue,
     );
   });

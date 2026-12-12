@@ -40,6 +40,7 @@ Les 6 clés de prière (`imsak`, `gunes`, `ogle`, `ikindi`, `aksam`, `yatsi`) so
 | Qibla | `qiblaBearing` | — | `kiblaAngle`, `meccaDirection` | Azimut initial orthodromique (degrés, sens horaire depuis le nord vrai) de l'utilisateur vers la Kaaba. |
 | Cap boussole | `heading` | — | `azimuth`, `compassAngle` | Angle magnétique renvoyé par `flutter_compass`. |
 | Angle relatif Qibla | `qiblaRelativeAngle` | `qiblaAngle` | — | `(qiblaBearing − heading + 360) mod 360`. |
+| Date hégirienne | `HijriDate` | `dateHijri` (texte Diyanet) | `islamicDate` | Date (année, mois 1–12, jour) du calendrier hégirien : Diyanet pour un jour chargé, sinon calcul tabulaire aligné (PRD §5.15). |
 | Aligné | `isAligned` | — | `facingQibla` (pour la logique) | `qiblaRelativeAngle < 5 ∨ qiblaRelativeAngle > 355`. |
 | Date hégirienne | `hijriDate` | `dateHijri` / `date_hijri` | `islamicDate`, `lunarDate` | Date du calendrier islamique. Source primaire : chaîne fournie par Diyanet ; repli : algorithme tabulaire local. |
 | Sourate | `Surah` | `chapter` (API quran.com), `surahId` | `sura`, `chapterNo` (nouveau code) | Chapitre du Coran, id ∈ [1, 114]. |
@@ -48,15 +49,15 @@ Les 6 clés de prière (`imsak`, `gunes`, `ogle`, `ikindi`, `aksam`, `yatsi`) so
 | Cüz (juz) | `Juz` | — | `part`, `para` | L'une des 30 parties du Coran. |
 | Récitateur (verset) | `verseReciter` | `selected_reciter` (défaut `7`) | `qari` | Récitation verset-par-verset de l'API `/recitations`. |
 | Récitateur (sourate) | `chapterReciter` | `selected_chapter_reciter` | `qari` | Récitation sourate complète de l'API `/chapter_recitations`. |
-| Lecture audio verset | `VerseAudioMode` | `AudioNotifier` | — | Lecture d'un verset à la fois avec enchaînement automatique. |
-| Lecture audio sourate | `FullSurahAudioMode` | `full_surah_audio_provider` | — | Lecture d'un fichier MP3 par sourate (streaming ou local). |
+| Lecture audio verset | `VerseAudioMode` | `VerseAudioNotifier` (`verseAudioProvider`) | — | Lecture d'un verset à la fois avec enchaînement automatique. |
+| Lecture audio sourate | `FullSurahAudioMode` | `FullSurahAudioNotifier` (`fullSurahAudioProvider`) | — | Lecture d'un fichier MP3 par sourate (streaming ou local). |
 | Marque-page audio | `FullSurahResumeBookmark` | clé `full_surah_last_listening_v1` | `lastPlayed` | Dernière position écoutée en mode sourate complète. |
 | Dernière lecture | `lastRead` | clé `last_read` | `bookmark` | Dernière sourate + verset lus en mode texte. |
 | Favori Coran | `QuranFavorite` | clé `favorites` | `bookmark`, `like` | Verset favori, unique par `verseKey`. |
 | Verset du jour | `dailyVerse` | clé `daily_verse` | `ayahOfTheDay` | Verset aléatoire tiré **une fois par jour calendaire local** et mis en cache. |
 | Téléchargement de sourate | `SurahAudioDownload` | fichier `quran_audio/{reciterId}/{NNN}.mp3` | `offlineAudio` | MP3 d'une sourate complète stocké localement. |
 | File de téléchargement | `DownloadQueue` | WorkManager `quran_complete_surah_downloads` / clé `full_surah_download_queue_v1` | `batch` | Ensemble ordonné de téléchargements de sourates. |
-| Wi-Fi uniquement | `wifiOnly` | clé `full_surah_download_wifi_only` (défaut `true`) | `unmeteredOnly` | Interdit le téléchargement par lot sur réseau mobile. |
+| Wi-Fi uniquement | `wifiOnly` | clé `full_surah_download_wifi_only` (défaut `true`) | `unmeteredOnly` | Interdit le téléchargement sur réseau facturé ; « Wi-Fi » = réseau non facturé (Wi-Fi ∨ Ethernet), décidé côté natif uniquement (DEF-14). |
 | Recueil de hadiths | `HadithCollection` | `bukhari`, `muslim`, `abudawud`, `ibnmajah`, `nasai`, `tirmidhi`, `qudsi`, `nawawi` | `book` | L'un des 8 recueils supportés. |
 | Édition | `HadithEdition` | ex. `tur-bukhari`, `fra-muslim`, `eng-qudsi` | `translation` | Couple (langue, recueil) publié par `fawazahmed0/hadith-api`. |
 | Repli anglais | `englishFallback` | `usedFallback` | — | Utilisation de l'édition `eng-*` quand le recueil n'existe pas dans la langue de l'app. |
@@ -66,6 +67,8 @@ Les 6 clés de prière (`imsak`, `gunes`, `ogle`, `ikindi`, `aksam`, `yatsi`) so
 | Favori hadith | `HadithFavorite` | box `hadith_favorites`, clé `"{edition}#{number}"` | — | Hadith favori. |
 | Progression hadith | `hadithProgress` | box `hadith_progress`, clé = recueil | `lastHadith` | Dernier numéro consulté par recueil (toutes langues confondues). |
 | Hadith du jour | `dailyHadith` | — | — | Hadith Bukhari d'index `dayOfYear mod N`. |
+| Page de hadith | `HadithPage` | `(edition, collectionName, hadith)` | — | Un hadith tel qu'affiché par le lecteur, avec sa propre édition (DEF-05). |
+| Index de recherche hadith | `HadithSearchIndex` | — | — | Textes d'une édition pré-normalisés (lettres turques repliées, minuscules), construit une fois par édition. |
 | Langue de l'app | `appLanguage` | `langue` (HiveField 2) | `locale` (en logique métier), `contentLanguage` | `tr` \| `en` \| `fr`. Pilote **à la fois** l'UI, les traductions du Coran et les éditions de hadith. |
 | Langue hadith (legacy) | — (déprécié) | `hadithLangue` (HiveField 7) | — | Copie redondante de `langue`, conservée pour compatibilité Hive. Ne doit plus être lue par du nouveau code. |
 | Mode de thème | `themeMode` | `themeMode` (HiveField 3) | `darkMode` | `light` \| `dark` \| `system` (défaut). |
@@ -105,13 +108,13 @@ Les 6 clés de prière (`imsak`, `gunes`, `ogle`, `ikindi`, `aksam`, `yatsi`) so
 `no_city` (aucun district enregistré) · `no_data` (ni cache valide ni réseau).
 
 ### `QiblaStatus`
-`loading` · `ready` · `noSensor` · `locationServiceDisabled` · `permissionDenied` · `permissionDeniedForever` · `locationUnavailable`.
+`loading` · `ready` (cap + `approximate`) · `noSensor` · `locationServiceDisabled` · `permissionRationale` (écran d'explication, ADR 0004) · `permissionDenied` · `permissionDeniedForever` · `locationUnavailable`.
 
 ### `DownloadStatus` (natif, SharedPreferences `quran_background_downloads`)
 `idle` · `queued` · `waiting_wifi` · `running` · `paused` · `error` · `complete` (+ `insufficient_storage` et `empty`, valeurs de retour de `start` uniquement, jamais persistées).
 
 ### `DownloadStartOutcome`
-`started` · `noWifi` · `insufficientStorage` · `empty`.
+`started` · `noWifi` (accepté, en attente d'un réseau non facturé) · `insufficientStorage` · `empty` · `conflict` (une file existe déjà, DEF-14). Mapping natif : `queued`/`running` ⇒ `started`, `waiting_wifi` ⇒ `noWifi`.
 
 ### `HadithCollection`
 `bukhari` (défaut) · `muslim` · `abudawud` · `ibnmajah` · `nasai` · `tirmidhi` · `qudsi` · `nawawi`.

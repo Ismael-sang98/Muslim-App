@@ -19,6 +19,15 @@
   "selectCity": "Şehir Seç",
   "selectProvince": "İl Seç",
   "selectDistrict": "İlçe Seç",
+  "selectDistrictIn": "{province} — İlçe Seç",
+  "@selectDistrictIn": {
+    "description": "District picker title with the province name.",
+    "placeholders": {
+      "province": {
+        "type": "String"
+      }
+    }
+  },
   "darkMode": "Karanlık Mod",
   "lightMode": "Aydınlık Mod",
   "systemMode": "Sistem Modu",
@@ -119,7 +128,6 @@
   "langFrench": "Français",
   "searchHint": "Ara...",
   "continueButton": "Devam",
-  "otherPrayers": "Diğer vakitler",
   "badgeStale": "Eski",
   "badgeOffline": "Çevrimdışı",
   "exactAlarmsDisabled": "Tam zamanlı bildirimler kapalı — Etkinleştirmek için dokunun",
@@ -217,6 +225,32 @@
   },
   "persistentChannelName": "Sonraki Namaz",
   "persistentChannelDescription": "Sonraki namaz vaktini gösterir",
+  "prayerChannelName": "Namaz Bildirimleri",
+  "prayerChannelDescription": "Namaz vakti hatırlatmaları ve vakit bildirimleri",
+  "persistentEntryTitle": "{prayer} · {time}",
+  "@persistentEntryTitle": {
+    "description": "Title of one persistent-notification entry.",
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "persistentBodyWithCity": "{remaining}  •  {city}",
+  "@persistentBodyWithCity": {
+    "description": "Persistent notification body with the district.",
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "city": {
+        "type": "String"
+      }
+    }
+  },
   "persistentTimeRemaining": "{duration} kaldı",
   "@persistentTimeRemaining": {
     "placeholders": {
@@ -333,15 +367,21 @@
   "selectedSurahsCount": "{count} sure seçildi",
   "@selectedSurahsCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "confirmBatchDownloadTitle": "İndirme başlatılsın mı?",
   "confirmBatchDownloadMessage": "{count} sure indirilecek. Tahmini boyut: {size}.",
   "@confirmBatchDownloadMessage": {
     "placeholders": {
-      "count": {"type": "int"},
-      "size": {"type": "String"}
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
     }
   },
   "startDownload": "Başlat",
@@ -352,13 +392,17 @@
   "downloadedSurahsCount": "{count} sure çevrimdışı",
   "@downloadedSurahsCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "storageUsed": "Kullanılan alan: {size}",
   "@storageUsed": {
     "placeholders": {
-      "size": {"type": "String"}
+      "size": {
+        "type": "String"
+      }
     }
   },
   "allSurahs": "Tümü",
@@ -368,7 +412,9 @@
   "estimatedSize": "Tahmini boyut: {size}",
   "@estimatedSize": {
     "placeholders": {
-      "size": {"type": "String"}
+      "size": {
+        "type": "String"
+      }
     }
   },
   "download": "İndir",
@@ -376,7 +422,9 @@
   "downloadQueueCompleted": "{count} sure indirildi",
   "@downloadQueueCompleted": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "waitingForWifi": "Wi-Fi bağlantısı bekleniyor",
@@ -385,8 +433,12 @@
   "batchDownloadCount": "{completed}/{total} tamamlandı",
   "@batchDownloadCount": {
     "placeholders": {
-      "completed": {"type": "int"},
-      "total": {"type": "int"}
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "pauseDownloads": "İndirmeleri duraklat",
@@ -399,8 +451,225 @@
   "insufficientStorageForDownloads": "Yeterli alan yok. Gerekli: {required}, kullanılabilir: {available}.",
   "@insufficientStorageForDownloads": {
     "placeholders": {
-      "required": {"type": "String"},
-      "available": {"type": "String"}
+      "required": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      }
     }
-  }
+  },
+  "errorRateLimited": "Çok fazla istek. Birkaç dakika içinde yeniden denenecek.",
+  "errorDiyanetStructure": "Resmî kaynak değişti. Bir güncelleme gerekiyor.",
+  "errorQuranUnavailable": "Çevrimiçi Kur'an içeriği bu sürümde kullanılamıyor.",
+  "errorStorage": "Uygulama verileri okunamıyor.",
+  "downloadAlreadyQueued": "Bu sure zaten indiriliyor.",
+  "queuedForDownload": "Sırada",
+  "navHome": "Ana sayfa",
+  "navQuran": "Kur'an",
+  "navExplore": "Keşfet",
+  "navSettings": "Ayarlar",
+  "showAllPrayers": "Tüm vakitler",
+  "hideAllPrayers": "Vakitleri gizle",
+  "prayerTomorrow": "{prayer} · Yarın",
+  "@prayerTomorrow": {
+    "description": "Name of a prayer that falls on the next day.",
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownSemantics": "{prayer} vaktine {hours} sa {minutes} dk",
+  "@countdownSemantics": {
+    "description": "Screen-reader label of the next-prayer countdown, updated once a minute.",
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutPlatform": "Platform",
+  "aboutRights": "Tüm hakları saklıdır",
+  "updateAvailableTitle": "Güncelleme mevcut",
+  "updateAvailableBody": "Yeni sürüm: v{latest}\nMevcut sürüm: v{current}",
+  "@updateAvailableBody": {
+    "description": "Update dialog body.",
+    "placeholders": {
+      "latest": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "updateLater": "Daha sonra",
+  "updateNow": "Güncelle",
+  "versesCount": "{count} ayet",
+  "@versesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "verseLabel": "{surah} · {number}. ayet",
+  "@verseLabel": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "textSize": "Yazı boyutu",
+  "decreaseTextSize": "Yazıyı küçült",
+  "increaseTextSize": "Yazıyı büyüt",
+  "revelationMakkah": "Mekki",
+  "revelationMadinah": "Medeni",
+  "juzNumber": "{number}. Cüz",
+  "@juzNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "noResultsFor": "\"{query}\" için sonuç bulunamadı.",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "removedFromFavorites": "Favorilerden çıkarıldı",
+  "undo": "Geri al",
+  "readingProgress": "{surah} suresinde ilerleme: %{percent}",
+  "@readingProgress": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "playVerse": "{number}. ayeti dinle",
+  "@playVerse": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "pauseAudio": "Duraklat",
+  "resumeAudio": "Devam et",
+  "stopAudio": "Durdur",
+  "bismillahTranslation": "Rahmân ve Rahîm olan Allah'ın adıyla.",
+  "surahSearchHint": "Sure adı veya numarası",
+  "playSurah": "{surah} suresini dinle",
+  "@playSurah": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
+  "audioDownloadedHint": "Silmek için basılı tutun",
+  "hadithEnglishBadge": "EN",
+  "hadithEnglishOnly": "Yalnızca İngilizce",
+  "hadithNumber": "Hadis {number}",
+  "@hadithNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "hadithPosition": "{current} / {total}",
+  "@hadithPosition": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hadithCount": "{count} hadis",
+  "@hadithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hadithCollections": "Koleksiyonlar",
+  "moreActions": "Diğer işlemler",
+  "qiblaPermissionRationale": "Kâbe'nin yönünü göstermek için uygulamanın konumunuza ihtiyacı var. Konumunuz yalnızca cihazınızda kullanılır, hiçbir yere gönderilmez.",
+  "qiblaPermissionContinue": "Devam et",
+  "qiblaBearingSemantics": "Kıble yönü {bearing} derece, {status}",
+  "@qiblaBearingSemantics": {
+    "placeholders": {
+      "bearing": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "previousMonth": "Önceki ay",
+  "nextMonth": "Sonraki ay",
+  "hijriMonth": "{month, select, m1{Muharrem} m2{Safer} m3{Rebiülevvel} m4{Rebiülahir} m5{Cemaziyelevvel} m6{Cemaziyelahir} m7{Recep} m8{Şaban} m9{Ramazan} m10{Şevval} m11{Zilkade} m12{Zilhicce} other{}}",
+  "hijriMonthShort": "{month, select, m1{Muh} m2{Saf} m3{R.Ev} m4{R.Ah} m5{C.Ev} m6{C.Ah} m7{Rec} m8{Şab} m9{Ram} m10{Şev} m11{Zlk} m12{Zlh} other{}}",
+  "calendarDaySemantics": "{day}, {hijri}",
+  "@hijriMonth": {
+    "description": "Hijri month name; month is m1…m12.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "@hijriMonthShort": {
+    "description": "Abbreviated Hijri month (calendar cells, ≤ 5 characters).",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "@calendarDaySemantics": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "hijri": {
+        "type": "String"
+      }
+    }
+  },
+  "hadithDownloading": "Koleksiyon indiriliyor…",
+  "hadithDownloadingPercent": "Koleksiyon indiriliyor… %{percent}",
+  "@hadithDownloadingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "hadithDownloadOnce": "Yalnızca bir kez: ardından çevrimdışı kullanılabilir."
 }

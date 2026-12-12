@@ -108,7 +108,7 @@ Lecture : `readCachedMonth`, `readCachedMonthsFrom(districtId, monthKey)` (tous 
 | `chapter_reciters_{lang}` | `[{id, name, translated_name}]` | cache pour repli hors ligne |
 | `chapter_audio_files_{reciterId}` | `[{chapter_id, audio_url, file_size, format}]` | cache pour repli hors ligne |
 | `full_surah_last_listening_v1` | `{reciter_id, chapter_id, surah_name, reciter_name, position_ms, duration_ms, updated_at_ms}` | `reciter_id > 0`, `chapter_id ∈ [1,114]`, `0 ≤ position_ms ≤ duration_ms` |
-| `full_surah_download_queue_v1` | file Dart (non-Android) | inutilisé sur Android |
+| `full_surah_download_queue_v1` | ancienne file Dart (non-Android) | **retirée** (slice 9) : supprimée au démarrage du dépôt si présente |
 | `full_surah_download_wifi_only` | `"true"` \| `"false"` | défaut `"true"` |
 | `__surah_content_lru_v1` | `[chapterId…]` (plus récent en dernier) | ≤ 18 ids uniques ∈ [1,114] |
 | `__surah_evictions_v1` | `"n"` | 0..5 ; à 6 ⇒ compactage + remise à 0 |
@@ -123,12 +123,14 @@ Lecture : `readCachedMonth`, `readCachedMonthsFrom(districtId, monthKey)` (tous 
 | :--- | :--- | :--- |
 | `__schema__` | `"2"` | si ≠ `_hadithSchemaVersion` au démarrage ⇒ `clear()` de la box puis réécriture |
 | `{edition}` ex. `tur-bukhari` | `{metadata:{name}, sections:[{number, name, first, last}], hadiths:[{hadithnumber:int, text, grade?}]}` | pas de TTL ; écrasé par pull-to-refresh |
-**Règle** : passer à `LazyBox` ne change pas le format ⇒ pas de bump de schéma. Tout changement de forme JSON ⇒ **incrémenter `_hadithSchemaVersion`** (`"3"`…).
+**Règle** : passer à `LazyBox` ne change pas le format ⇒ pas de bump de schéma (fait en slice 10 : `HiveBoxOpener.lazyCache`, `HiveService.hadithCacheBox` est un `LazyBox<String>`, lu via `HadithCacheStore`). Tout changement de forme JSON ⇒ **incrémenter `_hadithSchemaVersion`** (`"3"`…).
 
 ### 3.6 `hadith_favorites` — `Box<String>`
 | Clé | Valeur |
 | :--- | :--- |
 | `{edition}#{number}` | `{edition, collectionName, number:int, text, grade?}` |
+
+**Règle** : une entrée illisible est **ignorée**, jamais supprimée (donnée utilisateur, DEF-18). Un favori garde son `edition` : il se rouvre et se bascule sous cette édition, quelle que soit la langue courante (DEF-05).
 
 ### 3.7 `hadith_progress` — `Box<String>`
 | Clé | Valeur |
@@ -169,7 +171,7 @@ Contraintes d'unicité : garanties par la forme de la clé (une valeur par clé)
 6. Ouvrir `hadith_favorites`, `hadith_progress`.
 7. Créer les réglages par défaut si absents (langue = locale appareil ∈ {tr,en,fr} sinon `tr`).
 
-**Corruption (comportement cible, introduit avec DEF-18 — aujourd'hui une box corrompue fait échouer le démarrage)** : si l'ouverture d'une box de **cache** (`quran_cache`, `quran_content_cache`, `hadith_cache`) lève une exception, la box est supprimée du disque (`Hive.deleteBoxFromDisk`) puis rouverte vide (perte de cache acceptable). Pour `settings`, `prayer_cache`, `hadith_favorites`, `hadith_progress` : `CACHE_CORRUPT` journalisé, réouverture avec `crashRecovery: true` (comportement Hive par défaut) — jamais de suppression automatique des données utilisateur.
+**Corruption (DEF-18, implémenté en slice 1 par `core/hive/hive_box_opener.dart`)** : si l'ouverture d'une box de **cache** (`quran_cache`, `quran_content_cache`, `hadith_cache`) lève une exception, la box est supprimée du disque (`Hive.deleteBoxFromDisk`) puis rouverte vide (perte de cache acceptable). Pour `settings`, `prayer_cache`, `hadith_favorites`, `hadith_progress` : `CACHE_CORRUPT` journalisé, réouverture avec `crashRecovery: true` (comportement Hive par défaut) — jamais de suppression automatique des données utilisateur. Si la réouverture échoue encore : `HIVE_BOX_UNREADABLE` ⇒ écran bloquant `StartupErrorApp`.
 
 ---
 

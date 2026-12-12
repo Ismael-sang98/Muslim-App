@@ -1,61 +1,32 @@
 import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
 
-/// Shared organic, blur-free backdrop used across the whole app: a deep-green
-/// canvas with several bold, overlapping green blobs (deep → vivid → sage) that
-/// melt into each other. This variation is what makes the frosted [GlassCard]s
-/// on top actually read as glass.
+import '../theme/app_palette.dart';
+
+/// Organic backdrop of the main screens (docs/05_UI_UX_DESIGN.md §1.4): the
+/// theme's base colour with four overlapping green blobs whose tints come
+/// from [AppPalette.blobs].
 ///
-/// No gold here — gold stays an accent on text/borders/icons only. No
-/// BackdropFilter in this layer (plain radial gradients) so it paints cheaply;
-/// only the cards above do real blurring. Place it as `Positioned.fill` behind
-/// the page content, inside a `Stack`.
+/// Plain radial gradients, no `BackdropFilter`: it paints cheaply, and only
+/// the glass cards above blur it. Place it as `Positioned.fill` in a `Stack`.
 class BlobBackground extends StatelessWidget {
   const BlobBackground({super.key});
 
-  // Deep forest green — a dark shade of the palette's darkGreen (same hue).
-  static const Color _deep = Color(0xFF0C2A19);
-
   @override
   Widget build(BuildContext context) {
-    return const IgnorePointer(
+    final palette = AppPalette.of(context);
+    final blobs = palette.blobs;
+    return IgnorePointer(
       child: Stack(
         children: [
-          // Deep-green canvas covering the scaffold gradient.
-          Positioned.fill(child: ColoredBox(color: _deep)),
-
-          // Vivid green — top-left
-          Positioned(
-            top: -70,
-            left: -100,
-            child: _Blob(
-              color: AppTheme.primaryGreen,
-              size: 380,
-              opacity: 0.50,
-            ),
-          ),
-          // Sage (light green) — right / middle
-          Positioned(
-            top: 170,
-            right: -80,
-            child: _Blob(color: AppTheme.lightGreen, size: 320, opacity: 0.42),
-          ),
-          // Deep green — bottom (depth)
+          Positioned.fill(child: ColoredBox(color: palette.backgroundBase)),
+          Positioned(top: -70, left: -100, child: _Blob(blobs[0], size: 380)),
+          Positioned(top: 170, right: -80, child: _Blob(blobs[1], size: 320)),
           Positioned(
             bottom: -130,
             left: -40,
-            child: _Blob(color: AppTheme.darkGreen, size: 400, opacity: 0.50),
+            child: _Blob(blobs[2], size: 400),
           ),
-          // Vivid green accent — bottom-left
-          Positioned(
-            bottom: 40,
-            left: -90,
-            child: _Blob(
-              color: AppTheme.primaryGreen,
-              size: 280,
-              opacity: 0.30,
-            ),
-          ),
+          Positioned(bottom: 40, left: -90, child: _Blob(blobs[3], size: 280)),
         ],
       ),
     );
@@ -63,25 +34,27 @@ class BlobBackground extends StatelessWidget {
 }
 
 class _Blob extends StatelessWidget {
-  final Color color;
+  const _Blob(this.tint, {required this.size});
+
+  final BlobTint tint;
   final double size;
-  final double opacity;
-  const _Blob({required this.color, required this.size, required this.opacity});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [
-            color.withValues(alpha: opacity),
-            color.withValues(alpha: opacity * 0.35),
-            color.withValues(alpha: 0),
-          ],
-          stops: const [0.0, 0.55, 1.0],
+    final color = tint.color;
+    return SizedBox.square(
+      dimension: size,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [
+              color.withValues(alpha: tint.opacity),
+              color.withValues(alpha: tint.opacity * 0.35),
+              color.withValues(alpha: 0),
+            ],
+            stops: const [0.0, 0.55, 1.0],
+          ),
         ),
       ),
     );

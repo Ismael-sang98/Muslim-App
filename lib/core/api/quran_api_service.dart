@@ -1,35 +1,35 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../config/app_env.dart';
 import '../config/quran_translation_id.dart';
-import 'api_exceptions.dart';
+import 'app_exception.dart';
+import 'dio_factory.dart';
+import 'quran_audio_url.dart';
 
 class QuranApiService {
   static const String _baseUrl = 'https://api.quran.com/api/v4';
 
   final Dio _dio;
 
-  QuranApiService()
-    : _dio = Dio(
-        BaseOptions(
-          baseUrl: _baseUrl,
-          connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 15),
-          headers: {'X-Auth-Token': AppEnv.quranApiKey},
-        ),
-      )..interceptors.add(const _QuranKeyGuard());
+  QuranApiService([Dio? dio])
+    : _dio =
+          dio ??
+          DioFactory.create(
+            baseUrl: _baseUrl,
+            headers: {'X-Auth-Token': AppEnv.quranApiKey},
+            interceptors: const [_QuranKeyGuard()],
+          );
 
   Future<List<Map<String, dynamic>>> fetchChapters() async {
-    try {
+    return _request(() async {
       final response = await _dio.get<Object?>('/chapters');
       return _maps(_json(response.data)['chapters']);
-    } on DioException catch (e) {
-      _handleDioError(e);
-    }
+    });
   }
 
   Future<List<Map<String, dynamic>>> fetchVersesByChapter(int chapterId) async {
-    try {
+    return _request(() async {
       final response = await _dio.get<Object?>(
         '/verses/by_chapter/$chapterId',
         queryParameters: {
@@ -39,13 +39,11 @@ class QuranApiService {
         },
       );
       return _maps(_json(response.data)['verses']);
-    } on DioException catch (e) {
-      _handleDioError(e);
-    }
+    });
   }
 
   Future<Map<String, dynamic>> fetchRandomVerse() async {
-    try {
+    return _request(() async {
       final response = await _dio.get<Object?>(
         '/verses/random',
         queryParameters: {
@@ -54,24 +52,22 @@ class QuranApiService {
         },
       );
       return _json(_json(response.data)['verse']);
-    } on DioException catch (e) {
-      _handleDioError(e);
-    }
+    });
   }
 
   Future<List<Map<String, dynamic>>> fetchChapterReciters({
     String language = 'en',
   }) async {
-    try {
-      final response = await _dio.get<Object?>(
-        '/resources/chapter_reciters',
-        queryParameters: {'language': language},
-      );
-      return _maps(_json(response.data)['reciters'] ?? const <Object?>[]);
-    } on DioException {
-      // The legacy api.quran.com resource endpoint can return an HTML 503
-      // while its compatible qari catalogue and chapter files remain online.
+    return _request(() async {
       try {
+        final response = await _dio.get<Object?>(
+          '/resources/chapter_reciters',
+          queryParameters: {'language': language},
+        );
+        return _maps(_json(response.data)['reciters'] ?? const <Object?>[]);
+      } on DioException {
+        // The legacy api.quran.com resource endpoint can return an HTML 503
+        // while its compatible qari catalogue and chapter files remain online.
         final response = await _dio.get<Object?>('/audio/qaris');
         final data = response.data;
         if (data is! List) throw const FormatException();
@@ -79,40 +75,33 @@ class QuranApiService {
             .whereType<Map<Object?, Object?>>()
             .map((e) => Map<String, dynamic>.from(e))
             .toList();
-      } on DioException catch (fallbackError) {
-        _handleDioError(fallbackError);
       }
-    }
+    });
   }
 
   Future<List<Map<String, dynamic>>> fetchChapterAudioFiles(
     int chapterReciterId,
   ) async {
-    try {
+    return _request(() async {
       final response = await _dio.get<Object?>(
         '/chapter_recitations/$chapterReciterId',
       );
       return _maps(_json(response.data)['audio_files'] ?? const <Object?>[]);
-    } on DioException catch (e) {
-      _handleDioError(e);
-    }
+    });
   }
 
   Future<List<Map<String, dynamic>>> fetchReciters() async {
-    try {
+    return _request(() async {
       final response = await _dio.get<Object?>('/resources/recitations');
       return _maps(_json(response.data)['recitations'] ?? const <Object?>[]);
-    } on DioException catch (e) {
-      _handleDioError(e);
-    }
+    });
   }
 
   Future<Map<String, String>> fetchChapterAudio(
     int chapterId, {
     int recitationId = 7,
   }) async {
-    try {
-      const cdnBase = 'https://verses.quran.com/';
+    return _request(() async {
       final response = await _dio.get<Object?>(
         '/recitations/$recitationId/by_chapter/$chapterId',
         queryParameters: {'per_page': 300},
@@ -122,18 +111,17 @@ class QuranApiService {
       );
       return {
         for (final f in files)
-          f['verse_key'] as String: '$cdnBase${f['url'] as String}',
+          if (f['verse_key'] is String && verseAudioUrl(f['url']) != null)
+            f['verse_key'] as String: verseAudioUrl(f['url'])!,
       };
-    } on DioException catch (e) {
-      _handleDioError(e);
-    }
+    });
   }
 
   Future<List<Map<String, dynamic>>> search(
     String query,
     int translationId,
   ) async {
-    try {
+    return _request(() async {
       final response = await _dio.get<Object?>(
         '/search',
         queryParameters: {
@@ -145,9 +133,7 @@ class QuranApiService {
       final search = _json(response.data)['search'];
       final results = search == null ? null : _json(search)['results'];
       return _maps(results ?? const <Object?>[]);
-    } on DioException catch (e) {
-      _handleDioError(e);
-    }
+    });
   }
 
   /// Decodes a JSON object; any other shape is a format error.
@@ -163,21 +149,17 @@ class QuranApiService {
     return raw.map(_json).toList();
   }
 
-  Never _handleDioError(DioException e) {
-    if (e.error is QuranKeyMissingException) {
-      throw const QuranKeyMissingException();
-    }
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.sendTimeout:
-        throw const ApiTimeoutException();
-      case DioExceptionType.connectionError:
-        throw const NetworkException();
-      case DioExceptionType.badResponse:
-        throw ServerException(e.response?.statusCode ?? 500);
-      default:
-        throw NetworkException(e.message ?? 'Erreur réseau');
+  /// Runs [body], translating Dio and payload errors into [AppException]
+  /// (docs/02_TRD_SPECIFICATION_TECHNIQUE.md §3.2).
+  static Future<T> _request<T>(Future<T> Function() body) async {
+    try {
+      return await body();
+    } on DioException catch (e) {
+      throw mapDioError(e, source: ApiSource.quran);
+    } on FormatException catch (e) {
+      throw ApiException(AppErrorCode.quranPayloadInvalid, cause: e);
+    } on TypeError catch (e) {
+      throw ApiException(AppErrorCode.quranPayloadInvalid, cause: e);
     }
   }
 }
@@ -196,7 +178,7 @@ class _QuranKeyGuard extends Interceptor {
     handler.reject(
       DioException(
         requestOptions: options,
-        error: const QuranKeyMissingException(),
+        error: const ApiException(AppErrorCode.quranKeyMissing),
       ),
     );
   }

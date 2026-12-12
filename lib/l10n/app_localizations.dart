@@ -214,6 +214,12 @@ abstract class AppLocalizations {
   /// **'İlçe Seç'**
   String get selectDistrict;
 
+  /// District picker title with the province name.
+  ///
+  /// In tr, this message translates to:
+  /// **'{province} — İlçe Seç'**
+  String selectDistrictIn(String province);
+
   /// No description provided for @darkMode.
   ///
   /// In tr, this message translates to:
@@ -585,12 +591,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Devam'**
   String get continueButton;
-
-  /// No description provided for @otherPrayers.
-  ///
-  /// In tr, this message translates to:
-  /// **'Diğer vakitler'**
-  String get otherPrayers;
 
   /// No description provided for @badgeStale.
   ///
@@ -1048,6 +1048,30 @@ abstract class AppLocalizations {
   /// **'Sonraki namaz vaktini gösterir'**
   String get persistentChannelDescription;
 
+  /// No description provided for @prayerChannelName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Namaz Bildirimleri'**
+  String get prayerChannelName;
+
+  /// No description provided for @prayerChannelDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Namaz vakti hatırlatmaları ve vakit bildirimleri'**
+  String get prayerChannelDescription;
+
+  /// Title of one persistent-notification entry.
+  ///
+  /// In tr, this message translates to:
+  /// **'{prayer} · {time}'**
+  String persistentEntryTitle(String prayer, String time);
+
+  /// Persistent notification body with the district.
+  ///
+  /// In tr, this message translates to:
+  /// **'{remaining}  •  {city}'**
+  String persistentBodyWithCity(String remaining, String city);
+
   /// No description provided for @persistentTimeRemaining.
   ///
   /// In tr, this message translates to:
@@ -1407,6 +1431,354 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yeterli alan yok. Gerekli: {required}, kullanılabilir: {available}.'**
   String insufficientStorageForDownloads(String required, String available);
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla istek. Birkaç dakika içinde yeniden denenecek.'**
+  String get errorRateLimited;
+
+  /// No description provided for @errorDiyanetStructure.
+  ///
+  /// In tr, this message translates to:
+  /// **'Resmî kaynak değişti. Bir güncelleme gerekiyor.'**
+  String get errorDiyanetStructure;
+
+  /// No description provided for @errorQuranUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimiçi Kur\'an içeriği bu sürümde kullanılamıyor.'**
+  String get errorQuranUnavailable;
+
+  /// No description provided for @errorStorage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama verileri okunamıyor.'**
+  String get errorStorage;
+
+  /// No description provided for @downloadAlreadyQueued.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu sure zaten indiriliyor.'**
+  String get downloadAlreadyQueued;
+
+  /// No description provided for @queuedForDownload.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sırada'**
+  String get queuedForDownload;
+
+  /// No description provided for @navHome.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana sayfa'**
+  String get navHome;
+
+  /// No description provided for @navQuran.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an'**
+  String get navQuran;
+
+  /// No description provided for @navExplore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Keşfet'**
+  String get navExplore;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar'**
+  String get navSettings;
+
+  /// No description provided for @showAllPrayers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm vakitler'**
+  String get showAllPrayers;
+
+  /// No description provided for @hideAllPrayers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vakitleri gizle'**
+  String get hideAllPrayers;
+
+  /// Name of a prayer that falls on the next day.
+  ///
+  /// In tr, this message translates to:
+  /// **'{prayer} · Yarın'**
+  String prayerTomorrow(String prayer);
+
+  /// Screen-reader label of the next-prayer countdown, updated once a minute.
+  ///
+  /// In tr, this message translates to:
+  /// **'{prayer} vaktine {hours} sa {minutes} dk'**
+  String countdownSemantics(String prayer, int hours, int minutes);
+
+  /// No description provided for @aboutPlatform.
+  ///
+  /// In tr, this message translates to:
+  /// **'Platform'**
+  String get aboutPlatform;
+
+  /// No description provided for @aboutRights.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm hakları saklıdır'**
+  String get aboutRights;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelleme mevcut'**
+  String get updateAvailableTitle;
+
+  /// Update dialog body.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni sürüm: v{latest}\nMevcut sürüm: v{current}'**
+  String updateAvailableBody(String latest, String current);
+
+  /// No description provided for @updateLater.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha sonra'**
+  String get updateLater;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelle'**
+  String get updateNow;
+
+  /// No description provided for @versesCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} ayet'**
+  String versesCount(int count);
+
+  /// No description provided for @verseLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{surah} · {number}. ayet'**
+  String verseLabel(String surah, int number);
+
+  /// No description provided for @textSize.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazı boyutu'**
+  String get textSize;
+
+  /// No description provided for @decreaseTextSize.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazıyı küçült'**
+  String get decreaseTextSize;
+
+  /// No description provided for @increaseTextSize.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazıyı büyüt'**
+  String get increaseTextSize;
+
+  /// No description provided for @revelationMakkah.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekki'**
+  String get revelationMakkah;
+
+  /// No description provided for @revelationMadinah.
+  ///
+  /// In tr, this message translates to:
+  /// **'Medeni'**
+  String get revelationMadinah;
+
+  /// No description provided for @juzNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'{number}. Cüz'**
+  String juzNumber(int number);
+
+  /// No description provided for @noResultsFor.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{query}\" için sonuç bulunamadı.'**
+  String noResultsFor(String query);
+
+  /// No description provided for @removedFromFavorites.
+  ///
+  /// In tr, this message translates to:
+  /// **'Favorilerden çıkarıldı'**
+  String get removedFromFavorites;
+
+  /// No description provided for @undo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri al'**
+  String get undo;
+
+  /// No description provided for @readingProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'{surah} suresinde ilerleme: %{percent}'**
+  String readingProgress(String surah, int percent);
+
+  /// No description provided for @playVerse.
+  ///
+  /// In tr, this message translates to:
+  /// **'{number}. ayeti dinle'**
+  String playVerse(int number);
+
+  /// No description provided for @pauseAudio.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duraklat'**
+  String get pauseAudio;
+
+  /// No description provided for @resumeAudio.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam et'**
+  String get resumeAudio;
+
+  /// No description provided for @stopAudio.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durdur'**
+  String get stopAudio;
+
+  /// No description provided for @bismillahTranslation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rahmân ve Rahîm olan Allah\'ın adıyla.'**
+  String get bismillahTranslation;
+
+  /// No description provided for @surahSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sure adı veya numarası'**
+  String get surahSearchHint;
+
+  /// No description provided for @playSurah.
+  ///
+  /// In tr, this message translates to:
+  /// **'{surah} suresini dinle'**
+  String playSurah(String surah);
+
+  /// No description provided for @audioDownloadedHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Silmek için basılı tutun'**
+  String get audioDownloadedHint;
+
+  /// No description provided for @hadithEnglishBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'EN'**
+  String get hadithEnglishBadge;
+
+  /// No description provided for @hadithEnglishOnly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca İngilizce'**
+  String get hadithEnglishOnly;
+
+  /// No description provided for @hadithNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hadis {number}'**
+  String hadithNumber(int number);
+
+  /// No description provided for @hadithPosition.
+  ///
+  /// In tr, this message translates to:
+  /// **'{current} / {total}'**
+  String hadithPosition(int current, int total);
+
+  /// No description provided for @hadithCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} hadis'**
+  String hadithCount(int count);
+
+  /// No description provided for @hadithCollections.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koleksiyonlar'**
+  String get hadithCollections;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer işlemler'**
+  String get moreActions;
+
+  /// No description provided for @qiblaPermissionRationale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kâbe\'nin yönünü göstermek için uygulamanın konumunuza ihtiyacı var. Konumunuz yalnızca cihazınızda kullanılır, hiçbir yere gönderilmez.'**
+  String get qiblaPermissionRationale;
+
+  /// No description provided for @qiblaPermissionContinue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam et'**
+  String get qiblaPermissionContinue;
+
+  /// No description provided for @qiblaBearingSemantics.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kıble yönü {bearing} derece, {status}'**
+  String qiblaBearingSemantics(String bearing, String status);
+
+  /// No description provided for @previousMonth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki ay'**
+  String get previousMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki ay'**
+  String get nextMonth;
+
+  /// Hijri month name; month is m1…m12.
+  ///
+  /// In tr, this message translates to:
+  /// **'{month, select, m1{Muharrem} m2{Safer} m3{Rebiülevvel} m4{Rebiülahir} m5{Cemaziyelevvel} m6{Cemaziyelahir} m7{Recep} m8{Şaban} m9{Ramazan} m10{Şevval} m11{Zilkade} m12{Zilhicce} other{}}'**
+  String hijriMonth(String month);
+
+  /// Abbreviated Hijri month (calendar cells, ≤ 5 characters).
+  ///
+  /// In tr, this message translates to:
+  /// **'{month, select, m1{Muh} m2{Saf} m3{R.Ev} m4{R.Ah} m5{C.Ev} m6{C.Ah} m7{Rec} m8{Şab} m9{Ram} m10{Şev} m11{Zlk} m12{Zlh} other{}}'**
+  String hijriMonthShort(String month);
+
+  /// No description provided for @calendarDaySemantics.
+  ///
+  /// In tr, this message translates to:
+  /// **'{day}, {hijri}'**
+  String calendarDaySemantics(int day, String hijri);
+
+  /// No description provided for @hadithDownloading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koleksiyon indiriliyor…'**
+  String get hadithDownloading;
+
+  /// No description provided for @hadithDownloadingPercent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koleksiyon indiriliyor… %{percent}'**
+  String hadithDownloadingPercent(int percent);
+
+  /// No description provided for @hadithDownloadOnce.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca bir kez: ardından çevrimdışı kullanılabilir.'**
+  String get hadithDownloadOnce;
 }
 
 class _AppLocalizationsDelegate

@@ -66,6 +66,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get selectDistrict => 'Sélectionner un district';
 
   @override
+  String selectDistrictIn(String province) {
+    return 'Sélectionner un district — $province';
+  }
+
+  @override
   String get darkMode => 'Mode Sombre';
 
   @override
@@ -261,9 +266,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get continueButton => 'Continuer';
-
-  @override
-  String get otherPrayers => 'Autres prières';
 
   @override
   String get badgeStale => 'Ancien';
@@ -515,6 +517,23 @@ class AppLocalizationsFr extends AppLocalizations {
       'Affiche l\'heure de la prochaine prière';
 
   @override
+  String get prayerChannelName => 'Notifications de prière';
+
+  @override
+  String get prayerChannelDescription =>
+      'Rappels et alertes aux heures de prière';
+
+  @override
+  String persistentEntryTitle(String prayer, String time) {
+    return '$prayer · $time';
+  }
+
+  @override
+  String persistentBodyWithCity(String remaining, String city) {
+    return '$remaining  •  $city';
+  }
+
+  @override
   String persistentTimeRemaining(String duration) {
     return 'Dans $duration';
   }
@@ -738,4 +757,265 @@ class AppLocalizationsFr extends AppLocalizations {
   String insufficientStorageForDownloads(String required, String available) {
     return 'Espace insuffisant. Nécessaire : $required, disponible : $available.';
   }
+
+  @override
+  String get errorRateLimited =>
+      'Trop de requêtes. Nouvel essai dans quelques minutes.';
+
+  @override
+  String get errorDiyanetStructure =>
+      'La source officielle a changé. Une mise à jour est nécessaire.';
+
+  @override
+  String get errorQuranUnavailable =>
+      'Le contenu du Coran en ligne est indisponible dans cette version.';
+
+  @override
+  String get errorStorage =>
+      'Impossible de lire les données de l\'application.';
+
+  @override
+  String get downloadAlreadyQueued =>
+      'Cette sourate est déjà en cours de téléchargement.';
+
+  @override
+  String get queuedForDownload => 'En file d’attente';
+
+  @override
+  String get navHome => 'Accueil';
+
+  @override
+  String get navQuran => 'Coran';
+
+  @override
+  String get navExplore => 'Découvrir';
+
+  @override
+  String get navSettings => 'Réglages';
+
+  @override
+  String get showAllPrayers => 'Toutes les prières';
+
+  @override
+  String get hideAllPrayers => 'Masquer les prières';
+
+  @override
+  String prayerTomorrow(String prayer) {
+    return '$prayer · Demain';
+  }
+
+  @override
+  String countdownSemantics(String prayer, int hours, int minutes) {
+    return '$prayer dans $hours h $minutes min';
+  }
+
+  @override
+  String get aboutPlatform => 'Plateforme';
+
+  @override
+  String get aboutRights => 'Tous droits réservés';
+
+  @override
+  String get updateAvailableTitle => 'Mise à jour disponible';
+
+  @override
+  String updateAvailableBody(String latest, String current) {
+    return 'Nouvelle version : v$latest\nVersion actuelle : v$current';
+  }
+
+  @override
+  String get updateLater => 'Plus tard';
+
+  @override
+  String get updateNow => 'Mettre à jour';
+
+  @override
+  String versesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count versets',
+      one: '1 verset',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String verseLabel(String surah, int number) {
+    return '$surah · Verset $number';
+  }
+
+  @override
+  String get textSize => 'Taille du texte';
+
+  @override
+  String get decreaseTextSize => 'Réduire le texte';
+
+  @override
+  String get increaseTextSize => 'Agrandir le texte';
+
+  @override
+  String get revelationMakkah => 'Mecquoise';
+
+  @override
+  String get revelationMadinah => 'Médinoise';
+
+  @override
+  String juzNumber(int number) {
+    return 'Juz $number';
+  }
+
+  @override
+  String noResultsFor(String query) {
+    return 'Aucun résultat pour « $query ».';
+  }
+
+  @override
+  String get removedFromFavorites => 'Retiré des favoris';
+
+  @override
+  String get undo => 'Annuler';
+
+  @override
+  String readingProgress(String surah, int percent) {
+    return 'Progression dans $surah : $percent %';
+  }
+
+  @override
+  String playVerse(int number) {
+    return 'Écouter le verset $number';
+  }
+
+  @override
+  String get pauseAudio => 'Pause';
+
+  @override
+  String get resumeAudio => 'Reprendre';
+
+  @override
+  String get stopAudio => 'Arrêter';
+
+  @override
+  String get bismillahTranslation =>
+      'Au nom d\'Allah, le Tout Miséricordieux, le Très Miséricordieux.';
+
+  @override
+  String get surahSearchHint => 'Nom ou numéro de sourate';
+
+  @override
+  String playSurah(String surah) {
+    return 'Écouter $surah';
+  }
+
+  @override
+  String get audioDownloadedHint => 'Appui long pour supprimer';
+
+  @override
+  String get hadithEnglishBadge => 'EN';
+
+  @override
+  String get hadithEnglishOnly => 'Anglais uniquement';
+
+  @override
+  String hadithNumber(int number) {
+    return 'Hadith $number';
+  }
+
+  @override
+  String hadithPosition(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String hadithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hadiths',
+      one: '1 hadith',
+      zero: '0 hadith',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hadithCollections => 'Recueils';
+
+  @override
+  String get moreActions => 'Plus d’actions';
+
+  @override
+  String get qiblaPermissionRationale =>
+      'Pour vous indiquer la direction de la Kaaba, l\'application a besoin de votre position. Elle sert uniquement sur votre appareil et n\'est jamais envoyée.';
+
+  @override
+  String get qiblaPermissionContinue => 'Continuer';
+
+  @override
+  String qiblaBearingSemantics(String bearing, String status) {
+    return 'Cap Qibla $bearing degrés, $status';
+  }
+
+  @override
+  String get previousMonth => 'Mois précédent';
+
+  @override
+  String get nextMonth => 'Mois suivant';
+
+  @override
+  String hijriMonth(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'm1': 'Mouharram',
+      'm2': 'Safar',
+      'm3': 'Rabia al-awal',
+      'm4': 'Rabia ath-thani',
+      'm5': 'Joumada al-oula',
+      'm6': 'Joumada ath-thania',
+      'm7': 'Rajab',
+      'm8': 'Chaabane',
+      'm9': 'Ramadan',
+      'm10': 'Chawwal',
+      'm11': 'Dhou al-qida',
+      'm12': 'Dhou al-hijja',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String hijriMonthShort(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'm1': 'Mouh',
+      'm2': 'Saf',
+      'm3': 'Rab I',
+      'm4': 'Rab II',
+      'm5': 'Jou I',
+      'm6': 'Jou II',
+      'm7': 'Raj',
+      'm8': 'Chaa',
+      'm9': 'Ram',
+      'm10': 'Chaw',
+      'm11': 'Qid',
+      'm12': 'Hij',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String calendarDaySemantics(int day, String hijri) {
+    return '$day, $hijri';
+  }
+
+  @override
+  String get hadithDownloading => 'Téléchargement du recueil…';
+
+  @override
+  String hadithDownloadingPercent(int percent) {
+    return 'Téléchargement du recueil… $percent %';
+  }
+
+  @override
+  String get hadithDownloadOnce =>
+      'Une seule fois : il restera disponible hors ligne.';
 }

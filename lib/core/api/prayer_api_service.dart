@@ -1,64 +1,50 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../config/app_env.dart';
-import 'api_exceptions.dart';
 
+import '../config/app_env.dart';
+import 'app_exception.dart';
+import 'dio_factory.dart';
+
+/// Diyanet proxy client (docs/02_TRD_SPECIFICATION_TECHNIQUE.md §3.1).
+///
+/// Throws only [AppException] subtypes.
 class PrayerApiService {
   static const String _baseUrl =
       '${AppEnv.prayerApiBaseUrl}/api/horaires/mensuel';
 
   final Dio _dio;
 
-  PrayerApiService()
-    : _dio = Dio(
-        BaseOptions(
-          connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 15),
-        ),
-      );
+  PrayerApiService([Dio? dio]) : _dio = dio ?? DioFactory.create();
 
   Future<List<Map<String, dynamic>>> fetchMonthlyPrayers(String villeId) async {
+    final Response<Object?> response;
     try {
-      final response = await _dio.get<Object?>(
+      response = await _dio.get<Object?>(
         _baseUrl,
         queryParameters: {'ville': villeId},
       );
-
-      if (response.statusCode == 200) {
-        final data = response.data as Map<String, dynamic>;
-        if (data['success'] == true && data['horaires'] != null) {
-          return (data['horaires'] as List)
-              .map((e) => Map<String, dynamic>.from(e as Map))
-              .toList();
-        }
-        throw const BadRequestException('Réponse API invalide');
-      }
-
-      throw ServerException(
-        response.statusCode ?? 500,
-        'Erreur HTTP ${response.statusCode}',
-      );
     } on DioException catch (e) {
-      switch (e.type) {
-        case DioExceptionType.connectionTimeout:
-        case DioExceptionType.receiveTimeout:
-        case DioExceptionType.sendTimeout:
-          throw const ApiTimeoutException();
-        case DioExceptionType.connectionError:
-          throw const NetworkException();
-        case DioExceptionType.badResponse:
-          final code = e.response?.statusCode ?? 500;
-          if (code == 400) throw const BadRequestException();
-          if (code == 503) throw const DiyanetStructureException();
-          throw ServerException(code);
-        default:
-          throw NetworkException(e.message ?? 'Erreur réseau inconnue');
-      }
-    } catch (e) {
-      if (e is ApiException) rethrow;
-      throw NetworkException(e.toString());
+      throw mapDioError(e, source: ApiSource.prayer);
+    }
+
+    final status = response.statusCode ?? 500;
+    if (status != 200) {
+      throw ApiException(AppErrorCode.netServer, params: {'status': status});
+    }
+    return decodeDiyanetDays(response.data);
+  }
+}
+
+/// Decodes the `horaires` rows of a proxy payload, or throws
+/// `PRAYER_INVALID_PAYLOAD` when the envelope is not a success.
+List<Map<String, dynamic>> decodeDiyanetDays(Object? raw) {
+  if (raw is Map && raw['success'] == true) {
+    final rows = raw['horaires'];
+    if (rows is List && rows.every((row) => row is Map)) {
+      return [for (final row in rows) Map<String, dynamic>.from(row as Map)];
     }
   }
+  throw const ApiException(AppErrorCode.prayerInvalidPayload);
 }
 
 final prayerApiServiceProvider = Provider<PrayerApiService>(

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import '../utils/quran_cache_utils.dart';
+import 'hive_box_opener.dart';
 import 'models/settings_model.dart';
 import 'models/horaires_jour_model.dart';
 import 'models/prayer_cache_model.dart';
@@ -32,19 +33,31 @@ class HiveService {
     Hive.registerAdapter(SettingsModelAdapter());
     Hive.registerAdapter(HorairesJourModelAdapter());
     Hive.registerAdapter(PrayerCacheModelAdapter());
-    await Hive.openBox<SettingsModel>(_settingsBoxName);
-    await Hive.openBox<PrayerCacheModel>(_cacheBoxName);
-    final quranBox = await Hive.openBox<String>(_quranCacheBoxName);
-    final quranContentBox = await Hive.openLazyBox<String>(
+    await openBoxes();
+  }
+
+  /// Opens every box (Hive must be initialised and adapters registered),
+  /// applying the corruption policy of docs/04_DATABASE_SCHEMA.md §5.
+  ///
+  /// Throws `HIVE_BOX_UNREADABLE` when a user-data box cannot be opened.
+  static Future<void> openBoxes() async {
+    await HiveBoxOpener.userData<SettingsModel>(_settingsBoxName);
+    await HiveBoxOpener.userData<PrayerCacheModel>(_cacheBoxName);
+    final quranBox = await HiveBoxOpener.cache<String>(_quranCacheBoxName);
+    final quranContentBox = await HiveBoxOpener.lazyCache<String>(
       _quranContentCacheBoxName,
     );
     await _prepareQuranContentCache(quranBox, quranContentBox);
-    final hadithBox = await Hive.openBox<String>(_hadithCacheBoxName);
-    await Hive.openBox<String>(_hadithFavoritesBoxName);
-    await Hive.openBox<String>(_hadithProgressBoxName);
+    // Lazy: an edition is several megabytes, only the one read is loaded
+    // into memory (DEF-16).
+    final hadithBox = await HiveBoxOpener.lazyCache<String>(
+      _hadithCacheBoxName,
+    );
+    await HiveBoxOpener.userData<String>(_hadithFavoritesBoxName);
+    await HiveBoxOpener.userData<String>(_hadithProgressBoxName);
 
     // Drop stale hadith cache when the stored schema is outdated.
-    if (hadithBox.get(_hadithSchemaKey) != _hadithSchemaVersion) {
+    if (await hadithBox.get(_hadithSchemaKey) != _hadithSchemaVersion) {
       await hadithBox.clear();
       await hadithBox.put(_hadithSchemaKey, _hadithSchemaVersion);
     }
@@ -119,8 +132,8 @@ class HiveService {
     await _recordQuranContentEvictions(1);
   }
 
-  static Box<String> get hadithCacheBox =>
-      Hive.box<String>(_hadithCacheBoxName);
+  static LazyBox<String> get hadithCacheBox =>
+      Hive.lazyBox<String>(_hadithCacheBoxName);
 
   static Box<String> get hadithFavoritesBox =>
       Hive.box<String>(_hadithFavoritesBoxName);

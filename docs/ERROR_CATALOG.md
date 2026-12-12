@@ -40,7 +40,7 @@ final class DomainException extends AppException { … }     // règles métier 
 | `QURAN_KEY_MISSING` | — (nouveau) | DEGRADED | `errorQuranUnavailable` → « Le contenu du Coran en ligne est indisponible dans cette version. » | `AppEnv.hasQuranApiKey == false`. Contenu en cache utilisable ; pas d'appel réseau. |
 | `QURAN_KEY_REJECTED` | `ServerException(401/403)` | DEGRADED | `errorQuranUnavailable` | HTTP 401/403 quran.com. Journaliser ; contenu en cache. |
 | `QURAN_PAYLOAD_INVALID` | `CacheException` | DEGRADED/BLOCKING | `loadingError` → « Erreur de chargement » | Chapitres ou versets ne passant pas PRD §5.10. Cache invalide supprimé puis refetch. |
-| `HADITH_PARSE_ERROR` | `CacheException` | BLOCKING | `loadingError` | JSON d'édition illisible ou `hadithnumber` non entier. Bouton Réessayer. |
+| `HADITH_PARSE_ERROR` | `CacheException` | BLOCKING | `loadingError` | JSON d'édition illisible (bloquant, bouton Réessayer). Un `hadithnumber` non entier n'est que **partiel** : l'entrée est ignorée et journalisée, le reste de l'édition s'affiche. |
 | `UPDATE_CHECK_FAILED` | — | SILENT | — | Toute erreur GitHub. Aucune UI. |
 
 ### 2.2 Stockage (`StorageException`)
@@ -60,7 +60,7 @@ final class DomainException extends AppException { … }     // règles métier 
 | `LOCATION_UNAVAILABLE` | TRANSIENT · BLOCKING (Qibla) | `locationError` / `qiblaLocationUnavailable` | Timeout position et aucune dernière position ⇒ Réessayer. |
 | `LOCATION_APPROXIMATE` | DEGRADED | `qiblaLastKnownLocationWarning` | Dernière position connue utilisée. |
 | `CITY_NOT_DETECTED` | TRANSIENT | `cityNotDetected` | Géocodage sans correspondance province ⇒ sélection manuelle. |
-| `COMPASS_NO_SENSOR` | BLOCKING (Qibla) | `qiblaNoSensor` | `FlutterCompass.events == null`. Aucune récupération. |
+| `COMPASS_NO_SENSOR` | BLOCKING (Qibla) | `noMagnetometer` (clé existante réutilisée) | `FlutterCompass.events == null`. Aucune récupération. |
 | `NOTIFICATION_PERMISSION_DENIED` | DEGRADED | `permissionDenied` → « Permission de notification refusée » | `POST_NOTIFICATIONS` refusé ⇒ bandeau dans Réglages > Notifications avec lien vers les réglages système. |
 | `EXACT_ALARM_DENIED` | DEGRADED | `exactAlarmsDisabled` | `canScheduleExactNotifications() == false` ⇒ bandeau accueil ; planification inexacte. |
 | `PLATFORM_CHANNEL_FAILED` | SILENT | — | `PlatformException`/`MissingPluginException` sur un MethodChannel ⇒ repli documenté (TRD §4.1). |
@@ -72,10 +72,10 @@ final class DomainException extends AppException { … }     // règles métier 
 | :--- | :---: | :--- | :--- |
 | `PRAYER_NO_CITY` | BLOCKING | `cityNotSelected` → « Aucune ville sélectionnée » | `villeId` vide ⇒ renvoi vers Réglages > Localisation. |
 | `PRAYER_NO_DATA` | BLOCKING | `noDataOffline` → « Les horaires sont temporairement indisponibles. La mise à jour automatique continue. » | Ni cache valide ni réseau ⇒ retry auto 5 min + reconnexion. |
-| `DOWNLOAD_NO_WIFI` | TRANSIENT | `wifiRequiredForDownloads` | Lot demandé, Wi-Fi uniquement, réseau facturé. |
+| `DOWNLOAD_NO_WIFI` | TRANSIENT | `waitingForWifi` | Lot demandé, Wi-Fi uniquement, réseau facturé : la file est acceptée et attend un réseau non facturé (`DownloadStartOutcome.noWifi`). |
 | `DOWNLOAD_INSUFFICIENT_STORAGE` | TRANSIENT | `insufficientStorageForDownloads(required, available)` | PRD §5.13. |
 | `DOWNLOAD_FAILED` | TRANSIENT | `downloadFailed` / `downloadPausedAfterError` | Échec réseau d'un fichier ⇒ file en pause, bouton reprendre. |
-| `DOWNLOAD_CONFLICT` | TRANSIENT | `downloadAlreadyQueued` → « Cette sourate est déjà en cours de téléchargement. » | Téléchargement unitaire alors que la file native traite la même sourate (DEF-14). |
+| `DOWNLOAD_CONFLICT` | TRANSIENT | `downloadAlreadyQueued` → « Cette sourate est déjà en cours de téléchargement. » | Nouveau lot alors qu'une file existe (le `start` natif la remplacerait), ou suppression d'une sourate / de tout pendant que la file la contient (son `.part` disparaîtrait) — DEF-14. |
 
 ---
 
@@ -83,6 +83,8 @@ final class DomainException extends AppException { … }     // règles métier 
 
 1. **Aucun message brut** (`e.toString()`, message Dio, message Kotlin) n'est affiché à l'utilisateur.
 2. Les messages legacy en français codés dans `api_exceptions.dart` sont supprimés au profit des clés ARB (INV-06).
-3. Toute nouvelle clé ARB introduite ici (`errorRateLimited`, `errorDiyanetStructure`, `errorQuranUnavailable`, `errorStorage`, `qiblaNoSensor`, `downloadAlreadyQueued`) est ajoutée **dans les 3 ARB** avant usage, avec métadonnées de placeholder dans `app_tr.arb` si nécessaire. Si une clé équivalente existe déjà sous un autre nom, elle est réutilisée et ce catalogue est mis à jour.
+3. Toute nouvelle clé ARB introduite ici (`errorRateLimited`, `errorDiyanetStructure`, `errorQuranUnavailable`, `errorStorage`, `downloadAlreadyQueued` — `qiblaNoSensor` est couvert par la clé existante `noMagnetometer`) est ajoutée **dans les 3 ARB** avant usage, avec métadonnées de placeholder dans `app_tr.arb` si nécessaire. Si une clé équivalente existe déjà sous un autre nom, elle est réutilisée et ce catalogue est mis à jour.
 4. Erreur `DEGRADED` : le contenu reste affiché ; un bandeau ou badge (`badgeOffline`) informe l'utilisateur.
-5. Erreurs non capturées : interceptées par `FlutterError.onError` / `PlatformDispatcher.instance.onError` ⇒ code `UNEXPECTED` (SILENT en release, `debugPrint` en debug) ; l'app ne doit jamais afficher l'écran rouge en release.
+5. Erreurs non capturées : interceptées par `FlutterError.onError` / `PlatformDispatcher.instance.onError` (`app/error_handlers.dart`) ⇒ code `UNEXPECTED` (SILENT en release, `AppLog` en debug) ; en release, `ErrorWidget.builder` rend un espace vide : l'app n'affiche jamais l'écran rouge.
+6. Codes sans message dédié (`SILENT` : `UPDATE_CHECK_FAILED`, `CACHE_CORRUPT`, `CACHE_WRITE_FAILED`, `PLATFORM_CHANNEL_FAILED`, `UNEXPECTED`) : `errorMessage` renvoie le générique `loadingError` s'ils atteignent malgré tout l'UI.
+7. `HIVE_BOX_UNREADABLE` sur une box de données utilisateur au démarrage ⇒ `bootstrap()` renvoie l'erreur et `main` affiche `StartupErrorApp` (message `errorStorage`, langue de l'appareil).

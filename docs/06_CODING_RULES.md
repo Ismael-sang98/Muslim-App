@@ -43,7 +43,7 @@ lib/
 │   ├── notifications/                # notification_service.dart, notification_scheduler.dart, notification_plan.dart (pur)
 │   ├── platform/                     # battery_channel.dart, persistent_notification_channel.dart, quran_download_channel.dart, home_widget_bridge.dart
 │   ├── theme/                        # app_colors.dart, app_typography.dart, app_spacing.dart, app_motion.dart, app_theme.dart, app_palette.dart
-│   ├── utils/                        # hijri_converter.dart, qibla_calculator.dart, prayer_schedule_validator.dart, localized_names.dart, turkish_text.dart
+│   ├── utils/                        # hijri_converter.dart, prayer_schedule_validator.dart, localized_names.dart, turkish_text.dart
 │   └── widgets/                      # app_scaffold, glass_card, blob_background, primary_button, selection_sheet, status_banner, empty_state, error_state, loading_skeleton
 └── features/
     ├── prayer_times/  {data, domain, application, presentation/{screens,widgets}}
@@ -121,7 +121,7 @@ flutter analyze --fatal-infos --fatal-warnings
 ./scripts/check_hardcoded_strings.sh
 flutter test --test-randomize-ordering-seed random
 ```
-`check_file_size.sh`, `check_layers.sh` et `check_hardcoded_strings.sh` ne s'appliquent qu'aux fichiers listés comme migrés dans `scripts/migrated_paths.txt` jusqu'à la slice finale, où ils s'appliquent à tout `lib/`.
+`check_file_size.sh`, `check_layers.sh` et `check_hardcoded_strings.sh` s'appliquent à tout `lib/` sauf les fichiers générés (`*.g.dart`, `app_localizations*.dart`) ; la liste vient de `scripts/_checked_files.sh` (l'ancienne liste `migrated_paths.txt` a été supprimée à la slice finale).
 
 ---
 

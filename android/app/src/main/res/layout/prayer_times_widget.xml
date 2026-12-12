@@ -1,18 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- All attributes are inlined: RemoteViews does not reliably support the
-     `style` attribute, which triggers "Problem loading widget". -->
+<!-- Six-prayer widget (ADR 0007): passed prayers fade, the next one sits on
+     an orange pill with its countdown. Rows share the height so the list
+     fits any size. Attributes are inlined: RemoteViews does not reliably
+     support the `style` attribute. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/pt_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/widget_bg"
-    android:padding="16dp">
+    android:clipToOutline="true"
+    android:paddingStart="8dp"
+    android:paddingEnd="8dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="8dp">
 
-    <!-- Header: date + city -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="6dp"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -21,177 +29,341 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="#56BC7C"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:maxLines="1" />
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textColor="@color/widget_accent"
+            android:textSize="14sp" />
+
+        <ImageView
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:layout_marginStart="8dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_widget_mosque" />
 
         <TextView
             android:id="@+id/pt_city"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#8CFFFFFF"
-            android:textSize="12sp"
-            android:maxLines="1" />
+            android:layout_marginStart="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:maxWidth="120dp"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="12sp" />
     </LinearLayout>
 
-    <!-- Divider — a LinearLayout (allowed by RemoteViews); a bare <View> is not. -->
     <LinearLayout
+        android:id="@+id/row_imsak"
         android:layout_width="match_parent"
-        android:layout_height="1dp"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:orientation="horizontal"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="6dp"
-        android:background="#22FFFFFF" />
+        android:gravity="center_vertical"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp">
 
-    <!-- Imsak -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        <ImageView
+            android:id="@+id/dot_imsak"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:scaleType="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_dot_upcoming" />
+
         <TextView
             android:id="@+id/name_imsak"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="#B3FFFFFF"
-            android:textSize="15sp"
-            android:maxLines="1" />
+            android:layout_marginStart="12dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="15sp" />
+
+        <Chronometer
+            android:id="@+id/cd_imsak"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:countDown="true"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:textColor="@color/widget_next"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/time_imsak"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:maxLines="1" />
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:textColor="@color/widget_text"
+            android:textSize="15sp" />
     </LinearLayout>
 
-    <!-- Gunes -->
     <LinearLayout
+        android:id="@+id/row_gunes"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:gravity="center_vertical"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp">
+
+        <ImageView
+            android:id="@+id/dot_gunes"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:scaleType="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_dot_upcoming" />
+
         <TextView
             android:id="@+id/name_gunes"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="#B3FFFFFF"
-            android:textSize="15sp"
-            android:maxLines="1" />
+            android:layout_marginStart="12dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="15sp" />
+
+        <Chronometer
+            android:id="@+id/cd_gunes"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:countDown="true"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:textColor="@color/widget_next"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/time_gunes"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:maxLines="1" />
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:textColor="@color/widget_text"
+            android:textSize="15sp" />
     </LinearLayout>
 
-    <!-- Ogle -->
     <LinearLayout
+        android:id="@+id/row_ogle"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:gravity="center_vertical"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp">
+
+        <ImageView
+            android:id="@+id/dot_ogle"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:scaleType="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_dot_upcoming" />
+
         <TextView
             android:id="@+id/name_ogle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="#B3FFFFFF"
-            android:textSize="15sp"
-            android:maxLines="1" />
+            android:layout_marginStart="12dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="15sp" />
+
+        <Chronometer
+            android:id="@+id/cd_ogle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:countDown="true"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:textColor="@color/widget_next"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/time_ogle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:maxLines="1" />
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:textColor="@color/widget_text"
+            android:textSize="15sp" />
     </LinearLayout>
 
-    <!-- Ikindi -->
     <LinearLayout
+        android:id="@+id/row_ikindi"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:gravity="center_vertical"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp">
+
+        <ImageView
+            android:id="@+id/dot_ikindi"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:scaleType="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_dot_upcoming" />
+
         <TextView
             android:id="@+id/name_ikindi"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="#B3FFFFFF"
-            android:textSize="15sp"
-            android:maxLines="1" />
+            android:layout_marginStart="12dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="15sp" />
+
+        <Chronometer
+            android:id="@+id/cd_ikindi"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:countDown="true"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:textColor="@color/widget_next"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/time_ikindi"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:maxLines="1" />
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:textColor="@color/widget_text"
+            android:textSize="15sp" />
     </LinearLayout>
 
-    <!-- Aksam -->
     <LinearLayout
+        android:id="@+id/row_aksam"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:gravity="center_vertical"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp">
+
+        <ImageView
+            android:id="@+id/dot_aksam"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:scaleType="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_dot_upcoming" />
+
         <TextView
             android:id="@+id/name_aksam"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="#B3FFFFFF"
-            android:textSize="15sp"
-            android:maxLines="1" />
+            android:layout_marginStart="12dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="15sp" />
+
+        <Chronometer
+            android:id="@+id/cd_aksam"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:countDown="true"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:textColor="@color/widget_next"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/time_aksam"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:maxLines="1" />
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:textColor="@color/widget_text"
+            android:textSize="15sp" />
     </LinearLayout>
 
-    <!-- Yatsi -->
     <LinearLayout
+        android:id="@+id/row_yatsi"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:gravity="center_vertical"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp">
+
+        <ImageView
+            android:id="@+id/dot_yatsi"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:scaleType="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_dot_upcoming" />
+
         <TextView
             android:id="@+id/name_yatsi"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="#B3FFFFFF"
-            android:textSize="15sp"
-            android:maxLines="1" />
+            android:layout_marginStart="12dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="15sp" />
+
+        <Chronometer
+            android:id="@+id/cd_yatsi"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:countDown="true"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:textColor="@color/widget_next"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/time_yatsi"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:maxLines="1" />
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:textColor="@color/widget_text"
+            android:textSize="15sp" />
     </LinearLayout>
 
 </LinearLayout>

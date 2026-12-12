@@ -12,6 +12,12 @@ class AppMotion {
   static const Duration scroll = Duration(milliseconds: 450);
   static const Duration ambient = Duration(milliseconds: 1800);
 
+  /// Scale of a card while a finger rests on it.
+  static const double pressScale = 0.98;
+
+  /// Vertical offset (fraction of height) sections rise from on entrance.
+  static const double entranceRise = 0.06;
+
   static const Curve curve = Curves.easeOutCubic;
   static const Curve emphasizedCurve = Curves.easeInOutCubic;
   static const Curve exitCurve = Curves.easeInCubic;
@@ -22,6 +28,11 @@ class AppMotion {
     reverseCurve: exitCurve,
     reverseDuration: fast,
   );
+
+  /// [duration], or zero when the user turned animations off (A11Y-07,
+  /// docs/05_UI_UX_DESIGN.md §1.9).
+  static Duration of(BuildContext context, Duration duration) =>
+      MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
 
   static Duration stagger(
     int index, {

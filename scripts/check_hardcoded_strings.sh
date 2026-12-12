@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # C9/C10 — no hard-coded visible string, no design literal outside core/theme/
-# (heuristic, migrated paths only).
+# (heuristic, all of lib/).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 status=0
@@ -19,6 +19,6 @@ while IFS= read -r file; do
       fi
       ;;
   esac
-done < <(./scripts/_migrated_files.sh)
+done < <(./scripts/_checked_files.sh)
 [ "$status" -eq 0 ] && echo "check_hardcoded_strings: OK"
 exit "$status"

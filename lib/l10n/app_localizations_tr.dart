@@ -66,6 +66,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get selectDistrict => 'İlçe Seç';
 
   @override
+  String selectDistrictIn(String province) {
+    return '$province — İlçe Seç';
+  }
+
+  @override
   String get darkMode => 'Karanlık Mod';
 
   @override
@@ -261,9 +266,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get continueButton => 'Devam';
-
-  @override
-  String get otherPrayers => 'Diğer vakitler';
 
   @override
   String get badgeStale => 'Eski';
@@ -511,6 +513,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String get persistentChannelDescription => 'Sonraki namaz vaktini gösterir';
 
   @override
+  String get prayerChannelName => 'Namaz Bildirimleri';
+
+  @override
+  String get prayerChannelDescription =>
+      'Namaz vakti hatırlatmaları ve vakit bildirimleri';
+
+  @override
+  String persistentEntryTitle(String prayer, String time) {
+    return '$prayer · $time';
+  }
+
+  @override
+  String persistentBodyWithCity(String remaining, String city) {
+    return '$remaining  •  $city';
+  }
+
+  @override
   String persistentTimeRemaining(String duration) {
     return '$duration kaldı';
   }
@@ -732,4 +751,249 @@ class AppLocalizationsTr extends AppLocalizations {
   String insufficientStorageForDownloads(String required, String available) {
     return 'Yeterli alan yok. Gerekli: $required, kullanılabilir: $available.';
   }
+
+  @override
+  String get errorRateLimited =>
+      'Çok fazla istek. Birkaç dakika içinde yeniden denenecek.';
+
+  @override
+  String get errorDiyanetStructure =>
+      'Resmî kaynak değişti. Bir güncelleme gerekiyor.';
+
+  @override
+  String get errorQuranUnavailable =>
+      'Çevrimiçi Kur\'an içeriği bu sürümde kullanılamıyor.';
+
+  @override
+  String get errorStorage => 'Uygulama verileri okunamıyor.';
+
+  @override
+  String get downloadAlreadyQueued => 'Bu sure zaten indiriliyor.';
+
+  @override
+  String get queuedForDownload => 'Sırada';
+
+  @override
+  String get navHome => 'Ana sayfa';
+
+  @override
+  String get navQuran => 'Kur\'an';
+
+  @override
+  String get navExplore => 'Keşfet';
+
+  @override
+  String get navSettings => 'Ayarlar';
+
+  @override
+  String get showAllPrayers => 'Tüm vakitler';
+
+  @override
+  String get hideAllPrayers => 'Vakitleri gizle';
+
+  @override
+  String prayerTomorrow(String prayer) {
+    return '$prayer · Yarın';
+  }
+
+  @override
+  String countdownSemantics(String prayer, int hours, int minutes) {
+    return '$prayer vaktine $hours sa $minutes dk';
+  }
+
+  @override
+  String get aboutPlatform => 'Platform';
+
+  @override
+  String get aboutRights => 'Tüm hakları saklıdır';
+
+  @override
+  String get updateAvailableTitle => 'Güncelleme mevcut';
+
+  @override
+  String updateAvailableBody(String latest, String current) {
+    return 'Yeni sürüm: v$latest\nMevcut sürüm: v$current';
+  }
+
+  @override
+  String get updateLater => 'Daha sonra';
+
+  @override
+  String get updateNow => 'Güncelle';
+
+  @override
+  String versesCount(int count) {
+    return '$count ayet';
+  }
+
+  @override
+  String verseLabel(String surah, int number) {
+    return '$surah · $number. ayet';
+  }
+
+  @override
+  String get textSize => 'Yazı boyutu';
+
+  @override
+  String get decreaseTextSize => 'Yazıyı küçült';
+
+  @override
+  String get increaseTextSize => 'Yazıyı büyüt';
+
+  @override
+  String get revelationMakkah => 'Mekki';
+
+  @override
+  String get revelationMadinah => 'Medeni';
+
+  @override
+  String juzNumber(int number) {
+    return '$number. Cüz';
+  }
+
+  @override
+  String noResultsFor(String query) {
+    return '\"$query\" için sonuç bulunamadı.';
+  }
+
+  @override
+  String get removedFromFavorites => 'Favorilerden çıkarıldı';
+
+  @override
+  String get undo => 'Geri al';
+
+  @override
+  String readingProgress(String surah, int percent) {
+    return '$surah suresinde ilerleme: %$percent';
+  }
+
+  @override
+  String playVerse(int number) {
+    return '$number. ayeti dinle';
+  }
+
+  @override
+  String get pauseAudio => 'Duraklat';
+
+  @override
+  String get resumeAudio => 'Devam et';
+
+  @override
+  String get stopAudio => 'Durdur';
+
+  @override
+  String get bismillahTranslation => 'Rahmân ve Rahîm olan Allah\'ın adıyla.';
+
+  @override
+  String get surahSearchHint => 'Sure adı veya numarası';
+
+  @override
+  String playSurah(String surah) {
+    return '$surah suresini dinle';
+  }
+
+  @override
+  String get audioDownloadedHint => 'Silmek için basılı tutun';
+
+  @override
+  String get hadithEnglishBadge => 'EN';
+
+  @override
+  String get hadithEnglishOnly => 'Yalnızca İngilizce';
+
+  @override
+  String hadithNumber(int number) {
+    return 'Hadis $number';
+  }
+
+  @override
+  String hadithPosition(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String hadithCount(int count) {
+    return '$count hadis';
+  }
+
+  @override
+  String get hadithCollections => 'Koleksiyonlar';
+
+  @override
+  String get moreActions => 'Diğer işlemler';
+
+  @override
+  String get qiblaPermissionRationale =>
+      'Kâbe\'nin yönünü göstermek için uygulamanın konumunuza ihtiyacı var. Konumunuz yalnızca cihazınızda kullanılır, hiçbir yere gönderilmez.';
+
+  @override
+  String get qiblaPermissionContinue => 'Devam et';
+
+  @override
+  String qiblaBearingSemantics(String bearing, String status) {
+    return 'Kıble yönü $bearing derece, $status';
+  }
+
+  @override
+  String get previousMonth => 'Önceki ay';
+
+  @override
+  String get nextMonth => 'Sonraki ay';
+
+  @override
+  String hijriMonth(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'm1': 'Muharrem',
+      'm2': 'Safer',
+      'm3': 'Rebiülevvel',
+      'm4': 'Rebiülahir',
+      'm5': 'Cemaziyelevvel',
+      'm6': 'Cemaziyelahir',
+      'm7': 'Recep',
+      'm8': 'Şaban',
+      'm9': 'Ramazan',
+      'm10': 'Şevval',
+      'm11': 'Zilkade',
+      'm12': 'Zilhicce',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String hijriMonthShort(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'm1': 'Muh',
+      'm2': 'Saf',
+      'm3': 'R.Ev',
+      'm4': 'R.Ah',
+      'm5': 'C.Ev',
+      'm6': 'C.Ah',
+      'm7': 'Rec',
+      'm8': 'Şab',
+      'm9': 'Ram',
+      'm10': 'Şev',
+      'm11': 'Zlk',
+      'm12': 'Zlh',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String calendarDaySemantics(int day, String hijri) {
+    return '$day, $hijri';
+  }
+
+  @override
+  String get hadithDownloading => 'Koleksiyon indiriliyor…';
+
+  @override
+  String hadithDownloadingPercent(int percent) {
+    return 'Koleksiyon indiriliyor… %$percent';
+  }
+
+  @override
+  String get hadithDownloadOnce =>
+      'Yalnızca bir kez: ardından çevrimdışı kullanılabilir.';
 }

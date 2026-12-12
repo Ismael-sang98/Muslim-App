@@ -98,17 +98,19 @@ Base `https://api.quran.com/api/v4`, en-tête `X-Auth-Token`, timeouts 10 s / 15
 `GET /chapter_recitations/{reciterId}/{chapterId}` (`fetchSurahAudioUrl`) est **supprimé** (code mort DEF-20).
 Mapping erreurs : timeout ⇒ `NET_TIMEOUT` ; connexion ⇒ `NET_OFFLINE` ; 401/403 ⇒ `QURAN_KEY_REJECTED` ; autre ⇒ `NET_SERVER` ; JSON invalide ⇒ `CACHE_CORRUPT`/`QURAN_PAYLOAD_INVALID`.
 
-### 3.3 Hadith CDN — `HadithApiService`
+### 3.3 Hadith CDN — `HadithApi` (`features/hadith/data/`, slice 10)
 | Élément | Valeur |
 | :--- | :--- |
 | URL primaire | `GET https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/{edition}.min.json` |
 | Repli | Sur 404 ou ≥ 500 : `GET …/{edition}.json` |
 | Timeouts | 10 s / 15 s |
 | Réponse | `{ metadata{ name, sections{ "n": name }, section_details{ "n": { hadithnumber_first, hadithnumber_last } } }, hadiths[{ hadithnumber: num, text, grades[{ name, grade }] }] }` |
-| Normalisation | `hadithnumber` : **rejet** des numéros non entiers (au lieu de la troncature actuelle) ; HTML retiré, espaces fusionnés ; `grade` = premier grade non vide ; sections triées par `first` |
+| Transfert | Client HTTP dédié sans décompression automatique (`autoUncompress = false`), `Accept-Encoding: gzip`, réponse en octets : le `Content-Length` compressé donne le total de `onProgress(received, total)` (ADR 0008). |
+| Décodage | `HadithApi.fetchEdition` décompresse (gzip si `Content-Encoding` l'indique), décode UTF-8 puis JSON **hors du thread UI** (`compute`) et renvoie le JSON brut ; `HadithCodec` (data) le normalise dans `HadithRepository`. Le JSON du cache est décodé hors du thread UI (`compute`). |
+| Normalisation | `hadithnumber` : **rejet** des numéros non entiers (`7.5`, `"7"`, absent ; `7.0` accepté) — entrée ignorée et journalisée `HADITH_PARSE_ERROR`, le reste de l'édition est servi ; HTML retiré, espaces fusionnés ; `grade` = premier grade non vide ; sections triées par `first` |
 | Erreurs | `FormatException` ⇒ `HADITH_PARSE_ERROR` ; Dio ⇒ mapping §3.1 ; édition `null` pour la langue ⇒ **pas une erreur** : repli `eng-*` + `usedFallback = true` |
 
-### 3.4 GitHub Releases — `UpdateService`
+### 3.4 GitHub Releases — `AppUpdateRepository` (`features/app_update/`)
 `GET https://api.github.com/repos/Ismael-sang98/Muslim-App/releases/latest`, timeouts 8 s. Exploite `tag_name`, `html_url`, `assets[{name, browser_download_url}]`. Toute erreur ⇒ `UPDATE_CHECK_FAILED` **silencieuse**. Textes du dialogue localisés (**correction DEF-08**).
 
 ---
@@ -127,6 +129,8 @@ Mapping erreurs : timeout ⇒ `NET_TIMEOUT` ; connexion ⇒ `NET_OFFLINE` ; 401/
 | | `getState` | — | `{ status: DownloadStatus, queue: [entry…], total: int, completed: int, progress: double 0..1, current_chapter: int, current_name: String, wifi_only: bool }` | `PlatformException` ⇒ `{status: "idle"}` |
 
 ### 4.2 Clés `home_widget` (immuables)
+Le rafraîchissement passe `qualifiedAndroidName: 'com.example.namaz_vakti.<Provider>'` : les classes vivent dans le namespace Gradle, pas sous l'`applicationId` (DEF-24).
+
 `next_label`, `city`, `date`, `language_code`, `prayer_schedule_json` (`[{date:"YYYY-MM-DD", imsak…yatsi:"HH:MM"}]`), `p_{imsak|gunes|ogle|ikindi|aksam|yatsi}_name`, `p_{…}_time`. Providers mis à jour : `NextPrayerWidgetProvider`, `PrayerTimesWidgetProvider`.
 
 ### 4.3 Actions Android (immuables)
@@ -140,12 +144,15 @@ Toutes les méthodes renvoient des types du `domain/` et lèvent uniquement des 
 | `PrayerTimesRepository` | `MonthlyPrayerSchedule? readCachedMonth(districtId, monthKey)` · `List<MonthlyPrayerSchedule> readCachedMonthsFrom(districtId, monthKey)` · `Future<Map<String, MonthlyPrayerSchedule>> fetchAndCache(districtId)` · `DateTime? cachedAt(districtId, monthKey)` | Hive `prayer_cache` + proxy |
 | `SettingsRepository` | `AppSettings read()` · `Future<void> update(AppSettings Function(AppSettings))` | Hive `settings` key 0 |
 | `CityCatalogRepository` | `Future<List<Province>> loadProvinces()` (cache mémoire après 1ᵉʳ chargement) | asset `villes_turquie.json` |
-| `LocationRepository` | `Future<GeoPosition> currentPosition({Duration timeLimit})` · `Future<GeoPosition?> lastKnown()` · `Future<Placemark?> reverseGeocode(GeoPosition)` | geolocator + geocoding |
+| `LocationRepository` | `Future<GeoPosition> currentPosition({Duration timeLimit})` · `Future<GeoPosition?> lastKnown()` · `Future<PlaceNames?> reverseGeocode(GeoPosition)` (noms du domaine, pas le type `Placemark`) · `isServiceEnabled()` · `access()` / `requestAccess()` → `LocationAccess` (`granted`/`denied`/`deniedForever`, sans type du plugin) · `openAppSettings()` · `openLocationSettings()` — `lib/core/location/` (réutilisé par la Qibla) | geolocator + geocoding |
+| `CompassRepository` | `hasSensor` · `Stream<double>? headings()` (`null` sans boussole, lectures sans cap ignorées) — `features/qibla/data/` | flutter_compass |
 | `QuranRepository` | `chapters()` · `surahVerses(id)` · `dailyVerse(today)` · `search(query, lang)` · `offlineSearch(query, lang)` | quran.com + `quran_cache` + `quran_content_cache` |
-| `QuranUserDataRepository` | `lastRead` get/set · `favorites` get/toggle · `arabicFontSize` get/set · `selectedVerseReciter` · `selectedChapterReciter` · `fullSurahResume` get/set · `wifiOnly` get/set | `quran_cache` |
-| `QuranAudioCatalogRepository` | `chapterReciters(lang)` · `chapterAudioFiles(reciterId)` · `verseReciters()` · `verseAudioUrls(recitationId, chapterId)` | quran.com + cache |
-| `QuranDownloadRepository` | `localFile(reciterId, chapterId)` · `deleteLocal(...)` · `deleteAll()` · `storageUsedBytes()` · `startBatch(...)` · `pause/resume/cancel` · `Stream<DownloadQueueState> watch()` | FS + MethodChannel |
-| `HadithRepository` | `edition(lang, collection)` → `(HadithEdition, usedFallback)` · `refresh(...)` | jsDelivr + `hadith_cache` |
+| `QuranUserDataRepository` | `lastRead` get/set · `favorites` get/toggle · `arabicFontSize` get/set · `wifiOnly` get/set | `quran_cache` |
+| `QuranAudioPrefsRepository` | `verseReciterId` get/set (défaut 7) · `chapterReciterId` get/set · `bookmark` get/set (`FullSurahResumeBookmark`, entrée illisible supprimée) | `quran_cache` |
+| `QuranAudioCatalogRepository` | `chapterReciters(lang)` · `chapterAudioFiles(reciterId)` · `verseReciters()` · `verseAudioUrls(recitationId, chapterId)` | quran.com + cache (`chapter_reciters_{lang}`, `chapter_audio_files_{id}` : réponse non vide ⇒ remplace ; échec ⇒ cache non vide) |
+| `QuranAudioPlayer` (`core/audio`, implémenté par `QuranAudioHandler`, injecté par `quranAudioPlayerProvider`) | `statusStream` · `errorStream` · `position`/`duration` · `playVerse` · `playSurah` · `play/pause/seek/stop` · `claimControls(owner, callbacks)` · `releaseControls(owner)` · `controlsOwner` | `audio_service` + `just_audio` |
+| `QuranDownloadRepository` | `wifiOnly` get/set · `downloadedFiles(reciterId)` (`{chapterId: taille}`, espace utilisé = somme) · `deleteLocal(reciterId, chapterId)` · `deleteAll(reciterId)` · `startBatch(...)` → `(DownloadStartOutcome, requiredBytes, availableBytes)` · `pause/resume/cancel` · `readState()` (une lecture ; le **polling 700 ms appartient à `DownloadQueueNotifier`**, DEF-15). Fichier local jouable : `LocalSurahAudio.pathOf` (INV-11 vérifié à la lecture) | FS (`SurahAudioFiles`) + `core/platform/quran_download_channel.dart` |
+| `HadithRepository` | `edition(lang, collection)` → `(HadithEdition, usedFallback)` · `refresh(...)` : le cache n'est remplacé qu'après décodage réussi (un refresh en échec garde l'édition en cache et à l'écran) | jsDelivr + `hadith_cache` |
 | `HadithUserDataRepository` | favoris (list/toggle/isFavorite) · progression (get/set par recueil) | `hadith_favorites`, `hadith_progress` |
 | `AppUpdateRepository` | `Future<AppRelease?> latestRelease()` | GitHub |
 
@@ -164,7 +171,7 @@ Hive n'offre pas de transaction multi-box ; les garanties sont obtenues par **or
 | TX-05 | Changement de district | Cohérence UI/notifications/widgets | 1) `SettingsRepository.update` ; 2) invalider le provider de l'ancien district ; 3) TX-03 avec les données en cache du nouveau district (vides ⇒ `cancelAll` + `clear` persistante) ; 4) après premier chargement réseau ⇒ TX-03 + push widgets. |
 | TX-06 | Changement de langue | Cohérence textes | 1) update `langue` **et** `hadithLangue` dans le même `put` ; 2) recréer le canal persistant localisé ; 3) TX-03 ; 4) push widgets (`language_code`). |
 | TX-07 | Favori Coran | Unicité par `verseKey` | lire → normaliser (dédupe) → toggle → écrire la liste entière en un `put`. Le favori stocke la traduction **de la langue courante** + `lang` (**correction DEF-06**). |
-| TX-08 | Fichier audio | INV-11 | écrire `{NNN}.mp3.part` → valider taille ≥ 1024 o + signature MP3 → `rename` atomique ; échec ⇒ supprimer `.part`. Un téléchargement unitaire Dart **refuse de démarrer** si la file native est `running`/`queued` pour le même `(reciterId, chapterId)` (**correction DEF-14**). |
+| TX-08 | Fichier audio | INV-11 | écrire `{NNN}.mp3.part` → valider taille ≥ 1024 o + signature MP3 → `rename` atomique ; échec ⇒ supprimer `.part`. **Correction DEF-14** : il n'existe plus de téléchargement Dart ; tout téléchargement (même d'une seule sourate) passe par la file native, qui seule écrit les fichiers et applique « Wi-Fi uniquement ». Un nouveau lot pendant une file, ou la suppression d'une sourate que la file contient, est refusé (`DOWNLOAD_CONFLICT`). |
 | TX-09 | LRU sourates | Borne 18 | voir PRD §5.12 ; ordre et contenu écrits dans cet ordre : contenu (`quran_content_cache`) puis ordre LRU (`quran_cache`). Au démarrage, l'ordre est reconstruit depuis les clés si incohérent. |
 | TX-10 | Contrôles média (**correction DEF-04**) | Un seul propriétaire | `QuranAudioHandler` expose `claimControls(owner, callbacks)` / `releaseControls(owner)` ; seul le mode en lecture active réclame les contrôles ; `release` n'a d'effet que si `owner` est le propriétaire courant. |
 | TX-11 | Favoris hadith en `PageView` (**correction DEF-05**) | Bonne clé | chaque page reçoit son propre `(edition, collectionName)` issu de l'élément affiché. |

@@ -59,7 +59,7 @@ L'application n'a **aucune authentification** ; il existe un seul rôle applicat
 | **INV-04** | **Cache d'abord (offline-first).** Toute donnée déjà validée en cache s'affiche immédiatement, avant toute requête réseau. | Prières, sourates, liste des chapitres, verset du jour, éditions de hadith. |
 | **INV-05** | **Une seule langue applicative** (`settings.langue` ∈ {tr, en, fr}) pilote l'UI, les traductions du Coran, les éditions de hadith, les notifications et les widgets. | Aucun sélecteur de langue de contenu séparé. |
 | **INV-06** | **Aucune chaîne visible par l'utilisateur n'est codée en dur** : tout passe par les ARB (`lib/l10n/app_{tr,en,fr}.arb`) ou `localized_names.dart` (ou `lookupAppLocalizations` sans `BuildContext`). | Les écarts actuels sont listés comme défauts (§6). |
-| **INV-07** | **Toute modification de langue, de district, de délai de rappel ou d'activation de prière entraîne une replanification complète des notifications.** | `NotificationService.scheduleMonthlyPrayers` est appelé après chaque mutation. |
+| **INV-07** | **Toute modification de langue, de district, de délai de rappel ou d'activation de prière entraîne une replanification complète des notifications.** | `NotificationScheduler.request()` est appelé après chaque mutation (sérialisé, coalescent : TX-03). |
 | **INV-08** | **Identifiants de persistance immuables** : `typeId` Hive 0/1/2, index `@HiveField`, noms de box, clés de box, clés `home_widget`, noms de MethodChannel et préfixes d'action Android. | Toute évolution passe par un ADR + migration. |
 | **INV-09** | **Aucun secret dans Git** : `lib/core/config/quran_config.dart`, `android/key.properties`, `*.jks`. | Vérifié par `.gitignore` + audit `PROD_CONFIG.md`. |
 | **INV-10** | **Données utilisateur strictement locales** : aucune donnée personnelle (position GPS, favoris, progression) n'est transmise à un tiers. Seul `districtId` est envoyé au proxy. | La position GPS n'est utilisée que pour le géocodage inverse local (géocodeur plateforme) et le calcul de Qibla. |
@@ -101,21 +101,21 @@ L'application n'a **aucune authentification** ; il existe un seul rôle applicat
 - Je vois en permanence la prochaine prière et le temps restant dans la barre de notification.
 
 **Règles**
-1. Canaux : `prayer_channel` (importance haute, son + vibration) ; `prayer_persistent` (importance basse, silencieux, nom localisé, recréé au changement de langue).
-2. `scheduleMonthlyPrayers` commence par `cancelAll()` puis planifie, pour chaque jour chargé dont `prayerTz − now` < 31 jours (Android) et chaque `PrayerKey` activée :
+1. Canaux : `prayer_channel` (importance haute, son + vibration, nom localisé — DEF-08) ; `prayer_persistent` (importance basse, silencieux, nom localisé, recréé au changement de langue).
+2. Chaque planification complète commence par `cancelAll()` puis planifie (`buildNotificationPlan`), pour chaque jour des mois en cache ≥ mois courant dont `prayerTime < now + 30 jours` et chaque `PrayerKey` activée :
    - rappel à `prayerTime − reminderMinutes` s'il est dans le futur ;
    - notification à l'heure à `prayerTime` si elle est dans le futur.
 3. Mode `exactAllowWhileIdle` si `canScheduleExactNotifications()`, sinon `inexactAllowWhileIdle`.
 4. Identifiants : formule §5.1.
 5. Textes localisés via `lookupAppLocalizations(Locale(settings.langue))`. Exemple TR : titre « 🕌 Öğle Vakti », corps « Öğle namazına 10 dakika kaldı » ; à l'heure : « 🕌 Öğle Vakti Girdi » / « Öğle namazının vakti geldi ».
-6. Notification persistante (ID `999999`) : toujours active, indépendante des bascules par prière ; synchronisée vers le natif via MethodChannel `namaz_vakti/persistent_notification` (`sync` avec `entries[{title, scheduledAtMillis}]`, `city`, `channelName`, `channelDescription` ; `clear` si vide). Le natif affiche un chronomètre décroissant (`setWhen`) et programme une alarme à `next + 2000 ms` pour passer à l'entrée suivante. Restaurée sur `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, `TIMEZONE_CHANGED`, `QUICKBOOT_POWERON`.
+6. Notification persistante (ID `999999`) : toujours active, indépendante des bascules par prière ; synchronisée vers le natif via MethodChannel `namaz_vakti/persistent_notification` (`sync` avec `entries[{title, scheduledAtMillis}]`, `city`, `channelName`, `channelDescription` ; `clear` si vide). `entries` contient aussi les prières déjà passées du jour ; le natif choisit la première entrée `> now`. Titre « {prière} · {heure} » sans emoji, texte = ville. Le natif affiche un chronomètre décroissant (`setWhen`), sur Android 16+ une frise `ProgressStyle` des prières du jour de la prochaine (progression sur la dernière passée, ADR 0007), et programme une alarme à `next + 2000 ms` pour passer à l'entrée suivante. Restaurée sur `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, `TIMEZONE_CHANGED`, `QUICKBOOT_POWERON`.
 7. Repli Flutter si le canal natif échoue : `show(999999)` avec corps « {durée} kaldı • {ville} » (§5.6).
 8. Déclencheurs de replanification : premier rendu d'un cache, succès réseau, chaque `resumed`, changement de langue, de délai, de bascule, de district (INV-07).
 9. Permissions : `POST_NOTIFICATIONS` et exemption d'optimisation batterie demandées à la fin de l'onboarding ; alarme exacte demandée via le bandeau d'accueil.
 
 ### M3 — Widgets d'écran d'accueil (Android natif)
-1. **Prochaine prière** (2×2, min 110×110 dp) : libellé, nom + heure de la prochaine prière, ville ; tap ⇒ ouvre l'app.
-2. **6 horaires** (3×3, min 180×180 dp) : date `d MMMM yyyy` dans la langue stockée, ville, 6 lignes ; la prochaine prière **du jour** en orange `#FF9000`.
+1. **Prochaine prière** (2×2, min 110×110 dp) : compte à rebours natif vers la prochaine prière, « {prière} · {heure} », frise des 6 prières du jour de la prochaine prière, ville ; `next_label` = description d'accessibilité ; tap ⇒ ouvre l'app (ADR 0007).
+2. **6 horaires** (3×3, min 180×180 dp) : date `d MMMM yyyy` dans la langue stockée, ville, 6 lignes ; prières passées atténuées ; la prochaine prière **du jour** sur pastille orange avec son compte à rebours. Les deux widgets suivent le mode clair/sombre du système.
 3. Flutter écrit les clés `home_widget` : `next_label`, `city`, `date`, `language_code`, `prayer_schedule_json` (fusion de tous les mois valides en cache ≥ mois courant pour le district), `p_<key>_name`, `p_<key>_time`.
 4. Le calcul de la prochaine prière est refait **nativement** (`WidgetPrayers.kt`, fuseau Istanbul) à partir de `prayer_schedule_json`, ce qui permet le passage de jour et de mois sans lancer Flutter.
 5. Auto-rafraîchissement : alarme à `min(prochaine prière + 2 s, prochain minuit Istanbul 00:00:02)` (request code 99119), annulée si aucun widget n'est installé ; plus `updatePeriodMillis` 30 min.
@@ -143,10 +143,10 @@ L'application n'a **aucune authentification** ; il existe un seul rôle applicat
 1. Pré-requis vérifiés dans l'ordre : capteur boussole présent ⇒ service de localisation actif ⇒ permission (demande ; refus ⇒ bouton réessayer ; refus définitif ⇒ ouvrir les réglages) ⇒ position (précision moyenne, délai 10 s ; repli dernière position connue avec avertissement ; sinon erreur + réessayer).
 2. Réinitialisation automatique au retour au premier plan si l'état était une erreur de permission, de service ou d'indisponibilité.
 3. Calcul : §5.2. Aligné si `qiblaRelativeAngle < 5° ∨ > 355°` ; une vibration `mediumImpact` à l'entrée dans l'alignement ; halo vert pulsé (1800 ms).
-4. Affichage : cap Qibla à 1 décimale, cadran pivoté de `−heading`, taille = 45 % de la hauteur disponible bornée [180, 320].
+4. Affichage : cap Qibla à 1 décimale, cadran pivoté de `−heading`, diamètre = `min(45 % de la hauteur disponible, largeur − 2 × marge d'écran)` borné [180, 320] (`qiblaDialSize`).
 
 ### M7 — Calendrier
-1. Grille mensuelle (lundi en premier), navigation ± 500 mois, aujourd'hui surligné.
+1. Grille mensuelle (lundi en premier), navigation ± 500 mois, aujourd'hui surligné. Sous chaque jour, son jour hégirien (§5.15) ; le 1ᵉʳ d'un mois hégirien porte le nom abrégé du mois ; l'en-tête donne les mois hégiriens couverts (ADR 0006).
 2. Seuls les jours présents dans le calendrier mensuel chargé sont cliquables ⇒ bottom sheet : date formatée, date hégirienne Diyanet, 6 horaires.
 
 ### M8 — Hub « Découvrir »
@@ -157,7 +157,7 @@ L'application n'a **aucune authentification** ; il existe un seul rôle applicat
 1. Liste des 114 sourates (cache d'abord ; rafraîchissement silencieux si âge ≥ 30 jours ; validation stricte §5.10).
 2. Onglet Cüz : grille de 30 cüz ; tap ⇒ sourate de début du cüz.
 3. Recherche : active à ≥ 2 caractères ; filtrage local des noms de sourates ; requête API `/search` débouncée 350 ms (20 résultats) ; repli hors ligne sur les sourates en cache ; une saisie `S:V` affiche une carte « aller au verset » (numéro borné).
-4. Écran sourate : Bismillah sauf sourate 9 ; arabe (ScheherazadeNew) + traduction de la langue de l'app ; taille arabe 16–40 (pas 2, défaut 24) persistée ; taille traduction `round(fontSize × 15/24)` bornée [10, 22].
+4. Écran sourate : Bismillah en en-tête sauf sourate 9 et sourate 1 (dont le verset 1 *est* la Bismillah — pas de doublon) ; arabe (ScheherazadeNew) + traduction de la langue de l'app ; taille arabe 16–40 (pas 2, défaut 24) persistée ; taille traduction `round(fontSize × 15/24)` bornée [10, 22].
 5. Dernière lecture : sauvegardée à l'ouverture, au scroll (debounce 400 ms) et à la fermeture ; carte « Reprendre » sur l'écran Coran.
 6. Appui long sur un verset : favori, copier l'arabe, copier la traduction.
 7. Favoris : liste, ouverture au verset, suppression.
@@ -179,7 +179,7 @@ L'application n'a **aucune authentification** ; il existe un seul rôle applicat
 
 ### M12 — Hadiths
 1. 8 recueils ; édition choisie par `editionFor(langue, recueil)` ; `null` ⇒ édition anglaise + badge « repli ».
-2. Téléchargement de l'édition complète (`.min.json` puis repli `.json` sur 404/5xx) ; mise en cache permanente ; pull-to-refresh pour recharger.
+2. Téléchargement de l'édition complète (`.min.json` puis repli `.json` sur 404/5xx) ; mise en cache permanente ; pull-to-refresh pour recharger. Pendant le premier téléchargement, l'écran affiche le pourcentage reçu, ou une progression indéterminée si la taille est inconnue (ADR 0008).
 3. Navigation par sections ; recherche en mémoire (sous-chaîne insensible à la casse, ou numéro exact si la saisie est numérique).
 4. Détail : `PageView` précédent/suivant, grade, section, taille de police 12–22 (défaut 14), favori, copier, **partager** (`"{nomRecueil} #{n} ({grade})\n\n{texte}"`).
 5. Progression : dernier numéro par recueil ; bandeau « Reprendre ».
@@ -220,7 +220,7 @@ qiblaRelativeAngle = (qiblaBearing − heading + 360) mod 360
 isAligned = qiblaRelativeAngle < 5 ∨ qiblaRelativeAngle > 355
 ```
 - İstanbul (41.0082, 28.9784) ⇒ **≈ 151,6°** (± 0,2). New York (40.7128, −74.0060) ⇒ **≈ 58,5°**.
-- Cap 150°, heading 148° ⇒ relatif 2,6° ⇒ aligné. Heading 140° ⇒ 11,6° ⇒ non aligné.
+- Cap 151,6° (İstanbul), heading 149° ⇒ relatif 2,6° ⇒ aligné. Heading 140° ⇒ 11,6° ⇒ non aligné. Les bornes 5° et 355° sont exclues.
 
 ### 5.3 Validité d'un calendrier mensuel (`isPrayerScheduleValidForMonth`)
 ```
@@ -321,6 +321,16 @@ translationFontSize = clamp(arabicFontSize × 15 / 24, 10, 22)
 
 ---
 
+### 5.15 Date hégirienne d'un jour du calendrier (ADR 0006)
+```
+diyanet(d)   = dateHijri du jour chargé d, lue « J Mois AAAA » (mois comparé sans lettres turques ni casse), sinon ∅
+anchor       = jour chargé A avec diyanet(A) ≠ ∅ le plus proche de d, si |d − A| ≤ 45 jours
+k            = l'unique k ∈ [−2, 2] tel que tabulaire(A + k) = diyanet(A) (0 sans anchor ou sans solution)
+hégirien(d)  = diyanet(d) si ≠ ∅, sinon tabulaire(d + k)        (tabulaire : §5.5)
+```
+- Diyanet donne « 2 Recep 1448 » pour le 2026-12-11, le calcul tabulaire « 1 Recep 1448 » ⇒ k = 1. Le 2026-12-10, non chargé, vaut tabulaire(2026-12-11) = **1 Recep 1448** ; le 2026-11-20 vaut tabulaire(2026-11-21) = **10 Cemaziyelahir 1448**. La suite reste continue avec les jours Diyanet : ni doublon ni jour sauté.
+- Aucun jour chargé à moins de 45 jours ⇒ calcul seul (± 1 jour).
+
 ## 6. Registre des défauts connus (entrée de la roadmap de refactoring)
 
 | ID | Module | Défaut | Gravité |
@@ -348,6 +358,7 @@ translationFontSize = clamp(arabicFontSize × 15 / 24, 10, 22)
 | DEF-21 | Config | Namespace Gradle `com.example.namaz_vakti` ≠ `applicationId` `com.ismaeldev.muslim` ; titre `MaterialApp` « Namaz Vakti » ≠ libellé « Muslim ». | Basse |
 | DEF-22 | Sécurité | La clé API Quran est compilée en clair dans l'APK ; aucun fichier modèle `quran_config.example.dart` ⇒ un clone neuf ne compile pas. | Moyenne |
 | DEF-23 | Thème | `BlobBackground` impose un fond vert foncé fixe : le mode clair n'a quasiment aucun effet visible. | Basse |
+| DEF-24 | Widgets | `HomeWidget.updateWidget(androidName:)` cherche la classe sous l'`applicationId` (`com.ismaeldev.muslim.*`) alors que les providers vivent dans `com.example.namaz_vakti` : le rafraîchissement demandé par Flutter échoue (`ClassNotFoundException`), les widgets n'attendent que leur mise à jour native. Constaté en recette 2.8.0 (2026-12-13), présent depuis la 2.7.2. | Moyenne |
 
 ---
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # C4 — dependency direction presentation → application → domain ← data;
-# MethodChannel only in core/platform/ (migrated paths only).
+# MethodChannel only in core/platform/ (all of lib/).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 status=0
@@ -32,6 +32,6 @@ while IFS= read -r file; do
       fi
       ;;
   esac
-done < <(./scripts/_migrated_files.sh)
+done < <(./scripts/_checked_files.sh)
 [ "$status" -eq 0 ] && echo "check_layers: OK"
 exit "$status"
