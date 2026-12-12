@@ -512,6 +512,23 @@ class AppLocalizationsFr extends AppLocalizations {
       'Affiche l\'heure de la prochaine prière';
 
   @override
+  String get prayerChannelName => 'Notifications de prière';
+
+  @override
+  String get prayerChannelDescription =>
+      'Rappels et alertes aux heures de prière';
+
+  @override
+  String persistentEntryTitle(String prayer, String time) {
+    return '🕌 $prayer  •  $time';
+  }
+
+  @override
+  String persistentBodyWithCity(String remaining, String city) {
+    return '$remaining  •  $city';
+  }
+
+  @override
   String persistentTimeRemaining(String duration) {
     return 'Dans $duration';
   }

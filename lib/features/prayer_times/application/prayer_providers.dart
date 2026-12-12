@@ -60,5 +60,5 @@ final currentPrayerProvider = Provider.family<PrayerKey?, String>((
 
 /// Whether exact alarms are allowed (Android 12+), re-read on resume.
 final exactAlarmGrantedProvider = FutureProvider<bool>(
-  (_) => NotificationService.canScheduleExactAlarms(),
+  (ref) => ref.read(notificationGatewayProvider).canScheduleExactAlarms(),
 );

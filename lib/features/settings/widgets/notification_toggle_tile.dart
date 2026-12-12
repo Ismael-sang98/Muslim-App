@@ -1,13 +1,9 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../core/notifications/notification_service.dart';
+import '../../prayer_times/application/notification_sync.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../prayer_times/application/legacy_prayer_bridge.dart';
-import '../../prayer_times/application/prayer_providers.dart';
-import '../../prayer_times/domain/prayer_data_state.dart';
 import '../settings_provider.dart';
 
 class NotificationToggleTile extends ConsumerWidget {
@@ -132,20 +128,10 @@ class NotificationToggleTile extends ConsumerWidget {
             child: Switch(
               value: isEnabled,
               onChanged: (value) async {
-                unawaited(
-                  ref
-                      .read(settingsProvider.notifier)
-                      .toggleNotification(prayerKey, value),
-                );
-                final updated = ref.read(settingsProvider);
-                final ps = ref.read(prayerDataProvider(updated.villeId));
-                if (ps is PrayerDataLoaded) {
-                  await NotificationService.scheduleMonthlyPrayers(
-                    horaires: ps.horaires,
-                    notificationsActives: updated.notificationsActives,
-                    minutesAvantRappel: updated.minutesAvantRappel,
-                  );
-                }
+                await ref
+                    .read(settingsProvider.notifier)
+                    .toggleNotification(prayerKey, value);
+                await ref.read(notificationSchedulerProvider).request();
               },
             ),
           ),

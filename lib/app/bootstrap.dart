@@ -7,6 +7,7 @@ import '../core/audio/quran_audio_handler.dart';
 import '../core/hive/hive_service.dart';
 import '../core/hive/models/settings_model.dart';
 import '../core/notifications/notification_service.dart';
+import '../l10n/app_localizations.dart';
 import 'error_handlers.dart';
 
 /// Cold-start sequence (docs/03_APPFLOW.md, DEF-18): error handlers first,
@@ -28,7 +29,9 @@ Future<StorageException?> bootstrap() async {
   }
   await _applyDeviceLanguageOnFirstLaunch();
 
-  await NotificationService.init();
+  await notificationService.init(
+    lookupAppLocalizations(Locale(HiveService.getOrCreateSettings().langue)),
+  );
   await initializeQuranAudioService();
   return null;
 }

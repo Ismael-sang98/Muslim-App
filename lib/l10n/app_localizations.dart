@@ -1042,6 +1042,30 @@ abstract class AppLocalizations {
   /// **'Sonraki namaz vaktini gösterir'**
   String get persistentChannelDescription;
 
+  /// No description provided for @prayerChannelName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Namaz Bildirimleri'**
+  String get prayerChannelName;
+
+  /// No description provided for @prayerChannelDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Namaz vakti hatırlatmaları ve vakit bildirimleri'**
+  String get prayerChannelDescription;
+
+  /// Title of one persistent-notification entry.
+  ///
+  /// In tr, this message translates to:
+  /// **'🕌 {prayer}  •  {time}'**
+  String persistentEntryTitle(String prayer, String time);
+
+  /// Persistent notification body with the district.
+  ///
+  /// In tr, this message translates to:
+  /// **'{remaining}  •  {city}'**
+  String persistentBodyWithCity(String remaining, String city);
+
   /// No description provided for @persistentTimeRemaining.
   ///
   /// In tr, this message translates to:

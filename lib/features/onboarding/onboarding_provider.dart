@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/notifications/notification_service.dart';
+import '../../core/platform/battery_channel.dart';
+import '../prayer_times/application/notification_sync.dart';
 import '../settings/settings_provider.dart';
 
 // ─── City data models ────────────────────────────────────────────────────────
@@ -139,8 +142,11 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
           provinceNom: state.selectedProvinceName ?? '',
         );
 
-    final granted = await NotificationService.requestPermission();
-    await NotificationService.requestBatteryOptimizationExemption();
+    final granted = await _ref
+        .read(notificationGatewayProvider)
+        .requestPermission();
+    await _ref.read(batteryChannelProvider).requestExemption();
+    unawaited(_ref.read(notificationSchedulerProvider).request());
     state = state.copyWith(notifPermissionGranted: granted);
   }
 }

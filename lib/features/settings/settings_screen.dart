@@ -4,7 +4,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/hive/models/horaires_jour_model.dart';
-import '../../core/notifications/notification_service.dart';
+import '../prayer_times/application/notification_sync.dart';
+import '../prayer_times/application/prayer_home_sync.dart';
 import '../../core/services/location_city_service.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
@@ -73,19 +74,15 @@ class SettingsScreen extends ConsumerWidget {
                             await ref
                                 .read(settingsProvider.notifier)
                                 .updateLanguage(v);
-                            // Reschedule so queued notifications adopt the new language.
-                            final updated = ref.read(settingsProvider);
-                            final ps = ref.read(
-                              prayerDataProvider(updated.villeId),
-                            );
-                            if (ps is PrayerDataLoaded) {
-                              await NotificationService.scheduleMonthlyPrayers(
-                                horaires: ps.horaires,
-                                notificationsActives:
-                                    updated.notificationsActives,
-                                minutesAvantRappel: updated.minutesAvantRappel,
-                              );
-                            }
+                            // TX-06: localized channels, replanning, widgets.
+                            await ref
+                                .read(notificationSchedulerProvider)
+                                .request();
+                            ref
+                                .read(prayerHomeSyncProvider)
+                                .pushWidgets(
+                                  ref.read(settingsProvider).villeId,
+                                );
                           },
                         ),
                       ),
@@ -112,23 +109,12 @@ class SettingsScreen extends ConsumerWidget {
                         child: _ReminderRow(
                           current: settings.minutesAvantRappel,
                           onSelect: (minutes) async {
-                            unawaited(
-                              ref
-                                  .read(settingsProvider.notifier)
-                                  .updateReminderMinutes(minutes),
-                            );
-                            final updated = ref.read(settingsProvider);
-                            final ps = ref.read(
-                              prayerDataProvider(updated.villeId),
-                            );
-                            if (ps is PrayerDataLoaded) {
-                              await NotificationService.scheduleMonthlyPrayers(
-                                horaires: ps.horaires,
-                                notificationsActives:
-                                    updated.notificationsActives,
-                                minutesAvantRappel: updated.minutesAvantRappel,
-                              );
-                            }
+                            await ref
+                                .read(settingsProvider.notifier)
+                                .updateReminderMinutes(minutes);
+                            await ref
+                                .read(notificationSchedulerProvider)
+                                .request();
                           },
                         ),
                       ),
@@ -608,16 +594,9 @@ class _LocationSectionState extends ConsumerState<_LocationSection> {
     if (oldVilleId.isNotEmpty && oldVilleId != id) {
       ref.invalidate(prayerDataProvider(oldVilleId));
     }
-    await NotificationService.cancelAll();
-    final newPs = ref.read(prayerDataProvider(id));
-    if (newPs is PrayerDataLoaded) {
-      final s = ref.read(settingsProvider);
-      await NotificationService.scheduleMonthlyPrayers(
-        horaires: newPs.horaires,
-        notificationsActives: s.notificationsActives,
-        minutesAvantRappel: s.minutesAvantRappel,
-      );
-    }
+    // TX-05: replans from the new district's cache; an empty cache cancels
+    // every alarm and clears the persistent notification.
+    await ref.read(notificationSchedulerProvider).request();
     if (!mounted) return;
     setState(() => _pendingProvince = null);
   }

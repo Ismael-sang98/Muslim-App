@@ -508,6 +508,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String get persistentChannelDescription => 'Sonraki namaz vaktini gösterir';
 
   @override
+  String get prayerChannelName => 'Namaz Bildirimleri';
+
+  @override
+  String get prayerChannelDescription =>
+      'Namaz vakti hatırlatmaları ve vakit bildirimleri';
+
+  @override
+  String persistentEntryTitle(String prayer, String time) {
+    return '🕌 $prayer  •  $time';
+  }
+
+  @override
+  String persistentBodyWithCity(String remaining, String city) {
+    return '$remaining  •  $city';
+  }
+
+  @override
   String persistentTimeRemaining(String duration) {
     return '$duration kaldı';
   }

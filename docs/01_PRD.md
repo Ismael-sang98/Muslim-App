@@ -59,7 +59,7 @@ L'application n'a **aucune authentification** ; il existe un seul rôle applicat
 | **INV-04** | **Cache d'abord (offline-first).** Toute donnée déjà validée en cache s'affiche immédiatement, avant toute requête réseau. | Prières, sourates, liste des chapitres, verset du jour, éditions de hadith. |
 | **INV-05** | **Une seule langue applicative** (`settings.langue` ∈ {tr, en, fr}) pilote l'UI, les traductions du Coran, les éditions de hadith, les notifications et les widgets. | Aucun sélecteur de langue de contenu séparé. |
 | **INV-06** | **Aucune chaîne visible par l'utilisateur n'est codée en dur** : tout passe par les ARB (`lib/l10n/app_{tr,en,fr}.arb`) ou `localized_names.dart` (ou `lookupAppLocalizations` sans `BuildContext`). | Les écarts actuels sont listés comme défauts (§6). |
-| **INV-07** | **Toute modification de langue, de district, de délai de rappel ou d'activation de prière entraîne une replanification complète des notifications.** | `NotificationService.scheduleMonthlyPrayers` est appelé après chaque mutation. |
+| **INV-07** | **Toute modification de langue, de district, de délai de rappel ou d'activation de prière entraîne une replanification complète des notifications.** | `NotificationScheduler.request()` est appelé après chaque mutation (sérialisé, coalescent : TX-03). |
 | **INV-08** | **Identifiants de persistance immuables** : `typeId` Hive 0/1/2, index `@HiveField`, noms de box, clés de box, clés `home_widget`, noms de MethodChannel et préfixes d'action Android. | Toute évolution passe par un ADR + migration. |
 | **INV-09** | **Aucun secret dans Git** : `lib/core/config/quran_config.dart`, `android/key.properties`, `*.jks`. | Vérifié par `.gitignore` + audit `PROD_CONFIG.md`. |
 | **INV-10** | **Données utilisateur strictement locales** : aucune donnée personnelle (position GPS, favoris, progression) n'est transmise à un tiers. Seul `districtId` est envoyé au proxy. | La position GPS n'est utilisée que pour le géocodage inverse local (géocodeur plateforme) et le calcul de Qibla. |
@@ -101,8 +101,8 @@ L'application n'a **aucune authentification** ; il existe un seul rôle applicat
 - Je vois en permanence la prochaine prière et le temps restant dans la barre de notification.
 
 **Règles**
-1. Canaux : `prayer_channel` (importance haute, son + vibration) ; `prayer_persistent` (importance basse, silencieux, nom localisé, recréé au changement de langue).
-2. `scheduleMonthlyPrayers` commence par `cancelAll()` puis planifie, pour chaque jour chargé dont `prayerTz − now` < 31 jours (Android) et chaque `PrayerKey` activée :
+1. Canaux : `prayer_channel` (importance haute, son + vibration, nom localisé — DEF-08) ; `prayer_persistent` (importance basse, silencieux, nom localisé, recréé au changement de langue).
+2. Chaque planification complète commence par `cancelAll()` puis planifie (`buildNotificationPlan`), pour chaque jour des mois en cache ≥ mois courant dont `prayerTime < now + 30 jours` et chaque `PrayerKey` activée :
    - rappel à `prayerTime − reminderMinutes` s'il est dans le futur ;
    - notification à l'heure à `prayerTime` si elle est dans le futur.
 3. Mode `exactAllowWhileIdle` si `canScheduleExactNotifications()`, sinon `inexactAllowWhileIdle`.

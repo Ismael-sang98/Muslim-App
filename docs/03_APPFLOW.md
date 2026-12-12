@@ -188,7 +188,7 @@ sequenceDiagram
   participant R as PrayerTimesRepository
   participant X as Proxy Diyanet
   participant S as NotificationScheduler
-  participant W as HomeWidgetService
+  participant W as HomeWidgetBridge
   UI->>P: watch(districtId)
   P->>R: readCachedMonth(id, YYYY-MM)
   alt cache valide

@@ -216,6 +216,32 @@
   },
   "persistentChannelName": "Sonraki Namaz",
   "persistentChannelDescription": "Sonraki namaz vaktini gösterir",
+  "prayerChannelName": "Namaz Bildirimleri",
+  "prayerChannelDescription": "Namaz vakti hatırlatmaları ve vakit bildirimleri",
+  "persistentEntryTitle": "🕌 {prayer}  •  {time}",
+  "@persistentEntryTitle": {
+    "description": "Title of one persistent-notification entry.",
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "persistentBodyWithCity": "{remaining}  •  {city}",
+  "@persistentBodyWithCity": {
+    "description": "Persistent notification body with the district.",
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "city": {
+        "type": "String"
+      }
+    }
+  },
   "persistentTimeRemaining": "{duration} kaldı",
   "@persistentTimeRemaining": {
     "placeholders": {

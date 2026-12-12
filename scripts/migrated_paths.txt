@@ -14,3 +14,6 @@ lib/core/widgets/
 # Slice 3 — prayer times core (ADR 0004 home refinement)
 lib/features/prayer_times/
 lib/core/time/
+# Slice 4 — notifications, persistent notification, widgets
+lib/core/notifications/
+lib/core/platform/

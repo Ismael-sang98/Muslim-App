@@ -63,12 +63,12 @@
 - [x] [✓] `verify` vert ; recette : mode avion, pull-to-refresh (émulateur, clair/sombre) ; passage de minuit et de mois couverts par tests (`clockProvider`).
 
 ## Slice 4 — Notifications, notification persistante & widgets
-- [ ] [S] `core/notifications/notification_plan.dart` (pur) : `buildNotificationPlan(schedules, settings, now, l10n)` → liste d'entrées `(id, at, title, body, kind)` sur 30 jours, IDs §5.1 (DEF-02 via `readCachedMonthsFrom`).
-- [ ] [S] `NotificationScheduler` sérialisé + coalescent (TX-03, DEF-03) ; `NotificationService` réduit à l'exécution du plan.
-- [ ] [S] Nom du canal `prayer_channel` localisé (DEF-08) **sans changer son id**.
-- [ ] [W] `core/platform/` : `BatteryChannel`, `PersistentNotificationChannel` (`sync`/`clear` + repli), `HomeWidgetBridge` (clés TRD §4.2) ; tous les déclencheurs INV-07 passent par `NotificationScheduler.request`.
-- [ ] [T] `notification_plan_test.dart` (IDs 2 721 120/2 721 121, bascules, délais, passé ignoré, franchissement de mois, ≤ 360), `notification_scheduler_test.dart` (DEF-03), `fake_channels` pour `sync`/`clear`.
-- [ ] [✓] `verify` vert ; recette : notifications le 30 → 2 du mois suivant sans rouvrir l'app (DEF-02), persistante, widgets, redémarrage.
+- [x] [S] `core/notifications/notification_plan.dart` (pur) : `buildNotificationPlan(schedules, settings, now, l10n)` → liste d'entrées `(id, at, title, body, kind)` sur 30 jours, IDs §5.1 (DEF-02 via `readCachedMonthsFrom`).
+- [x] [S] `NotificationScheduler` sérialisé + coalescent (TX-03, DEF-03) ; `NotificationService` réduit à l'exécution du plan.
+- [x] [S] Nom du canal `prayer_channel` localisé (DEF-08) **sans changer son id**.
+- [x] [W] `core/platform/` : `BatteryChannel`, `PersistentNotificationChannel` (`sync`/`clear` + repli), `HomeWidgetBridge` (clés TRD §4.2) ; tous les déclencheurs INV-07 passent par `NotificationScheduler.request`.
+- [x] [T] `notification_plan_test.dart` (IDs 2 721 120/2 721 121, bascules, délais, passé ignoré, franchissement de mois, ≤ 360), `notification_scheduler_test.dart` (DEF-03), `fake_channels` pour `sync`/`clear`.
+- [x] [✓] `verify` vert ; recette : notifications le 30 → 2 du mois suivant sans rouvrir l'app (DEF-02), persistante, widgets, redémarrage. *Recette émulateur 2026-12-12 : 208 alarmes exactes du 12/12 au 01/01 (limite du cache proxy), conservées après redémarrage ; persistante native affichée ; 17 clés widgets écrites. Non vérifié : déclenchement réel d'une alarme (horloge de l'image non modifiable).*
 
 ## Slice 5 — Onboarding & localisation
 - [ ] [V] `Province`, `District` (domain) ; `CityCatalogRepository` (asset, cache mémoire).
