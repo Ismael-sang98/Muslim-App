@@ -184,7 +184,7 @@
   "persistentChannelDescription": "Affiche l'heure de la prochaine prière",
   "prayerChannelName": "Notifications de prière",
   "prayerChannelDescription": "Rappels et alertes aux heures de prière",
-  "persistentEntryTitle": "🕌 {prayer}  •  {time}",
+  "persistentEntryTitle": "{prayer} · {time}",
   "persistentBodyWithCity": "{remaining}  •  {city}",
   "persistentTimeRemaining": "Dans {duration}",
   "persistentDurationHoursMinutes": "{hours} h {minutes} min",

@@ -227,7 +227,7 @@
   "persistentChannelDescription": "Sonraki namaz vaktini gösterir",
   "prayerChannelName": "Namaz Bildirimleri",
   "prayerChannelDescription": "Namaz vakti hatırlatmaları ve vakit bildirimleri",
-  "persistentEntryTitle": "🕌 {prayer}  •  {time}",
+  "persistentEntryTitle": "{prayer} · {time}",
   "@persistentEntryTitle": {
     "description": "Title of one persistent-notification entry.",
     "placeholders": {

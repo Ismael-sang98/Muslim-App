@@ -53,11 +53,18 @@ void main() {
     expect(call.method, 'sync');
     final args = call.arguments as Map<Object?, Object?>;
     expect(args['city'], 'Muş');
-    expect((args['entries']! as List<Object?>), hasLength(10));
-    // 13:04 Istanbul (UTC+3) = 10:04 UTC.
-    final first = (args['entries']! as List<Object?>).first! as Map;
+    // Today's 2 passed prayers feed the native day timeline (ADR 0007).
+    final entries = args['entries']! as List<Object?>;
+    expect(entries, hasLength(2 + 10));
+    // İmsak 06:43 Istanbul (UTC+3) = 03:43 UTC; Öğle 13:04 = 10:04 UTC.
+    final first = entries.first! as Map;
     expect(
       first['scheduledAtMillis'],
+      DateTime.utc(2026, 12, 11, 3, 43).millisecondsSinceEpoch,
+    );
+    final next = entries[2]! as Map;
+    expect(
+      next['scheduledAtMillis'],
       DateTime.utc(2026, 12, 11, 10, 4).millisecondsSinceEpoch,
     );
   });
@@ -105,6 +112,23 @@ void main() {
     await sync().run(ScheduleScope.full);
     expect(gateway.log, ['channels', 'cancelAll']);
     expect(gateway.scheduled, isEmpty);
+    expect(native.calls.single.method, 'clear');
+  });
+
+  test('only passed prayers left: the native countdown is cleared', () async {
+    // Every prayer of today is before 12:00 and no later day is cached.
+    cache = [
+      dayTimes(
+        '2026-12-11',
+        imsak: '05:00',
+        gunes: '06:00',
+        ogle: '07:00',
+        ikindi: '08:00',
+        aksam: '09:00',
+        yatsi: '10:00',
+      ),
+    ];
+    await sync().run(ScheduleScope.persistentOnly);
     expect(native.calls.single.method, 'clear');
   });
 

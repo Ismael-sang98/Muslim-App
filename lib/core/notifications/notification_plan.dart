@@ -135,20 +135,24 @@ List<PlannedNotification> buildNotificationPlan({
 /// counting down (docs/01 M2 rule 6).
 typedef PersistentEntry = ({String title, DateTime at});
 
-/// Every upcoming prayer in the window, whatever the per-prayer toggles:
-/// the persistent notification is always on (docs/01 M2 rule 6).
+/// Today's prayers, passed ones included (the native day timeline, ADR
+/// 0007), then every upcoming prayer in the window, whatever the per-prayer
+/// toggles: the persistent notification is always on (docs/01 M2 rule 6).
 List<PersistentEntry> buildPersistentEntries({
   required List<DailyPrayerTimes> days,
   required DateTime now,
   required AppLocalizations l10n,
 }) {
   final end = now.add(notificationWindow);
+  final startOfToday = DateTime(now.year, now.month, now.day);
   final entries = <PersistentEntry>[];
   for (final day in days) {
     if (!day.hasValidTimes) continue;
     for (final prayer in PrayerKey.values) {
       final at = day.dateTimeOf(prayer);
-      if (at == null || !at.isAfter(now) || !at.isBefore(end)) continue;
+      if (at == null || at.isBefore(startOfToday) || !at.isBefore(end)) {
+        continue;
+      }
       entries.add((
         title: l10n.persistentEntryTitle(
           prayerName(l10n, prayer.id),

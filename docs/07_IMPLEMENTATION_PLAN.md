@@ -145,6 +145,15 @@
 - [x] [T] Lecture Diyanet (« Rebiulevvel » = « Rebiülevvel »), vecteurs §5.5, alignement sans doublon ni saut, repli au-delà de 45 jours, grille (« 1 Raj » le 10 décembre 2026).
 - [x] [✓] `verify` vert ; recette Pixel en clair et en sombre.
 
+## Slice 11.2 — Widgets et notification persistante redessinés (ADR 0007)
+- [x] [S] `WidgetPrayers` : état de chaque prière du jour de la prochaine (passée / prochaine / à venir) ; tests JVM.
+- [x] [UI] Widget 2×2 : compte à rebours `Chronometer`, « prière · heure », frise de 6 points, ville ; `next_label` en description d'accessibilité ; variante large ≥ 250 dp avec frise nommée. *Recette Pixel 2026-12-13 en sombre et en clair.*
+- [x] [UI] Widget 3×3 : lignes avec point de frise, passées atténuées, prochaine sur pastille orange avec compte à rebours.
+- [x] [UI] Couleurs `values/` + `values-night/` (clair menthe, jamais blanc) ; coins système Android 12+. *Validé sur le Pixel 2026-12-13.*
+- [x] [W] Notification : titre sans emoji (ARB ×3), prières passées du jour dans `entries`, repli Flutter sur la première entrée future ; `ProgressStyle` Android 16+.
+- [x] [T] `buildPersistentEntries` (passées du jour incluses), repli Flutter.
+- [ ] [✓] `verify` vert ; recette Pixel widgets en clair et en sombre, notification. *Widgets validés en clair et en sombre ; recette de la notification en attente : notifications de l'app refusées sur l'appareil de test.*
+
 ## Slice finale — Durcissement production & audit `PROD_CONFIG`
 - [x] [W] Activer `strict-casts: true` ; corriger toutes les violations.
 - [x] [W] Étendre `check_file_size.sh`, `check_layers.sh`, `check_hardcoded_strings.sh` à **tout** `lib/` (suppression de `migrated_paths.txt`).

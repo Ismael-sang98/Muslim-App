@@ -525,7 +525,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String persistentEntryTitle(String prayer, String time) {
-    return '🕌 $prayer  •  $time';
+    return '$prayer · $time';
   }
 
   @override

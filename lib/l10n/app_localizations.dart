@@ -1063,7 +1063,7 @@ abstract class AppLocalizations {
   /// Title of one persistent-notification entry.
   ///
   /// In tr, this message translates to:
-  /// **'🕌 {prayer}  •  {time}'**
+  /// **'{prayer} · {time}'**
   String persistentEntryTitle(String prayer, String time);
 
   /// Persistent notification body with the district.

@@ -161,15 +161,25 @@ void main() {
   });
 
   group('persistent notification', () {
-    test('entries ignore the toggles and stay in the window', () {
+    test('entries keep today\'s passed prayers, ignore the toggles and '
+        'stay in the window (ADR 0007)', () {
       final entries = buildPersistentEntries(
-        days: [dayTimes('2026-12-11'), dayTimes('2026-12-12')],
+        days: [
+          dayTimes('2026-12-10'),
+          dayTimes('2026-12-11'),
+          dayTimes('2026-12-12'),
+        ],
         now: DateTime(2026, 12, 11, 12),
         l10n: l10n,
       );
-      expect(entries, hasLength(4 + 6));
-      expect(entries.first.at, DateTime(2026, 12, 11, 13, 4));
-      expect(entries.first.title, contains('13:04'));
+      expect(entries, hasLength(6 + 6));
+      expect(entries.first.at, DateTime(2026, 12, 11, 6, 43));
+      final next = entries.firstWhere(
+        (entry) => entry.at.isAfter(DateTime(2026, 12, 11, 12)),
+      );
+      expect(next.at, DateTime(2026, 12, 11, 13, 4));
+      expect(next.title, l10n.persistentEntryTitle(l10n.ogle, '13:04'));
+      expect(next.title, isNot(contains('🕌')));
     });
 
     test('fallback body rounds minutes up and appends the city', () {

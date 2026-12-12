@@ -121,6 +121,13 @@ object PersistentPrayerNotificationManager {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             builder.setChronometerCountDown(true)
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            val day = WidgetPrayers.dateKey(next.scheduledAtMillis)
+            val dayMillis = readEntries(context)
+                .map { it.scheduledAtMillis }
+                .filter { WidgetPrayers.dateKey(it) == day }
+            PrayerDayTimeline.style(dayMillis, next.scheduledAtMillis)?.let(builder::setStyle)
+        }
 
         manager.notify(notificationId, builder.build())
     }

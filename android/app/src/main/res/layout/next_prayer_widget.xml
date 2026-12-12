@@ -1,53 +1,130 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Next-prayer widget (ADR 0007): the live countdown leads, name and time
+     follow, a six-dot timeline shows the day. Attributes are inlined:
+     RemoteViews does not reliably support the `style` attribute. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:gravity="center"
     android:background="@drawable/widget_bg"
-    android:padding="14dp">
+    android:clipToOutline="true"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="14dp">
 
-    <TextView
-        android:id="@+id/w_label"
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_widget_mosque" />
+
+        <TextView
+            android:id="@+id/w_city"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Extra height splits evenly above the countdown and above the timeline. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal" />
+
+    <Chronometer
+        android:id="@+id/w_countdown"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Sonraki Namaz"
-        android:textColor="#8CFFFFFF"
-        android:textSize="11sp"
-        android:letterSpacing="0.08"
-        android:maxLines="1" />
+        android:countDown="true"
+        android:fontFamily="sans-serif-medium"
+        android:fontFeatureSettings="tnum"
+        android:includeFontPadding="false"
+        android:letterSpacing="-0.02"
+        android:maxLines="1"
+        android:textColor="@color/widget_next"
+        android:textSize="34sp" />
 
     <TextView
         android:id="@+id/w_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
+        android:fontFeatureSettings="tnum"
+        android:maxLines="1"
         android:text="—"
-        android:textColor="#FFFFFFFF"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:maxLines="1" />
+        android:textColor="@color/widget_text"
+        android:textSize="15sp" />
 
-    <TextView
-        android:id="@+id/w_time"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="--:--"
-        android:textColor="#FF9000"
-        android:textSize="30sp"
-        android:textStyle="bold"
-        android:maxLines="1" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal" />
 
-    <TextView
-        android:id="@+id/w_city"
+    <LinearLayout
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text=""
-        android:textColor="#66FFFFFF"
-        android:textSize="11sp"
-        android:maxLines="1" />
+        android:layout_height="12dp"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <ImageView
+            android:id="@+id/w_dot_0"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_dot_upcoming" />
+        <ImageView
+            android:id="@+id/w_dot_1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="7dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_dot_upcoming" />
+        <ImageView
+            android:id="@+id/w_dot_2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="7dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_dot_upcoming" />
+        <ImageView
+            android:id="@+id/w_dot_3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="7dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_dot_upcoming" />
+        <ImageView
+            android:id="@+id/w_dot_4"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="7dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_dot_upcoming" />
+        <ImageView
+            android:id="@+id/w_dot_5"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="7dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_dot_upcoming" />
+    </LinearLayout>
 
 </LinearLayout>

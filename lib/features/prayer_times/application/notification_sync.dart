@@ -103,7 +103,8 @@ class NotificationSync {
     AppLocalizations l10n,
   ) async {
     final entries = buildPersistentEntries(days: days, now: now, l10n: l10n);
-    if (entries.isEmpty) {
+    final upcoming = entries.where((entry) => entry.at.isAfter(now));
+    if (upcoming.isEmpty) {
       try {
         await _persistent.clear();
       } on Object {
@@ -133,7 +134,7 @@ class NotificationSync {
         error: error,
         name: 'NotificationSync',
       );
-      final next = entries.first;
+      final next = upcoming.first;
       await _gateway.showPersistent(
         title: next.title,
         body: persistentFallbackBody(

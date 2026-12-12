@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home-screen widgets, dark mode (ADR 0007). -->
+    <color name="widget_bg_start">#124225</color>
+    <color name="widget_bg_end">#0A2A18</color>
+    <color name="widget_stroke">#332EA85D</color>
+    <color name="widget_text">#FFFFFF</color>
+    <color name="widget_text_secondary">#B3FFFFFF</color>
+    <color name="widget_text_passed">#66FFFFFF</color>
+    <color name="widget_accent">#56BC7C</color>
+    <color name="widget_next">#FF9000</color>
+    <color name="widget_next_tint">#17FFFFFF</color>
+    <color name="widget_dot_upcoming">#4DFFFFFF</color>
+</resources>

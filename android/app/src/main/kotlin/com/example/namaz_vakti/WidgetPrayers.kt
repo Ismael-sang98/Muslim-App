@@ -26,6 +26,44 @@ object WidgetPrayers {
         val scheduledAtMillis: Long,
     )
 
+    /** Place of one prayer in its day's timeline (ADR 0007). */
+    enum class PrayerState { PASSED, NEXT, UPCOMING }
+
+    /**
+     * States of the six prayers of [dayKey] given the [next] prayer: before
+     * the next one they are passed, after it upcoming. A day entirely before
+     * the next prayer's day is passed; without any next prayer nothing is
+     * known, so every prayer stays upcoming.
+     */
+    fun statesFor(next: NextPrayer?, dayKey: String): Map<String, PrayerState> {
+        val nextIndex = next?.let { keys.indexOf(it.key) } ?: -1
+        return keys.withIndex().associate { (index, key) ->
+            key to when {
+                next == null -> PrayerState.UPCOMING
+                next.date > dayKey -> PrayerState.PASSED
+                next.date < dayKey -> PrayerState.UPCOMING
+                index < nextIndex -> PrayerState.PASSED
+                index == nextIndex -> PrayerState.NEXT
+                else -> PrayerState.UPCOMING
+            }
+        }
+    }
+
+    /** Timeline of the next prayer's day (2×2 widget). */
+    fun nextDayStates(
+        data: SharedPreferences,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): Map<String, PrayerState> {
+        val next = nextPrayer(data, nowMillis)
+        return statesFor(next, next?.date ?: dateKey(nowMillis))
+    }
+
+    /** Timeline of today (6-prayer widget). */
+    fun todayStates(
+        data: SharedPreferences,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): Map<String, PrayerState> = statesFor(nextPrayer(data, nowMillis), dateKey(nowMillis))
+
     fun nextPrayer(data: SharedPreferences, nowMillis: Long = System.currentTimeMillis()): NextPrayer? {
         val schedule = readSchedule(data)
         for (day in schedule.sortedBy { it.date }) {
@@ -137,7 +175,7 @@ object WidgetPrayers {
         }
     }
 
-    private fun dateKey(nowMillis: Long): String {
+    fun dateKey(nowMillis: Long): String {
         return SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
             timeZone = istanbulTimeZone
         }.format(Date(nowMillis))
