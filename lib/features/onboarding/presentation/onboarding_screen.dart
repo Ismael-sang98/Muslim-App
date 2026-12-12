@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_motion.dart';
-import '../../../core/widgets/blob_background.dart';
-import '../../../core/widgets/legacy_dark_theme.dart';
+import '../../../core/widgets/app_scaffold.dart';
 import '../application/onboarding_notifier.dart';
 import 'widgets/city_step.dart';
 import 'widgets/loading_step.dart';
@@ -43,19 +42,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       }
     });
     final notifier = ref.read(onboardingProvider.notifier);
-    return LegacyScaffold(
-      body: Stack(
+    // Each step keeps its own top inset (OnboardingPage) and lets the
+    // silhouette reach the bottom edge, so the pages sit outside SafeArea.
+    return AppScaffold(
+      safeArea: false,
+      body: PageView(
+        controller: _pages,
+        physics: const NeverScrollableScrollPhysics(),
         children: [
-          const Positioned.fill(child: BlobBackground()),
-          PageView(
-            controller: _pages,
-            physics: const NeverScrollableScrollPhysics(),
-            children: [
-              SplashStep(onStart: notifier.start),
-              const CityStep(),
-              const LoadingStep(),
-            ],
-          ),
+          SplashStep(onStart: notifier.start),
+          const CityStep(),
+          const LoadingStep(),
         ],
       ),
     );

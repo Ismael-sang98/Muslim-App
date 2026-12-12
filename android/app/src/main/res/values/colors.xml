@@ -2,15 +2,16 @@
 <resources>
     <color name="ic_launcher_background">#0A1F14</color>
 
-    <!-- Home-screen widgets, light mode (ADR 0007): mint, never white. -->
+    <!-- Home-screen widgets, light mode (ADR 0007): mint, never white. Text
+         is a shade darker than the app palette to keep 4.5:1 on #D3E7DA. -->
     <color name="widget_bg_start">#E6F2EA</color>
     <color name="widget_bg_end">#D3E7DA</color>
     <color name="widget_stroke">#331F7A44</color>
     <color name="widget_text">#1E1E1E</color>
-    <color name="widget_text_secondary">#5F6B66</color>
+    <color name="widget_text_secondary">#4E5954</color>
     <color name="widget_text_passed">#805F6B66</color>
-    <color name="widget_accent">#1F7A44</color>
-    <color name="widget_next">#A35700</color>
+    <color name="widget_accent">#186A3A</color>
+    <color name="widget_next">#8C4A00</color>
     <color name="widget_next_tint">#1A1F7A44</color>
     <color name="widget_dot_upcoming">#665F6B66</color>
 </resources>

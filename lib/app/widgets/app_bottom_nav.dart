@@ -7,7 +7,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/theme/user_theme_scope.dart';
 import '../../l10n/app_localizations.dart';
 import '../app_tab.dart';
 
@@ -110,7 +109,5 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-/// The bar sits above the screens' dark default but follows the user's
-/// theme (ADR 0003).
-AppPalette _userPalette(BuildContext context) =>
-    UserThemeScope.of(context).extension<AppPalette>() ?? AppPalette.dark;
+/// The bar follows the user's theme (ADR 0003).
+AppPalette _userPalette(BuildContext context) => AppPalette.of(context);

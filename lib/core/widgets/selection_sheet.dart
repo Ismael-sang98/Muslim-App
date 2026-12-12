@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
-import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
 import '../utils/turkish_text.dart';
 
@@ -19,8 +17,7 @@ class SelectionItem<T> {
 }
 
 /// Searchable picker in a draggable bottom sheet (docs/05_UI_UX_DESIGN.md
-/// §2). Its surface is `brandGreenDark` in both themes, so it always renders
-/// with the dark theme.
+/// §2), in the user's theme on the theme's base colour.
 class SelectionSheet<T> extends StatefulWidget {
   const SelectionSheet({
     super.key,
@@ -51,7 +48,7 @@ class SelectionSheet<T> extends StatefulWidget {
     context: context,
     sheetAnimationStyle: AppMotion.modalStyle,
     isScrollControlled: true,
-    backgroundColor: AppColors.brandGreenDark,
+    backgroundColor: AppPalette.of(context).backgroundBase,
     builder: (_) => SelectionSheet<T>(
       title: title,
       items: items,
@@ -74,71 +71,68 @@ class _SelectionSheetState<T> extends State<SelectionSheet<T>> {
     final visible = widget.items
         .where((item) => widget.normalize(item.label).contains(query))
         .toList();
-    return Theme(
-      data: AppTheme.darkTheme,
-      child: Builder(
-        builder: (context) {
-          final palette = AppPalette.of(context);
-          return DraggableScrollableSheet(
-            initialChildSize: 0.75,
-            minChildSize: 0.5,
-            maxChildSize: 0.95,
-            expand: false,
-            builder: (context, controller) => Column(
-              children: [
-                const _Handle(),
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.space16),
-                  child: Text(
-                    widget.title,
-                    style: AppTypography.titleSmall.copyWith(
-                      color: palette.textPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
+    return Builder(
+      builder: (context) {
+        final palette = AppPalette.of(context);
+        return DraggableScrollableSheet(
+          initialChildSize: 0.75,
+          minChildSize: 0.5,
+          maxChildSize: 0.95,
+          expand: false,
+          builder: (context, controller) => Column(
+            children: [
+              const _Handle(),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.space16),
+                child: Text(
+                  widget.title,
+                  style: AppTypography.titleSmall.copyWith(
+                    color: palette.textPrimary,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.screenMargin,
-                  ),
-                  child: TextField(
-                    style: AppTypography.body.copyWith(
-                      color: palette.textPrimary,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: l10n.searchHint,
-                      prefixIcon: Icon(Icons.search, color: palette.textMuted),
-                    ),
-                    onChanged: (value) => setState(() => _query = value),
-                  ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.screenMargin,
                 ),
-                const SizedBox(height: AppSpacing.space8),
-                Expanded(
-                  child: visible.isEmpty
-                      ? Center(
-                          child: Text(
-                            l10n.noResults,
-                            style: AppTypography.body.copyWith(
-                              color: palette.textSecondary,
-                            ),
-                          ),
-                        )
-                      : ListView.builder(
-                          controller: controller,
-                          keyboardDismissBehavior:
-                              ScrollViewKeyboardDismissBehavior.onDrag,
-                          itemCount: visible.length,
-                          itemBuilder: (context, i) => _Option(
-                            item: visible[i],
-                            selected: visible[i].value == widget.selected,
+                child: TextField(
+                  style: AppTypography.body.copyWith(
+                    color: palette.textPrimary,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: l10n.searchHint,
+                    prefixIcon: Icon(Icons.search, color: palette.textMuted),
+                  ),
+                  onChanged: (value) => setState(() => _query = value),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.space8),
+              Expanded(
+                child: visible.isEmpty
+                    ? Center(
+                        child: Text(
+                          l10n.noResults,
+                          style: AppTypography.body.copyWith(
+                            color: palette.textSecondary,
                           ),
                         ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
+                      )
+                    : ListView.builder(
+                        controller: controller,
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        itemCount: visible.length,
+                        itemBuilder: (context, i) => _Option(
+                          item: visible[i],
+                          selected: visible[i].value == widget.selected,
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

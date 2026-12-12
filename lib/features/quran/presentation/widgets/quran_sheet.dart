@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/user_theme_scope.dart';
 
-/// Bottom sheet of the Quran screens, in the user's theme (ADR 0003) on
+/// Bottom sheet of the Quran screens, in the user's theme, on
 /// the theme's base colour (never a white slab), with a drag handle.
 ///
 /// [tall] sheets take 70 % of the screen for their list; [fitContent]
@@ -17,8 +16,8 @@ Future<T?> showQuranSheet<T>(
   bool tall = false,
   bool fitContent = false,
 }) {
-  final theme = UserThemeScope.of(context);
-  final palette = theme.extension<AppPalette>() ?? AppPalette.dark;
+  final theme = Theme.of(context);
+  final palette = AppPalette.of(context);
   return showModalBottomSheet<T>(
     context: context,
     sheetAnimationStyle: AppMotion.modalStyle,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_palette.dart';
+
 /// Common frame of the onboarding steps: the mosque silhouette at the
 /// bottom, never intercepting taps.
 class OnboardingPage extends StatelessWidget {
@@ -19,11 +21,18 @@ class OnboardingPage extends StatelessWidget {
             right: 0,
             child: IgnorePointer(
               child: ExcludeSemantics(
-                child: Image.asset('assets/lg.png', fit: BoxFit.fitWidth),
+                child: Image.asset(
+                  'assets/lg.png',
+                  fit: BoxFit.fitWidth,
+                  color: AppPalette.of(context).silhouetteTint,
+                  colorBlendMode: BlendMode.srcIn,
+                ),
               ),
             ),
           ),
-          child,
+          // Full size: a step without full-width content (completing)
+          // would otherwise shrink to its text and sit top-left.
+          Positioned.fill(child: child),
         ],
       ),
     );

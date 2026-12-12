@@ -49,6 +49,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.navIconActive,
     required this.navIconInactive,
     required this.skeletonHighlight,
+    this.artworkTint,
+    this.silhouetteTint,
     required this.passedPrayerOpacity,
     required this.shadowCard,
     required this.blobs,
@@ -83,6 +85,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color skeletonHighlight;
   final double passedPrayerOpacity;
   final List<BoxShadow> shadowCard;
+
+  /// Tint of the white calligraphy logo; `null` keeps it white (dark).
+  final Color? artworkTint;
+
+  /// Tint of the black mosque silhouette; `null` keeps it black (dark).
+  final Color? silhouetteTint;
 
   /// The four `BlobBackground` blobs, top-left first.
   final List<BlobTint> blobs;
@@ -132,7 +140,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     backgroundBase: const Color(0xFFEEF5F0),
     backgroundGradientTop: const Color(0xFFF4FAF6),
     backgroundGradientBottom: const Color(0xFFE3EFE7),
-    surface: AppColors.white,
+    // Sage, never white: dialogs and sheets read as part of the app.
+    surface: const Color(0xFFE3EFE7),
     // Green-tinted veil like the dark theme's glass, never an opaque white
     // slab on the green background (ADR 0005 §5).
     glassFill: AppColors.brandGreenLight.withValues(alpha: 0.16),
@@ -150,6 +159,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
     navIconActive: AppColors.accentOrange,
     navIconInactive: AppColors.white.withValues(alpha: 0.6),
     skeletonHighlight: const Color(0xFFE3EFE7),
+    // White artwork vanishes and black artwork weighs on mint (ADR 0003).
+    artworkTint: AppColors.brandGreenStrong,
+    silhouetteTint: AppColors.brandGreenStrong.withValues(alpha: 0.22),
     passedPrayerOpacity: 0.45,
     shadowCard: [
       BoxShadow(
@@ -189,6 +201,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     navIconActive: navIconActive,
     navIconInactive: navIconInactive,
     skeletonHighlight: skeletonHighlight,
+    artworkTint: artworkTint,
+    silhouetteTint: silhouetteTint,
     passedPrayerOpacity: passedPrayerOpacity,
     shadowCard: shadowCard,
     blobs: blobs,
@@ -224,6 +238,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
       navIconActive: c(navIconActive, other.navIconActive),
       navIconInactive: c(navIconInactive, other.navIconInactive),
       skeletonHighlight: c(skeletonHighlight, other.skeletonHighlight),
+      artworkTint: t < 0.5 ? artworkTint : other.artworkTint,
+      silhouetteTint: t < 0.5 ? silhouetteTint : other.silhouetteTint,
       passedPrayerOpacity: lerpDouble(
         passedPrayerOpacity,
         other.passedPrayerOpacity,

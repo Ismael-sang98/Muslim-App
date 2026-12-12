@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../../core/theme/app_motion.dart';
+import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -24,6 +25,8 @@ class SplashStep extends StatelessWidget {
                 'assets/Logo.png',
                 height: AppArtwork.splashLogo,
                 fit: BoxFit.contain,
+                color: AppPalette.of(context).artworkTint,
+                colorBlendMode: BlendMode.srcIn,
               )
               .animate()
               .fadeIn(duration: entrance, curve: AppMotion.curve)

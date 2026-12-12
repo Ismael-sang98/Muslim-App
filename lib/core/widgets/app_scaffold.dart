@@ -1,15 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_spacing.dart';
-import '../theme/user_theme_scope.dart';
 import 'blob_background.dart';
 
-/// Scaffold of migrated screens (docs/05_UI_UX_DESIGN.md §2): the themed
+/// Scaffold of every screen (docs/05_UI_UX_DESIGN.md §2): the themed
 /// [BlobBackground] under a top [SafeArea].
-///
-/// Re-applies the user's theme over the app-wide dark default (ADR 0003):
-/// read `Theme`/`AppPalette` from a context **below** it (a child widget or
-/// a `Builder`), never from the screen's own build context.
 ///
 /// Inside `MainShell` ([inShell]), the body keeps `space96` clear above the
 /// navigation bar.
@@ -19,18 +14,18 @@ class AppScaffold extends StatelessWidget {
     required this.body,
     this.inShell = false,
     this.appBar,
+    this.safeArea = true,
   });
 
   final Widget body;
   final bool inShell;
   final PreferredSizeWidget? appBar;
 
+  /// `false` for screens that manage their own insets (onboarding).
+  final bool safeArea;
+
   @override
   Widget build(BuildContext context) {
-    return Theme(data: UserThemeScope.of(context), child: _scaffold());
-  }
-
-  Widget _scaffold() {
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBody: true,
@@ -40,7 +35,8 @@ class AppScaffold extends StatelessWidget {
         children: [
           const Positioned.fill(child: BlobBackground()),
           SafeArea(
-            bottom: !inShell,
+            top: safeArea,
+            bottom: safeArea && !inShell,
             child: Padding(
               padding: EdgeInsets.only(
                 bottom: inShell ? AppSpacing.space96 : 0,

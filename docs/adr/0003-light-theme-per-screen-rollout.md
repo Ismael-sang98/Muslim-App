@@ -38,4 +38,5 @@ Activer un fond clair partout dès la slice 2 rendrait illisible le texte blanc 
 ## 5. Suivi (slice finale, 2026-12-12)
 
 - `scripts/migrated_paths.txt` est supprimé : les contrôles s'appliquent à tout `lib/` (`scripts/_checked_files.sh`, `06` §5).
-- Reste à retirer : l'onboarding utilise encore `LegacyScaffold`, et `LegacyDarkTheme` autour du navigateur rend encore en sombre les `AlertDialog` (suppression, confirmation de téléchargement, mise à jour) en mode clair. Leur passage au thème de l'utilisateur change le rendu clair : il est soumis à un aperçu validé avant d'être appliqué.
+- Retrait effectué le 2026-12-13 après aperçu validé sur le Pixel : l'onboarding passe sur `AppScaffold`, `LegacyScaffold`, `LegacyDarkTheme` et `UserThemeScope` sont supprimés, `MaterialApp` applique directement le thème choisi. Les `AlertDialog`, `SelectionSheet` et feuilles suivent le thème de l'utilisateur.
+- En clair, `surface` passe de blanc à sauge `#E3EFE7` (contraste ≥ 4,5:1 pour tous les rôles de texte) ; le logo blanc et la silhouette noire de l'onboarding sont teintés en vert de la marque (`artworkTint`, `silhouetteTint`).

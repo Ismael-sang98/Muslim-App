@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_motion.dart';
+import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/selection_sheet.dart';
@@ -38,6 +39,8 @@ class CityStep extends ConsumerWidget {
               'assets/Logo.png',
               height: AppArtwork.cityLogo,
               fit: BoxFit.contain,
+              color: AppPalette.of(context).artworkTint,
+              colorBlendMode: BlendMode.srcIn,
             ).animate().fadeIn(duration: entrance, curve: AppMotion.curve),
             const Spacer(),
             LocationDetectButton(

@@ -38,7 +38,7 @@ L'utilisateur veut des widgets plus soignés, en priorité, et une notification 
    - le libellé `next_label` n'est plus affiché ; il devient la description lue par TalkBack ;
    - à partir de 250 dp de large (Android 12+, `RemoteViews` par taille), une variante large étire la frise et nomme chaque prière sous son point.
 2. **Widget 6 horaires (3×3)** : en-tête date + ville ; chaque ligne a un point de frise à gauche ; prières passées atténuées ; la prochaine prière du jour, en orange, est posée sur une pastille neutre (l'orange translucide sur vert virait à l'olive, constaté en recette), avec son compte à rebours entre le nom et l'heure.
-3. **Couleurs** : ressources `values/` (clair : dégradé menthe `#E6F2EA → #D3E7DA`, texte encre, orange `#A35700`) et `values-night/` (dégradé `#124225 → #0A2A18`, texte blanc, orange `#FF9000`). Coins : `system_app_widget_background_radius` sur Android 12+, 22 dp sinon.
+3. **Couleurs** : ressources `values/` (clair : dégradé menthe `#E6F2EA → #D3E7DA`, texte encre, orange `#8C4A00`, textes un cran plus foncés que l’app pour tenir 4,5:1) et `values-night/` (dégradé `#124225 → #0A2A18`, texte blanc, orange `#FF9000`). Coins : `system_app_widget_background_radius` sur Android 12+, 22 dp sinon.
 4. **Aucune nouvelle clé `home_widget`** (INV-08) : tout se déduit de `prayer_schedule_json`, `p_<key>_name`, `city`, `next_label`.
 5. **Notification persistante** :
    - titre « {prière} · {heure} » sans emoji, texte = ville, compte à rebours système inchangé ;

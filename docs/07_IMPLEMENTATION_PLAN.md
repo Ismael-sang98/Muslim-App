@@ -152,7 +152,7 @@
 - [x] [UI] Couleurs `values/` + `values-night/` (clair menthe, jamais blanc) ; coins système Android 12+. *Validé sur le Pixel 2026-12-13.*
 - [x] [W] Notification : titre sans emoji (ARB ×3), prières passées du jour dans `entries`, repli Flutter sur la première entrée future ; `ProgressStyle` Android 16+.
 - [x] [T] `buildPersistentEntries` (passées du jour incluses), repli Flutter.
-- [ ] [✓] `verify` vert ; recette Pixel widgets en clair et en sombre, notification. *Widgets validés en clair et en sombre ; recette de la notification en attente : notifications de l'app refusées sur l'appareil de test.*
+- [x] [✓] `verify` vert ; recette Pixel widgets en clair et en sombre, notification. *Widgets validés en clair et en sombre ; notification vérifiée le 2026-12-13 (titre, ville, compte à rebours, frise de 5 segments).*
 
 ## Slice finale — Durcissement production & audit `PROD_CONFIG`
 - [x] [W] Activer `strict-casts: true` ; corriger toutes les violations.
@@ -160,7 +160,7 @@
 - [x] [W] Vérifier qu'aucun `StateNotifier`/`StateProvider` ne subsiste.
 - [x] [T] Couverture : rapport ≥ 90 % `domain/`, ≥ 80 % `data/` + `application/` ; `hive_compat_test.dart` (données v2.7.2). *Mesure 2026-12-12 : domain 100 %, application 81,8 %, data 84,9 %.*
 - [x] [W] Passer chaque ligne de `PROD_CONFIG.md` à ✅ (ou justification) ; mettre à jour `CLAUDE.md`, `AGENTS.md`, `README.md` (build avec `--dart-define-from-file`). *Audit 2026-12-12 : correctifs STO-04 (`.part` orphelins), SEC-11 (URL audio en https), PERF-04 (compte à rebours suspendu hors écran) ; lignes ⏳ = étapes release (APK signé, recette, publication).*
-- [ ] [UI] Retrait de `LegacyScaffold`/`LegacyDarkTheme`/`UserThemeScope` (ADR 0003 §5) : onboarding et dialogues au thème de l'utilisateur, après aperçu validé.
+- [x] [UI] Retrait de `LegacyScaffold`/`LegacyDarkTheme`/`UserThemeScope` (ADR 0003 §5) : onboarding et dialogues au thème de l'utilisateur, après aperçu validé. *Aperçu validé le 2026-12-13 ; correctif : étape de chargement centrée.*
 - [ ] [UI] Recette complète `08` §6 sur appareil physique (mise à jour par-dessus 2.7.2).
 - [ ] [W] Bump de version (`2.8.0+2`) *(fait)*, APK release signé, publication GitHub Release (asset `.apk` pour `AppUpdateRepository`).
 - [ ] [✓] `verify` vert ; 0 fichier > 300 lignes ; 0 issue d'analyse ; release publiée.

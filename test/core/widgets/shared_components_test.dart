@@ -3,13 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:namaz_vakti/core/api/app_exception.dart';
 import 'package:namaz_vakti/core/theme/app_palette.dart';
 import 'package:namaz_vakti/core/theme/app_theme.dart';
-import 'package:namaz_vakti/core/theme/user_theme_scope.dart';
 import 'package:namaz_vakti/core/widgets/app_scaffold.dart';
 import 'package:namaz_vakti/core/widgets/empty_state.dart';
 import 'package:namaz_vakti/core/widgets/error_state.dart';
 import 'package:namaz_vakti/core/widgets/fallback_badge.dart';
 import 'package:namaz_vakti/core/widgets/glass_card.dart';
-import 'package:namaz_vakti/core/widgets/legacy_dark_theme.dart';
 import 'package:namaz_vakti/core/widgets/loading_skeleton.dart';
 import 'package:namaz_vakti/core/widgets/offline_badge.dart';
 import 'package:namaz_vakti/core/widgets/primary_button.dart';
@@ -194,13 +192,11 @@ void main() {
     });
   }
 
-  testWidgets('ADR 0003: LegacyScaffold renders dark even in light mode', (
-    tester,
-  ) async {
+  testWidgets('ADR 0003: AppScaffold follows the user theme', (tester) async {
     late AppPalette seen;
     await pumpApp(
       tester,
-      LegacyScaffold(
+      AppScaffold(
         body: Builder(
           builder: (context) {
             seen = AppPalette.of(context);
@@ -210,29 +206,19 @@ void main() {
       ),
       theme: AppTheme.lightTheme,
     );
-    expect(seen.backgroundBase, AppPalette.dark.backgroundBase);
+    expect(seen.backgroundBase, AppPalette.light.backgroundBase);
   });
 
-  testWidgets('ADR 0003: AppScaffold restores the user theme over the dark '
-      'default', (tester) async {
-    late AppPalette seen;
-    await pumpApp(
-      tester,
-      UserThemeScope(
-        theme: AppTheme.lightTheme,
-        child: LegacyDarkTheme(
-          child: AppScaffold(
-            body: Builder(
-              builder: (context) {
-                seen = AppPalette.of(context);
-                return const SizedBox();
-              },
-            ),
-          ),
-        ),
-      ),
-      theme: AppTheme.lightTheme,
-    );
-    expect(seen.backgroundBase, AppPalette.light.backgroundBase);
+  test('light mode: sage surfaces, never white; artwork tinted', () {
+    const white = Color(0xFFFFFFFF);
+    final light = AppTheme.lightTheme;
+    expect(AppPalette.light.surface, isNot(white));
+    expect(light.dialogTheme.backgroundColor, isNot(white));
+    expect(light.bottomSheetTheme.backgroundColor, isNot(white));
+    expect(AppPalette.light.artworkTint, isNotNull);
+    expect(AppPalette.light.silhouetteTint, isNotNull);
+    // Dark mode keeps the artwork as drawn.
+    expect(AppPalette.dark.artworkTint, isNull);
+    expect(AppPalette.dark.silhouetteTint, isNull);
   });
 }
