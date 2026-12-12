@@ -10,7 +10,10 @@ import '../../core/widgets/blob_background.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/legacy_dark_theme.dart';
 import '../../l10n/app_localizations.dart';
-import 'full_surah_audio_provider.dart';
+import 'application/full_surah_audio_notifier.dart';
+import 'data/local_surah_audio.dart';
+import 'domain/audio_catalog.dart';
+import 'full_surah_download_provider.dart';
 
 enum _DownloadFilter { all, downloaded, notDownloaded }
 

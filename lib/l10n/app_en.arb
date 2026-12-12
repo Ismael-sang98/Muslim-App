@@ -281,5 +281,8 @@
   "pauseAudio": "Pause",
   "resumeAudio": "Resume",
   "stopAudio": "Stop",
-  "bismillahTranslation": "In the name of Allah, the Entirely Merciful, the Especially Merciful."
+  "bismillahTranslation": "In the name of Allah, the Entirely Merciful, the Especially Merciful.",
+  "surahSearchHint": "Surah name or number",
+  "playSurah": "Listen to {surah}",
+  "audioDownloadedHint": "Long-press to delete"
 }

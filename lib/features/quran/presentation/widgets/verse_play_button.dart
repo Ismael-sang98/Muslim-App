@@ -6,8 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../full_surah_audio_provider.dart';
-import '../../verse_audio_provider.dart';
+import '../../application/quran_audio_providers.dart';
+import '../../application/verse_audio_notifier.dart';
 
 /// Plays a verse and the following ones (PRD M10.1); pauses or resumes the
 /// verse already playing. Stops the full-surah mode first (M10.3).
@@ -34,7 +34,7 @@ class VersePlayButton extends ConsumerWidget {
     final palette = AppPalette.of(context);
     final l10n = AppLocalizations.of(context);
     final playback = ref.watch(
-      audioProvider.select((audio) {
+      verseAudioProvider.select((audio) {
         final current = audio.currentVerseKey == verseKey;
         return (
           current: current,
@@ -43,8 +43,8 @@ class VersePlayButton extends ConsumerWidget {
         );
       }),
     );
-    final reciterId = ref.watch(selectedReciterProvider);
-    final urls = ref.watch(chapterAudioProvider((surahId, reciterId)));
+    final reciterId = ref.watch(verseReciterProvider);
+    final urls = ref.watch(verseAudioUrlsProvider((surahId, reciterId)));
     final busy = playback.loading || (urls.isLoading && !playback.current);
     final tooltip = playback.playing
         ? l10n.pauseAudio
@@ -54,14 +54,13 @@ class VersePlayButton extends ConsumerWidget {
 
     Future<void> onPressed() async {
       if (playback.current) {
-        await ref.read(audioProvider.notifier).togglePause();
+        await ref.read(verseAudioProvider.notifier).togglePause();
         return;
       }
       final resolved = urls.valueOrNull;
       if (resolved == null) return;
-      await ref.read(fullSurahAudioProvider.notifier).stop();
       await ref
-          .read(audioProvider.notifier)
+          .read(verseAudioProvider.notifier)
           .playChapter(
             startVerseKey: verseKey,
             chapterId: surahId,

@@ -48,8 +48,8 @@ Les 6 clés de prière (`imsak`, `gunes`, `ogle`, `ikindi`, `aksam`, `yatsi`) so
 | Cüz (juz) | `Juz` | — | `part`, `para` | L'une des 30 parties du Coran. |
 | Récitateur (verset) | `verseReciter` | `selected_reciter` (défaut `7`) | `qari` | Récitation verset-par-verset de l'API `/recitations`. |
 | Récitateur (sourate) | `chapterReciter` | `selected_chapter_reciter` | `qari` | Récitation sourate complète de l'API `/chapter_recitations`. |
-| Lecture audio verset | `VerseAudioMode` | `AudioNotifier` | — | Lecture d'un verset à la fois avec enchaînement automatique. |
-| Lecture audio sourate | `FullSurahAudioMode` | `full_surah_audio_provider` | — | Lecture d'un fichier MP3 par sourate (streaming ou local). |
+| Lecture audio verset | `VerseAudioMode` | `VerseAudioNotifier` (`verseAudioProvider`) | — | Lecture d'un verset à la fois avec enchaînement automatique. |
+| Lecture audio sourate | `FullSurahAudioMode` | `FullSurahAudioNotifier` (`fullSurahAudioProvider`) | — | Lecture d'un fichier MP3 par sourate (streaming ou local). |
 | Marque-page audio | `FullSurahResumeBookmark` | clé `full_surah_last_listening_v1` | `lastPlayed` | Dernière position écoutée en mode sourate complète. |
 | Dernière lecture | `lastRead` | clé `last_read` | `bookmark` | Dernière sourate + verset lus en mode texte. |
 | Favori Coran | `QuranFavorite` | clé `favorites` | `bookmark`, `like` | Verset favori, unique par `verseKey`. |

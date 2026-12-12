@@ -15,8 +15,9 @@ import '../../application/quran_providers.dart';
 import '../../application/quran_reading_prefs_notifier.dart';
 import '../../domain/surah.dart';
 import '../../domain/verse.dart';
-import '../../verse_audio_provider.dart';
+import '../../application/verse_audio_notifier.dart';
 import '../widgets/entrance_reveal.dart';
+import '../widgets/player_slide_in.dart';
 import '../widgets/reading_position_tracker.dart';
 import '../widgets/reciter_sheet.dart';
 import '../widgets/surah_header.dart';
@@ -96,7 +97,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
   }
 
   Future<void> _openAudioVerse() async {
-    final audio = ref.read(audioProvider);
+    final audio = ref.read(verseAudioProvider);
     final key = audio.currentVerseKey;
     final surahId = audio.chapterId;
     final verse = int.tryParse(key?.split(':').last ?? '');
@@ -109,7 +110,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
     if (surah != null && mounted) _replaceWith(surah, verseNumber: verse);
   }
 
-  void _followAudio(AudioState? previous, AudioState next) {
+  void _followAudio(VerseAudioState? previous, VerseAudioState next) {
     final nextSurah = next.chapterId;
     if (nextSurah != null &&
         nextSurah != _surah.id &&
@@ -148,8 +149,8 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<AudioState>(audioProvider, _followAudio);
-    final audioActive = ref.watch(audioProvider.select((a) => a.isActive));
+    ref.listen<VerseAudioState>(verseAudioProvider, _followAudio);
+    final audioActive = ref.watch(verseAudioProvider.select((a) => a.isActive));
     return AppScaffold(
       body: Builder(
         builder: (context) {
@@ -190,26 +191,12 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                       left: 0,
                       right: 0,
                       bottom: 0,
-                      child: AnimatedSwitcher(
-                        duration: AppMotion.of(context, AppMotion.standard),
-                        switchInCurve: AppMotion.curve,
-                        switchOutCurve: AppMotion.exitCurve,
-                        transitionBuilder: (child, animation) =>
-                            SlideTransition(
-                              position: Tween<Offset>(
-                                begin: const Offset(0, 1),
-                                end: Offset.zero,
-                              ).animate(animation),
-                              child: FadeTransition(
-                                opacity: animation,
-                                child: child,
-                              ),
-                            ),
-                        child: audioActive
+                      child: PlayerSlideIn(
+                        player: audioActive
                             ? VerseAudioBar(
                                 onOpenVerse: () => unawaited(_openAudioVerse()),
                               )
-                            : const SizedBox.shrink(),
+                            : null,
                       ),
                     ),
                   ],

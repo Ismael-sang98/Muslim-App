@@ -8,7 +8,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../application/favorites_notifier.dart';
 import '../../domain/surah.dart';
 import '../../domain/verse.dart';
-import '../../verse_audio_provider.dart';
+import '../../application/verse_audio_notifier.dart';
 import 'surah_number_badge.dart';
 import 'verse_actions_sheet.dart';
 import 'verse_play_button.dart';
@@ -45,7 +45,9 @@ class VerseTile extends ConsumerWidget {
       ),
     );
     final isActive = ref.watch(
-      audioProvider.select((audio) => audio.currentVerseKey == verse.verseKey),
+      verseAudioProvider.select(
+        (audio) => audio.currentVerseKey == verse.verseKey,
+      ),
     );
     final radius = BorderRadius.circular(AppRadius.lg);
     return Padding(

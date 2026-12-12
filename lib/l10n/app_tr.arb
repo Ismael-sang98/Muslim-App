@@ -575,5 +575,15 @@
   "pauseAudio": "Duraklat",
   "resumeAudio": "Devam et",
   "stopAudio": "Durdur",
-  "bismillahTranslation": "Rahmân ve Rahîm olan Allah'ın adıyla."
+  "bismillahTranslation": "Rahmân ve Rahîm olan Allah'ın adıyla.",
+  "surahSearchHint": "Sure adı veya numarası",
+  "playSurah": "{surah} suresini dinle",
+  "@playSurah": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
+  "audioDownloadedHint": "Silmek için basılı tutun"
 }

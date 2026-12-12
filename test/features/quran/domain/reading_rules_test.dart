@@ -55,10 +55,14 @@ void main() {
     expect(isQuranSearchActive('al'), isTrue);
   });
 
-  test('formatPlaybackTime reads m:ss', () {
+  test('formatPlaybackTime reads m:ss, h:mm:ss from an hour', () {
     expect(formatPlaybackTime(Duration.zero), '0:00');
     expect(formatPlaybackTime(const Duration(seconds: 9)), '0:09');
     expect(formatPlaybackTime(const Duration(minutes: 2, seconds: 31)), '2:31');
     expect(formatPlaybackTime(const Duration(seconds: -3)), '0:00');
+    expect(
+      formatPlaybackTime(const Duration(hours: 2, minutes: 5, seconds: 7)),
+      '2:05:07',
+    );
   });
 }

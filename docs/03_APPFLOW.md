@@ -28,7 +28,7 @@
 | `Qibla` | `PrayerHome` | — | Boussole Qibla | — |
 | `SurahReader` (ex-`SurahScreen`) | `QuranHome`, `QuranFavorites`, `PrayerHome` | `chapter`, `targetVerseNumber?` | Lecture + audio verset | Sheet actions verset (favori, copier ×2), sheet récitateur ; `pushReplacement` vers la sourate suivante quand l'audio y passe |
 | `QuranFavorites` | `QuranHome` | — | Versets favoris | — |
-| `QuranAudio` | `QuranHome` | — | Lecteur sourate complète | Dialogue de suppression ; push `QuranDownloads` |
+| `QuranAudio` | `QuranHome` | — | Lecteur sourate complète | Dialogue de suppression (appui long sur une sourate téléchargée) ; sheet des récitateurs ; push `QuranDownloads` |
 | `QuranDownloads` | `QuranAudio` | — | Gestion hors ligne | Dialogue de confirmation (taille), dialogue « tout supprimer » |
 | `Calendar` | `Hub` | — | Calendrier mensuel | Sheet `DayDetail` |
 | `HadithHome` (ex-`HadithScreen`) | `Hub` | `initialCollection?`, `initialQuery?` | Recueils, sections, recherche, favoris | Sheet choix de recueil, sheet actions hadith |

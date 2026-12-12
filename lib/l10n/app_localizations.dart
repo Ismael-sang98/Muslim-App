@@ -1647,6 +1647,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Rahmân ve Rahîm olan Allah\'ın adıyla.'**
   String get bismillahTranslation;
+
+  /// No description provided for @surahSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sure adı veya numarası'**
+  String get surahSearchHint;
+
+  /// No description provided for @playSurah.
+  ///
+  /// In tr, this message translates to:
+  /// **'{surah} suresini dinle'**
+  String playSurah(String surah);
+
+  /// No description provided for @audioDownloadedHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Silmek için basılı tutun'**
+  String get audioDownloadedHint;
 }
 
 class _AppLocalizationsDelegate

@@ -42,6 +42,12 @@ class FakeQuranApi implements QuranApiService {
   int randomCalls = 0;
   int searchCalls = 0;
 
+  /// Verse URLs by surah (Q7), surah reciters (Q4) and their files (Q5).
+  Map<int, Map<String, String>> verseUrls = {};
+  List<Map<String, dynamic>> chapterReciters = [];
+  List<Map<String, dynamic>> chapterFiles = [];
+  List<Map<String, dynamic>> verseReciters = [];
+
   void _maybeFail() {
     final error = failure;
     if (error != null) throw error;
@@ -72,6 +78,35 @@ class FakeQuranApi implements QuranApiService {
     searchCalls++;
     _maybeFail();
     return searchResults;
+  }
+
+  @override
+  Future<Map<String, String>> fetchChapterAudio(
+    int chapterId, {
+    int recitationId = 7,
+  }) async {
+    _maybeFail();
+    return verseUrls[chapterId] ?? const {};
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchChapterReciters({
+    String language = 'en',
+  }) async {
+    _maybeFail();
+    return chapterReciters;
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchChapterAudioFiles(int id) async {
+    _maybeFail();
+    return chapterFiles;
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchReciters() async {
+    _maybeFail();
+    return verseReciters;
   }
 
   @override

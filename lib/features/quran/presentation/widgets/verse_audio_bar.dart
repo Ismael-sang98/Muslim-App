@@ -4,56 +4,40 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/reading_rules.dart';
-import '../../verse_audio_provider.dart';
+import 'audio_play_disc.dart';
+import 'audio_seek_bar.dart';
+import '../../application/quran_audio_providers.dart';
+import '../../application/verse_audio_notifier.dart';
 
 /// Floating player of the verse recitation (docs/05 §3 SurahReader), on
 /// the navigation bar's deep green in both themes. One compact row — play
 /// disc, surah / verse / time (tap: back to the verse), previous, next,
 /// close — over a slim seek track.
-class VerseAudioBar extends ConsumerStatefulWidget {
+class VerseAudioBar extends ConsumerWidget {
   const VerseAudioBar({super.key, required this.onOpenVerse});
 
   final VoidCallback onOpenVerse;
 
-  @override
-  ConsumerState<VerseAudioBar> createState() => _VerseAudioBarState();
-}
-
-class _VerseAudioBarState extends ConsumerState<VerseAudioBar> {
-  double? _dragMilliseconds;
-
   static const Color _foreground = AppColors.white;
-  static const Color _accent = AppColors.brandGreenLight;
   static const double _mutedAlpha = 0.72;
-  static const double _trackAlpha = 0.2;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = AppPalette.of(context);
     final l10n = AppLocalizations.of(context);
-    final audio = ref.watch(audioProvider);
-    final notifier = ref.read(audioProvider.notifier);
+    final audio = ref.watch(verseAudioProvider);
+    final notifier = ref.read(verseAudioProvider.notifier);
     final position = ref.watch(audioPositionProvider).valueOrNull;
     final duration = ref.watch(audioDurationProvider).valueOrNull;
-    final total = (duration?.inMilliseconds ?? 0).toDouble();
-    final max = total > 0 ? total : 1.0;
-    final current =
-        (_dragMilliseconds ?? (position?.inMilliseconds ?? 0).toDouble()).clamp(
-          0.0,
-          max,
-        );
-    final verse =
-        int.tryParse(audio.currentVerseKey?.split(':').last ?? '') ?? 0;
     final muted = _foreground.withValues(alpha: _mutedAlpha);
-    final time = total > 0
-        ? '${formatPlaybackTime(Duration(milliseconds: current.round()))}'
-              ' / ${formatPlaybackTime(Duration(milliseconds: total.round()))}'
+    final time = duration != null && duration > Duration.zero
+        ? '${formatPlaybackTime(position ?? Duration.zero)}'
+              ' / ${formatPlaybackTime(duration)}'
         : null;
 
     return Container(
@@ -80,7 +64,7 @@ class _VerseAudioBarState extends ConsumerState<VerseAudioBar> {
             ),
             child: Row(
               children: [
-                _PlayDisc(
+                AudioPlayDisc(
                   isPlaying: audio.isPlaying,
                   isLoading: audio.isLoading,
                   iconColor: palette.navBarBg,
@@ -93,10 +77,13 @@ class _VerseAudioBarState extends ConsumerState<VerseAudioBar> {
                     title: audio.surahName.isEmpty
                         ? l10n.quran
                         : audio.surahName,
-                    detail: [l10n.audioVerse(verse), ?time].join('  ·  '),
+                    detail: [
+                      l10n.audioVerse(audio.verseNumber),
+                      ?time,
+                    ].join('  ·  '),
                     detailColor: muted,
                     semanticHint: l10n.openCurrentVerse,
-                    onTap: widget.onOpenVerse,
+                    onTap: onOpenVerse,
                   ),
                 ),
                 IconButton(
@@ -120,92 +107,12 @@ class _VerseAudioBarState extends ConsumerState<VerseAudioBar> {
               ],
             ),
           ),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: AppSpacing.space4,
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.space24,
-                AppSpacing.space12,
-                AppSpacing.space24,
-                AppSpacing.space16,
-              ),
-              activeTrackColor: _accent,
-              inactiveTrackColor: _foreground.withValues(alpha: _trackAlpha),
-              thumbColor: _accent,
-              thumbShape: const RoundSliderThumbShape(
-                enabledThumbRadius: AppSpacing.space6,
-              ),
-              overlayColor: _accent.withValues(alpha: _trackAlpha),
-              overlayShape: const RoundSliderOverlayShape(
-                overlayRadius: AppSpacing.space16,
-              ),
-            ),
-            child: Slider(
-              max: max,
-              value: current,
-              onChanged: total <= 0
-                  ? null
-                  : (value) => setState(() => _dragMilliseconds = value),
-              onChangeEnd: total <= 0
-                  ? null
-                  : (value) {
-                      setState(() => _dragMilliseconds = null);
-                      unawaited(
-                        notifier.seek(Duration(milliseconds: value.round())),
-                      );
-                    },
-            ),
+          AudioSeekBar(
+            position: position ?? Duration.zero,
+            duration: duration,
+            onSeek: (target) => unawaited(notifier.seek(target)),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Accent disc; the play / pause / loading glyphs cross-fade.
-class _PlayDisc extends StatelessWidget {
-  const _PlayDisc({
-    required this.isPlaying,
-    required this.isLoading,
-    required this.iconColor,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  final bool isPlaying;
-  final bool isLoading;
-  final Color iconColor;
-  final String tooltip;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final Widget glyph = isLoading
-        ? SizedBox.square(
-            key: const ValueKey('loading'),
-            dimension: AppIconSize.sm,
-            child: CircularProgressIndicator(
-              strokeWidth: AppSpacing.space2,
-              color: iconColor,
-            ),
-          )
-        : Icon(
-            isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-            key: ValueKey(isPlaying),
-            color: iconColor,
-          );
-    return IconButton.filled(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      style: IconButton.styleFrom(
-        backgroundColor: AppColors.brandGreenLight,
-        minimumSize: const Size.square(AppSpacing.minTouchTarget),
-      ),
-      icon: AnimatedSwitcher(
-        duration: AppMotion.of(context, AppMotion.fast),
-        transitionBuilder: (child, animation) =>
-            AppMotion.fadeScaleTransition(animation: animation, child: child),
-        child: glyph,
       ),
     );
   }

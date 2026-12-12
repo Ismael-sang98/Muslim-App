@@ -8,7 +8,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/error_state.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../verse_audio_provider.dart';
+import '../../application/quran_audio_providers.dart';
+import '../../application/verse_audio_notifier.dart';
 import 'quran_sheet.dart';
 
 /// Verse reciter picker of the reader (GLOSSARY `verseReciter`).
@@ -25,7 +26,7 @@ class _ReciterSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = AppPalette.of(context);
     final l10n = AppLocalizations.of(context);
-    final selected = ref.watch(selectedReciterProvider);
+    final selected = ref.watch(verseReciterProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -43,19 +44,19 @@ class _ReciterSheet extends ConsumerWidget {
         ),
         Expanded(
           child: ref
-              .watch(recitersProvider)
+              .watch(verseRecitersProvider)
               .when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (error, _) => ErrorState(
                   error: error,
-                  onRetry: () => ref.invalidate(recitersProvider),
+                  onRetry: () => ref.invalidate(verseRecitersProvider),
                 ),
                 data: (reciters) => ListView.builder(
                   itemCount: reciters.length,
                   itemBuilder: (context, index) {
                     final reciter = reciters[index];
-                    final id = reciter['id'] as int;
-                    final style = reciter['style'] as String? ?? '';
+                    final id = reciter.id;
+                    final style = reciter.style;
                     final isSelected = id == selected;
                     return ListTile(
                       selected: isSelected,
@@ -64,7 +65,7 @@ class _ReciterSheet extends ConsumerWidget {
                         horizontal: AppSpacing.screenMargin,
                       ),
                       title: Text(
-                        reciter['reciter_name'] as String? ?? '',
+                        reciter.name,
                         style: AppTypography.bodyLarge.copyWith(
                           color: isSelected
                               ? palette.accentPositive
@@ -86,8 +87,10 @@ class _ReciterSheet extends ConsumerWidget {
                             )
                           : null,
                       onTap: () {
-                        unawaited(ref.read(audioProvider.notifier).stop());
-                        ref.read(selectedReciterProvider.notifier).select(id);
+                        unawaited(ref.read(verseAudioProvider.notifier).stop());
+                        unawaited(
+                          ref.read(verseReciterProvider.notifier).select(id),
+                        );
                         Navigator.of(context).pop();
                       },
                     );

@@ -101,13 +101,13 @@
 - [x] [✓] `verify` vert ; recette : reprise de lecture, favoris en fr/en/tr, recherche hors ligne.
 
 ## Slice 8 — Coran : audio
-- [ ] [S] `QuranAudioHandler.claimControls(owner, callbacks)` / `releaseControls(owner)` (TX-10, DEF-04).
-- [ ] [DB] `QuranAudioCatalogRepository` (récitateurs, fichiers, URLs versets, caches de repli).
-- [ ] [W] `VerseAudioNotifier` et `FullSurahAudioNotifier` (éclatement de `full_surah_audio_provider.dart`, 1128 l.) ; exclusion mutuelle ; contrôles réclamés **uniquement au démarrage de la lecture** ; marque-page 3 s.
-- [ ] [UI] Découpage `quran_audio_screen.dart` (1165 l.) : `reciter_selector`, `resume_listening_card`, `surah_audio_list`, `full_surah_player_bar`.
-- [ ] [UI] Raffinement ADR 0004 : une action principale par ligne (lecture), statut de téléchargement en icône secondaire ; placeholder de recherche adapté aux sourates ; `AppTopBar.page`.
-- [ ] [T] `DEF-04: opening a surah does not steal media controls from full-surah playback`, marque-page (round-trip, bornes), auto-avance sautant les pistes indisponibles, exclusion mutuelle.
-- [ ] [✓] `verify` vert ; recette : écran verrouillé, contrôles notification dans les deux modes, bascule de mode.
+- [x] [S] `QuranAudioHandler.claimControls(owner, callbacks)` / `releaseControls(owner)` (TX-10, DEF-04).
+- [x] [DB] `QuranAudioCatalogRepository` (récitateurs, fichiers, URLs versets, caches de repli).
+- [x] [W] `VerseAudioNotifier` et `FullSurahAudioNotifier` (éclatement de `full_surah_audio_provider.dart`, 1128 l.) ; exclusion mutuelle ; contrôles réclamés **uniquement au démarrage de la lecture** ; marque-page 3 s.
+- [x] [UI] Découpage `quran_audio_screen.dart` (1165 l.) : `reciter_selector`, `resume_listening_card`, `surah_audio_list`, `full_surah_player_bar`.
+- [x] [UI] Raffinement ADR 0004 : une action principale par ligne (lecture), statut de téléchargement en icône secondaire ; placeholder de recherche adapté aux sourates ; `AppTopBar.page`.
+- [x] [T] `DEF-04: opening a surah does not steal media controls from full-surah playback`, marque-page (round-trip, bornes), auto-avance sautant les pistes indisponibles, exclusion mutuelle.
+- [ ] [✓] `verify` vert ✅ ; recette Pixel 10 Pro ✅ contrôles notification dans les deux modes, bascule de mode, DEF-04, stop système + reprise du marque-page — ⏳ **écran verrouillé restant à vérifier**.
 
 ## Slice 9 — Coran : téléchargements
 - [ ] [S] `requiredStorage` pur (§5.13), validation MP3 (INV-11) en `domain/`, mapping `start` → `DownloadStartOutcome`.

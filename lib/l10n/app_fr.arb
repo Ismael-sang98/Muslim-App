@@ -281,5 +281,8 @@
   "pauseAudio": "Pause",
   "resumeAudio": "Reprendre",
   "stopAudio": "Arrêter",
-  "bismillahTranslation": "Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux."
+  "bismillahTranslation": "Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux.",
+  "surahSearchHint": "Nom ou numéro de sourate",
+  "playSurah": "Écouter {surah}",
+  "audioDownloadedHint": "Appui long pour supprimer"
 }

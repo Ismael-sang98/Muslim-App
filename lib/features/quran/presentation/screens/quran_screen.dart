@@ -10,7 +10,7 @@ import '../../../../core/widgets/segmented_choice.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../application/quran_search_notifier.dart';
 import '../../domain/reading_rules.dart';
-import '../../quran_audio_screen.dart';
+import 'quran_audio_screen.dart';
 import '../widgets/juz_grid.dart';
 import '../widgets/quran_search_field.dart';
 import '../widgets/quran_search_results.dart';

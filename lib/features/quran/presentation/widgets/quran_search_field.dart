@@ -12,11 +12,15 @@ class QuranSearchField extends StatelessWidget {
     required this.controller,
     required this.onChanged,
     required this.onClear,
+    this.hintText,
   });
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
+
+  /// Placeholder; the Quran search hint by default.
+  final String? hintText;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +34,7 @@ class QuranSearchField extends StatelessWidget {
       style: AppTypography.body.copyWith(color: palette.textPrimary),
       cursorColor: palette.accentPositive,
       decoration: InputDecoration(
-        hintText: l10n.quranSearchHint,
+        hintText: hintText ?? l10n.quranSearchHint,
         hintStyle: AppTypography.body.copyWith(color: palette.textMuted),
         prefixIcon: Icon(Icons.search_rounded, color: palette.textMuted),
         suffixIcon: ValueListenableBuilder<TextEditingValue>(

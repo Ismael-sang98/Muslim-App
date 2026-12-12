@@ -895,4 +895,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get bismillahTranslation =>
       'Au nom d\'Allah, le Tout Miséricordieux, le Très Miséricordieux.';
+
+  @override
+  String get surahSearchHint => 'Nom ou numéro de sourate';
+
+  @override
+  String playSurah(String surah) {
+    return 'Écouter $surah';
+  }
+
+  @override
+  String get audioDownloadedHint => 'Appui long pour supprimer';
 }

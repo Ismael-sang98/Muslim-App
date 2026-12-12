@@ -880,4 +880,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get bismillahTranslation => 'Rahmân ve Rahîm olan Allah\'ın adıyla.';
+
+  @override
+  String get surahSearchHint => 'Sure adı veya numarası';
+
+  @override
+  String playSurah(String surah) {
+    return '$surah suresini dinle';
+  }
+
+  @override
+  String get audioDownloadedHint => 'Silmek için basılı tutun';
 }
