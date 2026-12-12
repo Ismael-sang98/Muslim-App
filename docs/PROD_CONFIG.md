@@ -11,9 +11,9 @@
 | :--- | :--- | :--- | :--- | :---: |
 | SEC-01 | Clé quran.com hors du dépôt | Clé commitée dans un `.dart` | `git log -p -S '<préfixe de clé>'` vide ; `env/prod.json` gitignoré ; seul `env/example.json` (clé vide) est suivi | ✅ historique vide, seul `env/example.json` suivi |
 | SEC-02 | Clé quran.com dans l'APK | Extractible par décompilation | ⚠️ Accepté (pas de backend) : clé à quota limité, régénérable sur quran.com en cas d'abus ; documenté dans l'ADR 0001 §2.4 | ⚠️ |
-| SEC-03 | Build release sans clé | Coran en ligne cassé silencieusement | Vérifier `AppEnv.hasQuranApiKey == true` dans l'APK release (écran Coran chargé) | ⏳ à constater sur l'APK release |
+| SEC-03 | Build release sans clé | Coran en ligne cassé silencieusement | Vérifier `AppEnv.hasQuranApiKey == true` dans l'APK release (écran Coran chargé) | ⏳ clé présente dans le binaire release (vérifié) ; chargement du Coran à constater en recette |
 | SEC-04 | Keystore & mots de passe | Keystore commité / perdu | `android/key.properties`, `*.jks` gitignorés et absents de l'historique ; **sauvegarde chiffrée hors machine** du keystore (perte = impossibilité de mettre à jour l'app) | ⏳ fichiers gitignorés, absents de l'historique ; sauvegarde hors machine à confirmer |
-| SEC-05 | Signature release | APK signé debug | Release échoue sans `key.properties` ; `apksigner verify --print-certs` affiche le certificat `muslim` | ⏳ sans `key.properties` la signature échoue (mot de passe vide) ; `apksigner` à faire sur l'APK release |
+| SEC-05 | Signature release | APK signé debug | Release échoue sans `key.properties` ; `apksigner verify --print-certs` affiche le certificat `muslim` | ✅ 2026-12-13 : `apksigner` v2 OK, certificat `CN=Ismael Sanogo` SHA-256 `20f0d9b8…9b89`, identique à la v2.7.2 ; sans `key.properties` la signature échoue |
 | SEC-06 | Logs en release | Fuite de données / bruit | `AppLog` no-op en release ; aucun `print`/`debugPrint` hors `AppLog` (grep) | ✅ |
 | SEC-07 | Données sensibles dans les logs | GPS, recherche, clé | Revue grep sur `latitude`, `longitude`, `apiKey`, `X-Auth-Token` dans les appels de log | ✅ |
 | SEC-08 | Composants exportés | Surface d'attaque | Exactement 3 composants `exported="true"` (`09_RBAC` ISO-02) | ✅ |
@@ -63,20 +63,20 @@
 | ID | Point de contrôle | Risque | Action obligatoire | Statut |
 | :--- | :--- | :--- | :--- | :---: |
 | PERF-01 | R8 | APK volumineux / reflection cassée | `isMinifyEnabled` + `isShrinkResources` ; règles ProGuard conservées (notifications, audio_service, media3, Gson) ; recette audio + notifications sur l'APK release | ✅ R8 + règles ProGuard ; recette sur l'APK release ⏳ |
-| PERF-02 | Obfuscation Dart | Rétro-ingénierie | `flutter build apk --release --obfuscate --split-debug-info=build/symbols` ; symboles archivés avec la release (hors dépôt) | ⏳ build release |
+| PERF-02 | Obfuscation Dart | Rétro-ingénierie | `flutter build apk --release --obfuscate --split-debug-info=build/symbols` ; symboles archivés avec la release (hors dépôt) | ✅ `--obfuscate --split-debug-info=build/symbols` ; symboles archivés hors dépôt (`namaz_vakti_releases/v2.8.0/symbols`) |
 | PERF-03 | Démarrage à froid | Lenteur | Horaires visibles < 1,5 s avec cache (mesure `flutter run --profile`) ; aucune édition hadith chargée au démarrage (DEF-16) | ⏳ mesure profile |
 | PERF-04 | Timers | Batterie | Aucun polling actif hors écran de téléchargements (DEF-15) ; horloge 1 min ; compte à rebours 1 s seulement si visible | ✅ polling seulement écran monté ou file active ; compte à rebours suspendu hors onglet visible et app masquée (ajouté, test PERF-04) |
 | PERF-05 | Alarmes | Plafond système | ≤ 360 alarmes planifiées + 2 alarmes natives | ✅ fenêtre 30 j × 6 × 2 ≤ 360 |
 | PERF-06 | Listes | Jank | `ListView.builder` pour sourates, hadiths, téléchargements | ✅ `.builder` partout ; recherche Coran bornée (≤ 20 versets + 114 sourates) |
-| PERF-07 | Taille APK | Téléchargement lourd | APK universel < 40 Mo (ou `--split-per-abi` avec 3 assets publiés) | ⏳ build release |
+| PERF-07 | Taille APK | Téléchargement lourd | APK publié < 40 Mo : `--split-per-abi`, un seul asset arm64 (la mise à jour intégrée télécharge le premier `.apk` de la release ; plusieurs assets risqueraient le mauvais ABI) | ✅ APK arm64 21,9 Mo (`--split-per-abi`, seul l'APK arm64 est publié comme pour la v2.7.2 : la mise à jour intégrée prend le premier `.apk`) |
 
 ## 6. Déploiement & rollback
 
 | ID | Étape | Action obligatoire | Statut |
 | :--- | :--- | :--- | :---: |
-| DEP-01 | Version | `pubspec.yaml` `version: X.Y.Z+N` incrémentée ; `N` strictement croissant (sinon Android refuse la mise à jour) | ✅ `2.8.0+2` |
+| DEP-01 | Version | `pubspec.yaml` `version: X.Y.Z+N` incrémentée ; `N` strictement croissant (sinon Android refuse la mise à jour). Avec `--split-per-abi`, l'APK arm64 a le `versionCode` 2000 + N : il doit dépasser celui de la release précédente (`aapt2 dump badging`) | ✅ `2.8.0+2` ⇒ `versionCode` 2002 en `--split-per-abi` (arm64 = 2000 + N) > 2001 de la v2.7.2 |
 | DEP-02 | Porte qualité | `./scripts/verify.sh` vert + CI verte sur le commit taggé | ✅ `verify.sh` local ; CI au push |
-| DEP-03 | Build | `flutter build apk --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json` | ⏳ |
+| DEP-03 | Build | `flutter clean` puis `flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json` ; publier **uniquement** `app-arm64-v8a-release.apk` (renommé `Muslim.VX.Y.Z.apk`) | ✅ 2026-12-13 : `flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json` après `flutter clean` ; APK arm64 SHA-256 `b0702ec8…42d4` |
 | DEP-04 | Recette | `08_TESTING_STRATEGY.md` §6 complète sur l'APK release | ⏳ |
 | DEP-05 | Tag & release | `git tag vX.Y.Z` ; GitHub Release avec notes (tr/en/fr) et asset `.apk` (+ SHA-256 dans les notes) | ⏳ avec accord explicite |
 | DEP-06 | Rollback | Rétrograder la version est **impossible** par mise à jour (versionCode). Procédure : publier `X.Y.(Z+1)` avec correctif ; conserver l'APK et les symboles de chaque release | ✅ procédure documentée |

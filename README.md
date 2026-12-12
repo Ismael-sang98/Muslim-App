@@ -363,8 +363,8 @@ storeFile=muslim_release.jks
 
 **3. Build the APK**
 ```bash
-flutter build apk --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json
-# → build/app/outputs/flutter-apk/app-release.apk
+flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json
+# → build/app/outputs/flutter-apk/app-arm64-v8a-release.apk (the one to publish)
 ```
 
 ### Android Permissions
@@ -569,8 +569,8 @@ storeFile=muslim_release.jks
 
 **3. Builder l'APK**
 ```bash
-flutter build apk --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json
-# → build/app/outputs/flutter-apk/app-release.apk
+flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json
+# → build/app/outputs/flutter-apk/app-arm64-v8a-release.apk (celui à publier)
 ```
 
 ### Permissions Android

@@ -82,7 +82,8 @@ flutter run --dart-define-from-file=env/prod.json
 flutter test                                                # toute la suite
 flutter test test/reliability_test.dart                     # un fichier
 flutter test --plain-name "DEF-01"                          # un test par nom
-flutter build apk --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json
+flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json
+# Publier uniquement app-arm64-v8a-release.apk (versionCode 2000 + N, PROD_CONFIG DEP-01/03)
 ```
 Les fichiers générés (`*.g.dart`, `lib/l10n/app_localizations*.dart`) **sont commités** ; la CI vérifie qu'ils sont à jour.
 
