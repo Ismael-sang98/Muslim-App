@@ -2,10 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:namaz_vakti/core/api/app_exception.dart';
-import 'package:namaz_vakti/core/api/hadith_api_service.dart';
 import 'package:namaz_vakti/core/config/hadith_editions.dart';
+import 'package:namaz_vakti/features/hadith/data/hadith_api.dart';
 
-import '../../helpers/mocks.dart';
+import '../../../helpers/mocks.dart';
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -47,82 +47,39 @@ DioException _dioError(
 
 void main() {
   late MockDio mockDio;
-  late HadithApiService service;
+  late HadithApi service;
 
   setUp(() {
     mockDio = MockDio();
-    service = HadithApiService(mockDio);
+    service = HadithApi(mockDio);
     registerFallbackValue(Options());
   });
 
-  group('HadithApiService.fetchEdition', () {
-    test('1 — .min.json disponible → retourne HadithEditionData', () async {
+  group('HadithApi.fetchEdition', () {
+    test('1 — .min.json disponible → JSON brut de l\'édition', () async {
       when(
         () => mockDio.get<Object?>('$_base/eng-bukhari.min.json'),
       ).thenAnswer((_) async => _response(_fakePayload('Sahih al-Bukhari')));
 
       final result = await service.fetchEdition('eng-bukhari');
 
-      expect(result.collectionName, 'Sahih al-Bukhari');
-      expect(result.hadiths.length, 2);
-      expect(result.hadiths.first.number, 1);
-      expect(result.hadiths.first.text, 'Hadith one');
+      expect(result, _fakePayload('Sahih al-Bukhari'));
     });
 
-    test('1b — parse le grade depuis le champ grades de l\'API', () async {
+    test('1b — un corps texte est décodé', () async {
       when(
         () => mockDio.get<Object?>('$_base/eng-bukhari.min.json'),
       ).thenAnswer(
-        (_) async => _response({
-          'metadata': {'name': 'Sahih al-Bukhari'},
-          'hadiths': [
-            {
-              'hadithnumber': 1,
-              'text': 'Hadith one',
-              'grades': [
-                {'name': 'Al-Albani', 'grade': 'Sahih'},
-              ],
-            },
-            {'hadithnumber': 2, 'text': 'Hadith two'},
-          ],
-        }),
+        (_) async => Response(
+          requestOptions: RequestOptions(path: ''),
+          statusCode: 200,
+          data: '{"hadiths":[]}',
+        ),
       );
 
-      final result = await service.fetchEdition('eng-bukhari');
-
-      expect(result.hadiths.first.grade, 'Sahih');
-      expect(result.hadiths[1].grade, ''); // absent → vide
-    });
-
-    test('1c — parse les chapitres (sections + section_details)', () async {
-      when(
-        () => mockDio.get<Object?>('$_base/eng-bukhari.min.json'),
-      ).thenAnswer(
-        (_) async => _response({
-          'metadata': {
-            'name': 'Sahih al-Bukhari',
-            'sections': {'0': '', '1': 'Revelation', '2': 'Belief'},
-            'section_details': {
-              '0': {'hadithnumber_first': null, 'hadithnumber_last': null},
-              '1': {'hadithnumber_first': 1, 'hadithnumber_last': 7},
-              '2': {'hadithnumber_first': 8, 'hadithnumber_last': 58},
-            },
-          },
-          'hadiths': [
-            {'hadithnumber': 3, 'text': 'A'},
-            {'hadithnumber': 10, 'text': 'B'},
-          ],
-        }),
-      );
-
-      final result = await service.fetchEdition('eng-bukhari');
-
-      // Empty-name section (0) is skipped; two real chapters remain.
-      expect(result.sections.length, 2);
-      expect(result.sections.first.name, 'Revelation');
-      expect(result.sectionFor(3)?.name, 'Revelation');
-      expect(result.sectionFor(10)?.name, 'Belief');
-      expect(result.sectionFor(999), isNull);
+      expect(await service.fetchEdition('eng-bukhari'), {
+        'hadiths': <Object?>[],
+      });
     });
 
     test('2 — .min.json → 404, .json disponible → fallback réussi', () async {
@@ -136,8 +93,7 @@ void main() {
 
       final result = await service.fetchEdition('eng-bukhari');
 
-      expect(result.collectionName, 'Sahih al-Bukhari');
-      expect(result.hadiths.length, 2);
+      expect(result, _fakePayload('Sahih al-Bukhari'));
     });
 
     test('3 — timeout réseau → NET_TIMEOUT', () async {

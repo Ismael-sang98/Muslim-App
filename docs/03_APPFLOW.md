@@ -31,7 +31,7 @@
 | `QuranAudio` | `QuranHome` | — | Lecteur sourate complète | Dialogue de suppression (appui long sur une sourate téléchargée) ; sheet des récitateurs ; push `QuranDownloads` |
 | `QuranDownloads` | `QuranAudio` | — | Gestion hors ligne | Dialogue de confirmation (taille), dialogue « tout supprimer » |
 | `Calendar` | `Hub` | — | Calendrier mensuel | Sheet `DayDetail` |
-| `HadithHome` (ex-`HadithScreen`) | `Hub` | `initialCollection?`, `initialQuery?` | Recueils, sections, recherche, favoris | Sheet choix de recueil, sheet actions hadith |
+| `HadithHome` (`HadithScreen`, ouvert par `openHadithHome`) | `Hub` | `initialCollection?`, `initialQuery?` | Recueils, sections, recherche, favoris | Sheet choix de recueil, sheet actions hadith |
 | `HadithDetail` | `HadithHome` | `items`, `initialIndex`, `collection` | Lecture page à page | Sheet taille de police |
 | `About` | `Settings` | — | Informations | Liens externes (GitHub, mailto) |
 

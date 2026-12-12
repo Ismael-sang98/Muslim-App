@@ -48,12 +48,16 @@ class HiveService {
       _quranContentCacheBoxName,
     );
     await _prepareQuranContentCache(quranBox, quranContentBox);
-    final hadithBox = await HiveBoxOpener.cache<String>(_hadithCacheBoxName);
+    // Lazy: an edition is several megabytes, only the one read is loaded
+    // into memory (DEF-16).
+    final hadithBox = await HiveBoxOpener.lazyCache<String>(
+      _hadithCacheBoxName,
+    );
     await HiveBoxOpener.userData<String>(_hadithFavoritesBoxName);
     await HiveBoxOpener.userData<String>(_hadithProgressBoxName);
 
     // Drop stale hadith cache when the stored schema is outdated.
-    if (hadithBox.get(_hadithSchemaKey) != _hadithSchemaVersion) {
+    if (await hadithBox.get(_hadithSchemaKey) != _hadithSchemaVersion) {
       await hadithBox.clear();
       await hadithBox.put(_hadithSchemaKey, _hadithSchemaVersion);
     }
@@ -128,8 +132,8 @@ class HiveService {
     await _recordQuranContentEvictions(1);
   }
 
-  static Box<String> get hadithCacheBox =>
-      Hive.box<String>(_hadithCacheBoxName);
+  static LazyBox<String> get hadithCacheBox =>
+      Hive.lazyBox<String>(_hadithCacheBoxName);
 
   static Box<String> get hadithFavoritesBox =>
       Hive.box<String>(_hadithFavoritesBoxName);

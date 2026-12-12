@@ -66,6 +66,8 @@ Les 6 clés de prière (`imsak`, `gunes`, `ogle`, `ikindi`, `aksam`, `yatsi`) so
 | Favori hadith | `HadithFavorite` | box `hadith_favorites`, clé `"{edition}#{number}"` | — | Hadith favori. |
 | Progression hadith | `hadithProgress` | box `hadith_progress`, clé = recueil | `lastHadith` | Dernier numéro consulté par recueil (toutes langues confondues). |
 | Hadith du jour | `dailyHadith` | — | — | Hadith Bukhari d'index `dayOfYear mod N`. |
+| Page de hadith | `HadithPage` | `(edition, collectionName, hadith)` | — | Un hadith tel qu'affiché par le lecteur, avec sa propre édition (DEF-05). |
+| Index de recherche hadith | `HadithSearchIndex` | — | — | Textes d'une édition pré-normalisés (lettres turques repliées, minuscules), construit une fois par édition. |
 | Langue de l'app | `appLanguage` | `langue` (HiveField 2) | `locale` (en logique métier), `contentLanguage` | `tr` \| `en` \| `fr`. Pilote **à la fois** l'UI, les traductions du Coran et les éditions de hadith. |
 | Langue hadith (legacy) | — (déprécié) | `hadithLangue` (HiveField 7) | — | Copie redondante de `langue`, conservée pour compatibilité Hive. Ne doit plus être lue par du nouveau code. |
 | Mode de thème | `themeMode` | `themeMode` (HiveField 3) | `darkMode` | `light` \| `dark` \| `system` (défaut). |

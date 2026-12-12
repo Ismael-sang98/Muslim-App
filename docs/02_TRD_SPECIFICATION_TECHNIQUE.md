@@ -98,14 +98,15 @@ Base `https://api.quran.com/api/v4`, en-tête `X-Auth-Token`, timeouts 10 s / 15
 `GET /chapter_recitations/{reciterId}/{chapterId}` (`fetchSurahAudioUrl`) est **supprimé** (code mort DEF-20).
 Mapping erreurs : timeout ⇒ `NET_TIMEOUT` ; connexion ⇒ `NET_OFFLINE` ; 401/403 ⇒ `QURAN_KEY_REJECTED` ; autre ⇒ `NET_SERVER` ; JSON invalide ⇒ `CACHE_CORRUPT`/`QURAN_PAYLOAD_INVALID`.
 
-### 3.3 Hadith CDN — `HadithApiService`
+### 3.3 Hadith CDN — `HadithApi` (`features/hadith/data/`, slice 10)
 | Élément | Valeur |
 | :--- | :--- |
 | URL primaire | `GET https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/{edition}.min.json` |
 | Repli | Sur 404 ou ≥ 500 : `GET …/{edition}.json` |
 | Timeouts | 10 s / 15 s |
 | Réponse | `{ metadata{ name, sections{ "n": name }, section_details{ "n": { hadithnumber_first, hadithnumber_last } } }, hadiths[{ hadithnumber: num, text, grades[{ name, grade }] }] }` |
-| Normalisation | `hadithnumber` : **rejet** des numéros non entiers (au lieu de la troncature actuelle) ; HTML retiré, espaces fusionnés ; `grade` = premier grade non vide ; sections triées par `first` |
+| Décodage | `HadithApi.fetchEdition` renvoie le JSON brut ; `HadithCodec` (data) le normalise dans `HadithRepository`. Le JSON du cache est décodé hors du thread UI (`compute`). |
+| Normalisation | `hadithnumber` : **rejet** des numéros non entiers (`7.5`, `"7"`, absent ; `7.0` accepté) — entrée ignorée et journalisée `HADITH_PARSE_ERROR`, le reste de l'édition est servi ; HTML retiré, espaces fusionnés ; `grade` = premier grade non vide ; sections triées par `first` |
 | Erreurs | `FormatException` ⇒ `HADITH_PARSE_ERROR` ; Dio ⇒ mapping §3.1 ; édition `null` pour la langue ⇒ **pas une erreur** : repli `eng-*` + `usedFallback = true` |
 
 ### 3.4 GitHub Releases — `AppUpdateRepository` (`features/app_update/`)
@@ -147,7 +148,7 @@ Toutes les méthodes renvoient des types du `domain/` et lèvent uniquement des 
 | `QuranAudioCatalogRepository` | `chapterReciters(lang)` · `chapterAudioFiles(reciterId)` · `verseReciters()` · `verseAudioUrls(recitationId, chapterId)` | quran.com + cache (`chapter_reciters_{lang}`, `chapter_audio_files_{id}` : réponse non vide ⇒ remplace ; échec ⇒ cache non vide) |
 | `QuranAudioPlayer` (`core/audio`, implémenté par `QuranAudioHandler`, injecté par `quranAudioPlayerProvider`) | `statusStream` · `errorStream` · `position`/`duration` · `playVerse` · `playSurah` · `play/pause/seek/stop` · `claimControls(owner, callbacks)` · `releaseControls(owner)` · `controlsOwner` | `audio_service` + `just_audio` |
 | `QuranDownloadRepository` | `wifiOnly` get/set · `downloadedFiles(reciterId)` (`{chapterId: taille}`, espace utilisé = somme) · `deleteLocal(reciterId, chapterId)` · `deleteAll(reciterId)` · `startBatch(...)` → `(DownloadStartOutcome, requiredBytes, availableBytes)` · `pause/resume/cancel` · `readState()` (une lecture ; le **polling 700 ms appartient à `DownloadQueueNotifier`**, DEF-15). Fichier local jouable : `LocalSurahAudio.pathOf` (INV-11 vérifié à la lecture) | FS (`SurahAudioFiles`) + `core/platform/quran_download_channel.dart` |
-| `HadithRepository` | `edition(lang, collection)` → `(HadithEdition, usedFallback)` · `refresh(...)` | jsDelivr + `hadith_cache` |
+| `HadithRepository` | `edition(lang, collection)` → `(HadithEdition, usedFallback)` · `refresh(...)` : le cache n'est remplacé qu'après décodage réussi (un refresh en échec garde l'édition en cache et à l'écran) | jsDelivr + `hadith_cache` |
 | `HadithUserDataRepository` | favoris (list/toggle/isFavorite) · progression (get/set par recueil) | `hadith_favorites`, `hadith_progress` |
 | `AppUpdateRepository` | `Future<AppRelease?> latestRelease()` | GitHub |
 

@@ -285,5 +285,12 @@
   "bismillahTranslation": "Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux.",
   "surahSearchHint": "Nom ou numéro de sourate",
   "playSurah": "Écouter {surah}",
-  "audioDownloadedHint": "Appui long pour supprimer"
+  "audioDownloadedHint": "Appui long pour supprimer",
+  "hadithEnglishBadge": "EN",
+  "hadithEnglishOnly": "Anglais uniquement",
+  "hadithNumber": "Hadith {number}",
+  "hadithPosition": "{current} / {total}",
+  "hadithCount": "{count, plural, =0{0 hadith} =1{1 hadith} other{{count} hadiths}}",
+  "hadithCollections": "Recueils",
+  "moreActions": "Plus d’actions"
 }

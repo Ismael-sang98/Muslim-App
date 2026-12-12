@@ -1671,6 +1671,48 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Silmek için basılı tutun'**
   String get audioDownloadedHint;
+
+  /// No description provided for @hadithEnglishBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'EN'**
+  String get hadithEnglishBadge;
+
+  /// No description provided for @hadithEnglishOnly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca İngilizce'**
+  String get hadithEnglishOnly;
+
+  /// No description provided for @hadithNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hadis {number}'**
+  String hadithNumber(int number);
+
+  /// No description provided for @hadithPosition.
+  ///
+  /// In tr, this message translates to:
+  /// **'{current} / {total}'**
+  String hadithPosition(int current, int total);
+
+  /// No description provided for @hadithCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} hadis'**
+  String hadithCount(int count);
+
+  /// No description provided for @hadithCollections.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koleksiyonlar'**
+  String get hadithCollections;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer işlemler'**
+  String get moreActions;
 }
 
 class _AppLocalizationsDelegate

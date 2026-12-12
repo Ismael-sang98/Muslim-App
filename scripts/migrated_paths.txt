@@ -36,3 +36,5 @@ lib/core/audio/quran_audio_player.dart
 lib/core/audio/quran_audio_handler.dart
 # Slice 9 — Quran downloads (whole quran feature now migrated)
 lib/features/quran/
+# Slice 10 — Hadiths
+lib/features/hadith/

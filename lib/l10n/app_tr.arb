@@ -586,5 +586,36 @@
       }
     }
   },
-  "audioDownloadedHint": "Silmek için basılı tutun"
+  "audioDownloadedHint": "Silmek için basılı tutun",
+  "hadithEnglishBadge": "EN",
+  "hadithEnglishOnly": "Yalnızca İngilizce",
+  "hadithNumber": "Hadis {number}",
+  "@hadithNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "hadithPosition": "{current} / {total}",
+  "@hadithPosition": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hadithCount": "{count} hadis",
+  "@hadithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hadithCollections": "Koleksiyonlar",
+  "moreActions": "Diğer işlemler"
 }

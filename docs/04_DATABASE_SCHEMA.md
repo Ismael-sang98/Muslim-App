@@ -123,12 +123,14 @@ Lecture : `readCachedMonth`, `readCachedMonthsFrom(districtId, monthKey)` (tous 
 | :--- | :--- | :--- |
 | `__schema__` | `"2"` | si ≠ `_hadithSchemaVersion` au démarrage ⇒ `clear()` de la box puis réécriture |
 | `{edition}` ex. `tur-bukhari` | `{metadata:{name}, sections:[{number, name, first, last}], hadiths:[{hadithnumber:int, text, grade?}]}` | pas de TTL ; écrasé par pull-to-refresh |
-**Règle** : passer à `LazyBox` ne change pas le format ⇒ pas de bump de schéma. Tout changement de forme JSON ⇒ **incrémenter `_hadithSchemaVersion`** (`"3"`…).
+**Règle** : passer à `LazyBox` ne change pas le format ⇒ pas de bump de schéma (fait en slice 10 : `HiveBoxOpener.lazyCache`, `HiveService.hadithCacheBox` est un `LazyBox<String>`, lu via `HadithCacheStore`). Tout changement de forme JSON ⇒ **incrémenter `_hadithSchemaVersion`** (`"3"`…).
 
 ### 3.6 `hadith_favorites` — `Box<String>`
 | Clé | Valeur |
 | :--- | :--- |
 | `{edition}#{number}` | `{edition, collectionName, number:int, text, grade?}` |
+
+**Règle** : une entrée illisible est **ignorée**, jamais supprimée (donnée utilisateur, DEF-18). Un favori garde son `edition` : il se rouvre et se bascule sous cette édition, quelle que soit la langue courante (DEF-05).
 
 ### 3.7 `hadith_progress` — `Box<String>`
 | Clé | Valeur |

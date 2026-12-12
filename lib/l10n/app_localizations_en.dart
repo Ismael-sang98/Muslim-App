@@ -897,4 +897,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get audioDownloadedHint => 'Long-press to delete';
+
+  @override
+  String get hadithEnglishBadge => 'EN';
+
+  @override
+  String get hadithEnglishOnly => 'English only';
+
+  @override
+  String hadithNumber(int number) {
+    return 'Hadith $number';
+  }
+
+  @override
+  String hadithPosition(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String hadithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hadiths',
+      one: '1 hadith',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hadithCollections => 'Collections';
+
+  @override
+  String get moreActions => 'More actions';
 }

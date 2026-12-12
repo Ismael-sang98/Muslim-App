@@ -11,8 +11,11 @@ import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/legacy_dark_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../calendar/calendar_screen.dart';
-import '../hadith/hadith_provider.dart';
-import '../hadith/hadith_screen.dart';
+import '../hadith/application/hadith_browse_notifiers.dart';
+import '../hadith/application/hadith_edition_notifier.dart';
+import '../hadith/domain/hadith_rules.dart';
+import '../hadith/presentation/hadith_navigation.dart';
+import '../hadith/presentation/screens/hadith_screen.dart';
 
 class HubScreen extends StatelessWidget {
   const HubScreen({super.key});
@@ -95,7 +98,7 @@ class _DailyHadithCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(hadithOfTheDayProvider);
+    final async = ref.watch(dailyHadithProvider);
 
     return async.when(
       loading: () => Shimmer.fromColors(
@@ -115,18 +118,13 @@ class _DailyHadithCard extends ConsumerWidget {
         return Material(
           color: Colors.transparent,
           child: InkWell(
-            onTap: () {
-              ref.read(selectedHadithCollectionProvider.notifier).state =
-                  'bukhari';
-              ref.read(hadithShowFavoritesProvider.notifier).state = false;
-              // Set the filter before pushing so the page opens on this hadith.
-              ref.read(hadithSearchProvider.notifier).state = daily.item.number
-                  .toString();
-              Navigator.push(
-                context,
-                MaterialPageRoute<void>(builder: (_) => const HadithScreen()),
-              );
-            },
+            // Opens the collection filtered on this hadith's number.
+            onTap: () => openHadithHome(
+              context,
+              ref,
+              initialCollection: defaultHadithCollection,
+              initialQuery: '${daily.hadith.number}',
+            ),
             borderRadius: BorderRadius.circular(22),
             child: GlassCard(
               radius: 22,
@@ -152,9 +150,8 @@ class _DailyHadithCard extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    daily.item.text,
+                    daily.hadith.text,
                     maxLines: 4,
-                    textAlign: TextAlign.justify,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.poppins(
                       fontSize: 13.5,
@@ -167,7 +164,7 @@ class _DailyHadithCard extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          '${daily.collectionName} · #${daily.item.number}',
+                          '${daily.collectionName} · #${daily.hadith.number}',
                           style: GoogleFonts.poppins(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
@@ -285,7 +282,8 @@ class _HubCard extends ConsumerWidget {
       child: InkWell(
         onTap: () {
           // Reset any lingering hadith search before opening a section.
-          ref.read(hadithSearchProvider.notifier).state = '';
+          ref.read(hadithQueryProvider.notifier).clear();
+          ref.read(hadithShowFavoritesProvider.notifier).show(false);
           Navigator.push(
             context,
             MaterialPageRoute<void>(builder: (_) => entry.destination),

@@ -894,4 +894,31 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get audioDownloadedHint => 'Silmek için basılı tutun';
+
+  @override
+  String get hadithEnglishBadge => 'EN';
+
+  @override
+  String get hadithEnglishOnly => 'Yalnızca İngilizce';
+
+  @override
+  String hadithNumber(int number) {
+    return 'Hadis $number';
+  }
+
+  @override
+  String hadithPosition(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String hadithCount(int count) {
+    return '$count hadis';
+  }
+
+  @override
+  String get hadithCollections => 'Koleksiyonlar';
+
+  @override
+  String get moreActions => 'Diğer işlemler';
 }

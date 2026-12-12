@@ -120,14 +120,14 @@
   - Correctifs natifs trouvés en recette : (1) une écriture de progression en vol du worker écrasait `paused`/`idle` par `running` (pause sans effet, statut `running` avec file vide) ⇒ verrou + garde dans `updateRunningState`, et côté Dart une file vide hors `complete` se lit `idle` (DEF-15) ; (2) la perte du Wi-Fi donnait `error` (IOException avant l'arrêt par contrainte) ⇒ `waiting_wifi` + `Result.retry()` si « Wi-Fi uniquement » et plus de réseau non facturé (docs/03 §2.6).
 
 ## Slice 10 — Hadiths
-- [ ] [V] Domain : `HadithEdition`, `Hadith`, `HadithSection`, `HadithFavorite` ; rejet des `hadithnumber` non entiers (`HADITH_PARSE_ERROR` partiel : entrée ignorée et journalisée).
-- [ ] [DB] `hadith_cache` ouvert en `LazyBox<String>` (DEF-16) ; `HadithRepository` (édition + repli anglais), `HadithUserDataRepository`.
-- [ ] [S] `dailyHadith(items, date)` pur (§5.9) ; recherche pure (texte / numéro).
-- [ ] [W] `HadithEditionNotifier` (`AsyncNotifier.family(lang, collection)`), sélection/recherche/police en `Notifier`.
-- [ ] [UI] Découpage `hadith_screen.dart` (1182 l.) et `hadith_detail_screen.dart` (565 l.) : `collection_chips`, `hadith_search_bar`, `resume_hadith_banner`, `hadith_list`, `hadith_card`, `hadith_actions_sheet`, `hadith_page`, `hadith_detail_actions` ; chaque page de `PageView` porte sa propre édition (DEF-05).
-- [ ] [UI] Raffinement ADR 0004 : textes de hadith alignés à gauche (liste, détail, Hub) ; `AppTopBar.page` sur la liste et le détail.
-- [ ] [T] `DEF-05: favorite toggle uses the page's own edition`, `DEF-16` (box lazy : aucune édition chargée au démarrage), `dailyHadith` (dayOfYear 344 au 2026-12-11), repli anglais (tr/qudsi), recherche.
-- [ ] [✓] `verify` vert ; recette : mémoire au démarrage avec 3 éditions en cache, favoris mixtes.
+- [x] [V] Domain : `HadithEdition`, `Hadith`, `HadithSection`, `HadithFavorite` ; rejet des `hadithnumber` non entiers (`HADITH_PARSE_ERROR` partiel : entrée ignorée et journalisée).
+- [x] [DB] `hadith_cache` ouvert en `LazyBox<String>` (DEF-16) ; `HadithRepository` (édition + repli anglais), `HadithUserDataRepository`.
+- [x] [S] `dailyHadith(items, date)` pur (§5.9) ; recherche pure (texte / numéro).
+- [x] [W] `HadithEditionNotifier` (`AsyncNotifier.family(lang, collection)`), sélection/recherche/police en `Notifier`.
+- [x] [UI] Découpage `hadith_screen.dart` (1182 l.) et `hadith_detail_screen.dart` (565 l.) : `collection_chips`, `hadith_search_bar`, `resume_hadith_banner`, `hadith_list`, `hadith_card`, `hadith_actions_sheet`, `hadith_page`, `hadith_detail_actions` ; chaque page de `PageView` porte sa propre édition (DEF-05).
+- [x] [UI] Raffinement ADR 0004 : textes de hadith alignés à gauche (liste, détail, Hub) ; `AppTopBar.page` sur la liste et le détail.
+- [x] [T] `DEF-05: favorite toggle uses the page's own edition`, `DEF-16` (box lazy : aucune édition chargée au démarrage), `dailyHadith` (dayOfYear 344 au 2026-12-11), repli anglais (tr/qudsi), recherche.
+- [x] [✓] `verify` vert ; recette : mémoire au démarrage avec 3 éditions en cache, favoris mixtes. _Fait sur Pixel 10 Pro (build debug, cache hadith 22 Mo, 5 éditions) : PSS au démarrage à froid ≈ 579 Mo contre ≈ 612 Mo avant (moyenne de 3 mesures, −33 Mo) ; favoris `eng-qudsi#1` + `fra-bukhari#1` : retirer la page 2 du lecteur n'a retiré que l'entrée française (DEF-05)._
 
 ## Slice 11 — Qibla, Hub & Calendrier
 - [ ] [S] `features/qibla/domain` : `qiblaBearing`, `qiblaRelativeAngle`, `isAligned` (§5.2), `QiblaStatus` sealed.

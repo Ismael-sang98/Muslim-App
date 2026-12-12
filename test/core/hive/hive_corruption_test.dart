@@ -118,7 +118,7 @@ void main() {
         await _withHiveZoneErrors(HiveService.openBoxes);
 
         expect(HiveService.quranCacheBox.get('keep'), isNull);
-        expect(HiveService.hadithCacheBox.get('keep'), isNull);
+        expect(await HiveService.hadithCacheBox.get('keep'), isNull);
         expect(HiveService.hadithProgressBox.get('bukhari'), '42');
       },
     );

@@ -909,4 +909,38 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get audioDownloadedHint => 'Appui long pour supprimer';
+
+  @override
+  String get hadithEnglishBadge => 'EN';
+
+  @override
+  String get hadithEnglishOnly => 'Anglais uniquement';
+
+  @override
+  String hadithNumber(int number) {
+    return 'Hadith $number';
+  }
+
+  @override
+  String hadithPosition(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String hadithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hadiths',
+      one: '1 hadith',
+      zero: '0 hadith',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hadithCollections => 'Recueils';
+
+  @override
+  String get moreActions => 'Plus d’actions';
 }

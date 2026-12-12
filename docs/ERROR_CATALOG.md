@@ -40,7 +40,7 @@ final class DomainException extends AppException { … }     // règles métier 
 | `QURAN_KEY_MISSING` | — (nouveau) | DEGRADED | `errorQuranUnavailable` → « Le contenu du Coran en ligne est indisponible dans cette version. » | `AppEnv.hasQuranApiKey == false`. Contenu en cache utilisable ; pas d'appel réseau. |
 | `QURAN_KEY_REJECTED` | `ServerException(401/403)` | DEGRADED | `errorQuranUnavailable` | HTTP 401/403 quran.com. Journaliser ; contenu en cache. |
 | `QURAN_PAYLOAD_INVALID` | `CacheException` | DEGRADED/BLOCKING | `loadingError` → « Erreur de chargement » | Chapitres ou versets ne passant pas PRD §5.10. Cache invalide supprimé puis refetch. |
-| `HADITH_PARSE_ERROR` | `CacheException` | BLOCKING | `loadingError` | JSON d'édition illisible ou `hadithnumber` non entier. Bouton Réessayer. |
+| `HADITH_PARSE_ERROR` | `CacheException` | BLOCKING | `loadingError` | JSON d'édition illisible (bloquant, bouton Réessayer). Un `hadithnumber` non entier n'est que **partiel** : l'entrée est ignorée et journalisée, le reste de l'édition s'affiche. |
 | `UPDATE_CHECK_FAILED` | — | SILENT | — | Toute erreur GitHub. Aucune UI. |
 
 ### 2.2 Stockage (`StorageException`)
