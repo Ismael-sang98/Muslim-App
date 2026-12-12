@@ -32,12 +32,43 @@ class _NextPrayerHeroState extends ConsumerState<NextPrayerHero> {
 
   Timer? _timer;
   Duration _remaining = Duration.zero;
+  bool _tabVisible = true;
+  bool _appVisible = true;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onShow: () => _setAppVisible(true),
+      onHide: () => _setAppVisible(false),
+    );
     _update();
-    _timer = Timer.periodic(_tick, (_) => _update());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Hidden shell tabs run with tickers disabled (FadeIndexedStack).
+    _tabVisible = TickerMode.valuesOf(context).enabled;
+    _syncTimer();
+  }
+
+  void _setAppVisible(bool visible) {
+    _appVisible = visible;
+    _syncTimer();
+  }
+
+  /// PERF-04: the per-second countdown only ticks while it can be seen.
+  void _syncTimer() {
+    final wanted = _tabVisible && _appVisible;
+    if (wanted && _timer == null) {
+      _update();
+      _timer = Timer.periodic(_tick, (_) => _update());
+    } else if (!wanted && _timer != null) {
+      _timer!.cancel();
+      _timer = null;
+    }
   }
 
   @override
@@ -60,6 +91,7 @@ class _NextPrayerHeroState extends ConsumerState<NextPrayerHero> {
   @override
   void dispose() {
     _timer?.cancel();
+    _lifecycle.dispose();
     super.dispose();
   }
 

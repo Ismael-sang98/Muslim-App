@@ -1,3 +1,4 @@
+import '../../../core/api/quran_audio_url.dart';
 import '../domain/audio_catalog.dart';
 
 /// quran.com audio payloads (docs/02 §3.3 Q4–Q7) to domain values; entries
@@ -27,9 +28,10 @@ abstract final class QuranAudioCodec {
     final files = <ChapterAudioFile>[];
     for (final json in raw) {
       final chapterId = _id(json['chapter_id']);
-      final url = json['audio_url'];
+      // Absolute in practice; normalised to https like verse audio (SEC-11).
+      final url = verseAudioUrl(json['audio_url']);
       if (chapterId == null || chapterId > 114) continue;
-      if (url is! String || url.isEmpty) continue;
+      if (url == null) continue;
       final size = json['file_size'];
       final format = json['format'];
       files.add(

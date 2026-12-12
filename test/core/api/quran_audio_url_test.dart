@@ -9,6 +9,17 @@ void main() {
     );
   });
 
+  test('SEC-11: cleartext URLs are upgraded to https', () {
+    expect(
+      verseAudioUrl('http://mirrors.quranicaudio.com/a.mp3'),
+      'https://mirrors.quranicaudio.com/a.mp3',
+    );
+    expect(
+      verseAudioUrl('HTTP://mirrors.quranicaudio.com/a.mp3'),
+      'https://mirrors.quranicaudio.com/a.mp3',
+    );
+  });
+
   test('protocol-relative URLs get https', () {
     expect(
       verseAudioUrl('//mirrors.quranicaudio.com/everyayah/a.mp3'),

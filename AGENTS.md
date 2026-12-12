@@ -89,10 +89,10 @@ Les fichiers générés (`*.g.dart`, `lib/l10n/app_localizations*.dart`) **sont 
 ### Secret quran.com
 - `env/prod.json` (gitignoré) copié depuis `env/example.json`, lu via `AppEnv` (`String.fromEnvironment('QURAN_API_KEY')`). Clé vide ⇒ Coran en ligne désactivé proprement (`QURAN_KEY_MISSING`).
 
-### Architecture actuelle → cible
-- Actuel : `core/` + `features/<name>/` plats ; Riverpod (StateNotifier/StateProvider), Hive, Dio ; pas de routeur (`MaterialApp(home:)` + barre de navigation custom + `Navigator.push`).
-- Cible : `app/` + `core/` + `features/<x>/{data,domain,application,presentation}` (ADR 0001 §4).
-- Onglets (`activeTabProvider`, `IndexedStack`) : **0 Accueil · 1 Coran · 2 Découvrir (Hub) · 3 Réglages**. Calendrier et Hadiths sont ouverts depuis le Hub par `Navigator.push`.
+### Architecture
+- `app/` + `core/` + `features/<x>/{data,domain,application,presentation}` (ADR 0001 §4), en place sur tout `lib/` depuis la slice finale ; Riverpod 2 (`Notifier`/`AsyncNotifier`/`Provider`, aucun `StateNotifier`/`StateProvider`), Hive, Dio ; pas de routeur (`MaterialApp(home:)` + barre de navigation custom + `Navigator.push`).
+- `check_file_size.sh`, `check_layers.sh`, `check_hardcoded_strings.sh` s'appliquent à tout `lib/` hors fichiers générés (`scripts/_checked_files.sh`) ; `analysis_options.yaml` active `strict-casts`.
+- Onglets (`activeTabProvider`, `FadeIndexedStack` : onglets cachés montés, tickers suspendus) : **0 Accueil · 1 Coran · 2 Découvrir (Hub) · 3 Réglages**. Calendrier et Hadiths sont ouverts depuis le Hub par `Navigator.push`.
 
 ### Persistance (Hive)
 - Adapters : `SettingsModel`=0, `HorairesJourModel`=1, `PrayerCacheModel`=2 (box `settings` clé `0`, `prayer_cache` clé `{villeId}_{YYYY-MM}`).

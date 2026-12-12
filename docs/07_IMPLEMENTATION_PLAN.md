@@ -146,13 +146,14 @@
 - [x] [✓] `verify` vert ; recette Pixel en clair et en sombre.
 
 ## Slice finale — Durcissement production & audit `PROD_CONFIG`
-- [ ] [W] Activer `strict-casts: true` ; corriger toutes les violations.
-- [ ] [W] Étendre `check_file_size.sh`, `check_layers.sh`, `check_hardcoded_strings.sh` à **tout** `lib/` (suppression de `migrated_paths.txt`).
-- [ ] [W] Vérifier qu'aucun `StateNotifier`/`StateProvider` ne subsiste.
-- [ ] [T] Couverture : rapport ≥ 90 % `domain/`, ≥ 80 % `data/` + `application/` ; `hive_compat_test.dart` (données v2.7.2).
-- [ ] [W] Passer chaque ligne de `PROD_CONFIG.md` à ✅ (ou justification) ; mettre à jour `CLAUDE.md`, `AGENTS.md`, `README.md` (build avec `--dart-define-from-file`).
+- [x] [W] Activer `strict-casts: true` ; corriger toutes les violations.
+- [x] [W] Étendre `check_file_size.sh`, `check_layers.sh`, `check_hardcoded_strings.sh` à **tout** `lib/` (suppression de `migrated_paths.txt`).
+- [x] [W] Vérifier qu'aucun `StateNotifier`/`StateProvider` ne subsiste.
+- [x] [T] Couverture : rapport ≥ 90 % `domain/`, ≥ 80 % `data/` + `application/` ; `hive_compat_test.dart` (données v2.7.2). *Mesure 2026-12-12 : domain 100 %, application 81,8 %, data 84,9 %.*
+- [x] [W] Passer chaque ligne de `PROD_CONFIG.md` à ✅ (ou justification) ; mettre à jour `CLAUDE.md`, `AGENTS.md`, `README.md` (build avec `--dart-define-from-file`). *Audit 2026-12-12 : correctifs STO-04 (`.part` orphelins), SEC-11 (URL audio en https), PERF-04 (compte à rebours suspendu hors écran) ; lignes ⏳ = étapes release (APK signé, recette, publication).*
+- [ ] [UI] Retrait de `LegacyScaffold`/`LegacyDarkTheme`/`UserThemeScope` (ADR 0003 §5) : onboarding et dialogues au thème de l'utilisateur, après aperçu validé.
 - [ ] [UI] Recette complète `08` §6 sur appareil physique (mise à jour par-dessus 2.7.2).
-- [ ] [W] Bump de version (`2.8.0+2`), APK release signé, publication GitHub Release (asset `.apk` pour `AppUpdateRepository`).
+- [ ] [W] Bump de version (`2.8.0+2`) *(fait)*, APK release signé, publication GitHub Release (asset `.apk` pour `AppUpdateRepository`).
 - [ ] [✓] `verify` vert ; 0 fichier > 300 lignes ; 0 issue d'analyse ; release publiée.
 
 ---

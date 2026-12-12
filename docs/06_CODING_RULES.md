@@ -121,7 +121,7 @@ flutter analyze --fatal-infos --fatal-warnings
 ./scripts/check_hardcoded_strings.sh
 flutter test --test-randomize-ordering-seed random
 ```
-`check_file_size.sh`, `check_layers.sh` et `check_hardcoded_strings.sh` ne s'appliquent qu'aux fichiers listés comme migrés dans `scripts/migrated_paths.txt` jusqu'à la slice finale, où ils s'appliquent à tout `lib/`.
+`check_file_size.sh`, `check_layers.sh` et `check_hardcoded_strings.sh` s'appliquent à tout `lib/` sauf les fichiers générés (`*.g.dart`, `app_localizations*.dart`) ; la liste vient de `scripts/_checked_files.sh` (l'ancienne liste `migrated_paths.txt` a été supprimée à la slice finale).
 
 ---
 

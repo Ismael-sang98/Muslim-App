@@ -72,6 +72,9 @@ object QuranDownloadManager {
         }
         if (queue.length() == 0) return mapOf("status" to "empty")
 
+        // STO-04: a new session replaces the old one, so any `.part` left by a
+        // killed or cancelled worker is an orphan.
+        sweepPartialFiles(context)
         val availableBytes = context.filesDir.usableSpace
         if (requiredBytes + storageReserveBytes > availableBytes) {
             return mapOf(
@@ -118,6 +121,14 @@ object QuranDownloadManager {
 
     /** Serialises user actions (pause/cancel) with the worker's progress writes. */
     private val stateLock = Any()
+
+    private fun sweepPartialFiles(context: Context) {
+        File(context.filesDir, "quran_audio")
+            .walkTopDown()
+            .maxDepth(2)
+            .filter { it.isFile && it.name.endsWith(".mp3.part") }
+            .forEach { it.delete() }
+    }
 
     fun pause(context: Context) {
         val prefs = preferences(context)

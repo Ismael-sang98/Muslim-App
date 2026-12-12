@@ -34,3 +34,8 @@ Activer un fond clair partout dès la slice 2 rendrait illisible le texte blanc 
 - DEF-23 n'est entièrement corrigé qu'à la fin de la slice 11 ; chaque slice de migration en corrige la part de son écran.
 - `LegacyScaffold`, `LegacyDarkTheme` et `UserThemeScope` sont supprimés à la slice finale, quand plus aucun écran ne les utilise ; `MaterialApp` applique alors directement le thème choisi.
 - Effet constaté, antérieur à cette décision : en mode clair, les icônes de la barre d'état sont sombres sur le fond vert des écrans non migrés. Il disparaît écran par écran avec la migration.
+
+## 5. Suivi (slice finale, 2026-12-12)
+
+- `scripts/migrated_paths.txt` est supprimé : les contrôles s'appliquent à tout `lib/` (`scripts/_checked_files.sh`, `06` §5).
+- Reste à retirer : l'onboarding utilise encore `LegacyScaffold`, et `LegacyDarkTheme` autour du navigateur rend encore en sombre les `AlertDialog` (suppression, confirmation de téléchargement, mise à jour) en mode clair. Leur passage au thème de l'utilisateur change le rendu clair : il est soumis à un aperçu validé avant d'être appliqué.

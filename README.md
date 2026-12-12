@@ -120,23 +120,29 @@ flutter run --dart-define-from-file=env/prod.json
 
 ```
 lib/
+├── app/                  # Başlatma, hata yakalayıcılar, sekme kabuğu (MainShell)
 ├── core/
 │   ├── api/              # HTTP servisi (Dio) — Diyanet + Kuran + Hadis API
-│   ├── audio/            # Arka plan oynatma, indirme ve sesli dinleme konumu
-│   ├── config/           # API anahtarları (gitignore'da)
+│   ├── audio/            # Arka plan oynatma ve sesli dinleme konumu
+│   ├── config/           # AppEnv (--dart-define-from-file), sürüm kimlikleri
 │   ├── hive/             # Veri modelleri ve yerel depolama (Hive)
-│   ├── notifications/    # Bildirim servisi (çok dilli)
-│   ├── theme/            # Temalar + merkezi animasyon sistemi (AppTheme/AppMotion)
+│   ├── location/         # Konum izni ve GPS
+│   ├── log/              # AppLog (release'de sessiz)
+│   ├── notifications/    # Bildirim planlayıcı (çok dilli)
+│   ├── platform/         # MethodChannel köprüleri (yalnızca burada)
+│   ├── theme/            # Tasarım tokenları, temalar, AppMotion
+│   ├── time/             # Saat sağlayıcısı (test edilebilir zaman)
 │   ├── utils/            # Hicri dönüştürücü, yerelleştirilmiş adlar
 │   └── widgets/          # Paylaşılan widget'lar
-├── features/
-│   ├── home/             # Ana ekran — sonraki namaz, geri sayım, günün ayeti
+├── features/             # Her özellik: data / domain / application / presentation
+│   ├── prayer_times/     # Ana ekran — sonraki namaz, geri sayım, günün ayeti
 │   ├── hub/              # Keşfet merkezi — Takvim + Hadis
-│   ├── quran/            # Kuran-ı Kerim — sureler, ayetler, arama, favoriler, ses
+│   ├── quran/            # Kuran-ı Kerim — sureler, ayetler, arama, favoriler, ses, indirmeler
 │   ├── hadith/           # Hadis — koleksiyonlar, bölümler, arama, favoriler, detay
 │   ├── qibla/            # Kıble pusulası — GPS + manyetometre + titreşim
-│   ├── calendar/         # Aylık takvim (Hicri + Miladi)
+│   ├── calendar/         # Aylık takvim (Miladi + Hicri gün)
 │   ├── settings/         # Ayarlar — dil, şehir, tema, bildirimler
+│   ├── app_update/       # GitHub Releases üzerinden güncelleme
 │   └── onboarding/       # İlk başlatma — şehir seçimi + izinler
 ├── l10n/                 # Yerelleştirme (TR/EN/FR .arb)
 └── main.dart
@@ -272,23 +278,29 @@ flutter run --dart-define-from-file=env/prod.json
 
 ```
 lib/
+├── app/                  # Bootstrap, error handlers, tab shell (MainShell)
 ├── core/
 │   ├── api/              # HTTP service (Dio) — Diyanet + Quran + Hadith API
-│   ├── audio/            # Background playback, downloads and listening resume
-│   ├── config/           # API keys (gitignored)
+│   ├── audio/            # Background playback and listening resume
+│   ├── config/           # AppEnv (--dart-define-from-file), edition ids
 │   ├── hive/             # Data models and local storage (Hive)
-│   ├── notifications/    # Notification service (localized)
-│   ├── theme/            # Themes + centralized motion system (AppTheme/AppMotion)
+│   ├── location/         # Location permission and GPS
+│   ├── log/              # AppLog (silent in release)
+│   ├── notifications/    # Notification scheduler (localized)
+│   ├── platform/         # MethodChannel bridges (only here)
+│   ├── theme/            # Design tokens, themes, AppMotion
+│   ├── time/             # Clock provider (testable time)
 │   ├── utils/            # Hijri converter, localized names
 │   └── widgets/          # Shared widgets
-├── features/
-│   ├── home/             # Main screen — next prayer, countdown, verse of the day
+├── features/             # Each feature: data / domain / application / presentation
+│   ├── prayer_times/     # Main screen — next prayer, countdown, verse of the day
 │   ├── hub/              # Explore hub — Calendar + Hadith
-│   ├── quran/            # Holy Quran — surahs, verses, search, favorites, audio
+│   ├── quran/            # Holy Quran — surahs, verses, search, favorites, audio, downloads
 │   ├── hadith/           # Hadith — collections, chapters, search, favorites, detail
 │   ├── qibla/            # Qibla compass — GPS + magnetometer + haptics
-│   ├── calendar/         # Monthly calendar (Hijri + Gregorian)
+│   ├── calendar/         # Monthly calendar (Gregorian + Hijri day)
 │   ├── settings/         # Settings — language, city, theme, notifications
+│   ├── app_update/       # Updates through GitHub Releases
 │   └── onboarding/       # First launch — city selection + permissions
 ├── l10n/                 # Localizations (TR/EN/FR .arb)
 └── main.dart
@@ -472,23 +484,29 @@ flutter run --dart-define-from-file=env/prod.json
 
 ```
 lib/
+├── app/                  # Démarrage, gestionnaires d'erreurs, coquille à onglets (MainShell)
 ├── core/
 │   ├── api/              # Service HTTP (Dio) — API Diyanet + Coran + Hadith
-│   ├── audio/            # Lecture en arrière-plan, téléchargements et reprise audio
-│   ├── config/           # Clés API (gitignored)
+│   ├── audio/            # Lecture en arrière-plan et reprise audio
+│   ├── config/           # AppEnv (--dart-define-from-file), identifiants d'éditions
 │   ├── hive/             # Modèles de données et persistance locale (Hive)
-│   ├── notifications/    # Service de notifications (localisé)
-│   ├── theme/            # Thèmes + animations centralisées (AppTheme/AppMotion)
+│   ├── location/         # Permission de localisation et GPS
+│   ├── log/              # AppLog (muet en release)
+│   ├── notifications/    # Planificateur de notifications (localisé)
+│   ├── platform/         # Ponts MethodChannel (uniquement ici)
+│   ├── theme/            # Tokens de design, thèmes, AppMotion
+│   ├── time/             # Fournisseur d'horloge (temps testable)
 │   ├── utils/            # Convertisseur hijri, noms localisés
 │   └── widgets/          # Widgets partagés
-├── features/
-│   ├── home/             # Écran principal — prochaine prière, countdown, verset du jour
+├── features/             # Chaque feature : data / domain / application / presentation
+│   ├── prayer_times/     # Écran principal — prochaine prière, compte à rebours, verset du jour
 │   ├── hub/              # Hub Découvrir — Calendrier + Hadith
-│   ├── quran/            # Coran — sourates, versets, recherche, favoris, audio
+│   ├── quran/            # Coran — sourates, versets, recherche, favoris, audio, téléchargements
 │   ├── hadith/           # Hadith — recueils, chapitres, recherche, favoris, détail
 │   ├── qibla/            # Boussole Qibla — GPS + magnétomètre + haptique
-│   ├── calendar/         # Calendrier mensuel (Hijri + Grégorien)
+│   ├── calendar/         # Calendrier mensuel (grégorien + jour hégirien)
 │   ├── settings/         # Paramètres — langue, ville, thème, notifications
+│   ├── app_update/       # Mise à jour via GitHub Releases
 │   └── onboarding/       # Premier lancement — sélection ville + permissions
 ├── l10n/                 # Localisation (TR/EN/FR .arb)
 └── main.dart
