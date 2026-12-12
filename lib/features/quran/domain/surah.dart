@@ -44,6 +44,11 @@ class Surah {
   String meaningIn(String lang) =>
       meaningLanguage == lang ? translatedName : '';
 
+  /// Whether the reader shows a Bismillah above verse 1: never for
+  /// At-Tawbah (9, PRD M9.4), nor for Al-Fatihah (1) whose verse 1 *is*
+  /// the Bismillah.
+  bool get hasBismillahHeader => id != 1 && id != 9;
+
   /// `verseNumber` clamped to this surah's range.
   int clampVerse(int verseNumber) => verseNumber.clamp(1, versesCount);
 

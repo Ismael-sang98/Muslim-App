@@ -71,7 +71,7 @@ class SurahHeader extends StatelessWidget {
             facts,
             style: AppTypography.caption.copyWith(color: palette.textMuted),
           ),
-          if (surah.id != 9) ...[
+          if (surah.hasBismillahHeader) ...[
             const SizedBox(height: AppSpacing.space24),
             _Bismillah(fontSize: fontSize),
           ],
@@ -87,7 +87,7 @@ class _Bismillah extends StatelessWidget {
   final double fontSize;
 
   static const double _ruleAlpha = 0.4;
-  static const int _textFlex = 8;
+  static const double _textShare = 0.8;
 
   @override
   Widget build(BuildContext context) {
@@ -97,25 +97,33 @@ class _Bismillah extends StatelessWidget {
         color: palette.accentPositive.withValues(alpha: _ruleAlpha),
       ),
     );
-    return Row(
-      children: [
-        rule,
-        Flexible(
-          flex: _textFlex,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space12),
-            child: Text(
-              SurahHeader.bismillah,
-              textDirection: TextDirection.rtl,
-              textAlign: TextAlign.center,
-              style: AppTypography.arabicVerse(
-                size: fontSize,
-              ).copyWith(color: palette.accentPositive),
+    // The text keeps its natural width (wrapping past [_textShare] of the
+    // row) and both rules share what is left, so it sits dead centre.
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          rule,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: constraints.maxWidth * _textShare,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.space12,
+              ),
+              child: Text(
+                SurahHeader.bismillah,
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.center,
+                style: AppTypography.arabicVerse(
+                  size: fontSize,
+                ).copyWith(color: palette.accentPositive),
+              ),
             ),
           ),
-        ),
-        rule,
-      ],
+          rule,
+        ],
+      ),
     );
   }
 }

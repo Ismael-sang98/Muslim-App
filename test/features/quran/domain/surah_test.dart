@@ -31,6 +31,15 @@ void main() {
     expect(juzStartSurah.every((id) => id >= 1 && id <= 114), isTrue);
   });
 
+  test('Bismillah header except Al-Fatihah and At-Tawbah', () {
+    Surah of(int id) =>
+        Surah(id: id, nameSimple: '', nameArabic: '', versesCount: 3);
+    expect(of(1).hasBismillahHeader, isFalse);
+    expect(of(9).hasBismillahHeader, isFalse);
+    expect(of(2).hasBismillahHeader, isTrue);
+    expect(of(114).hasBismillahHeader, isTrue);
+  });
+
   test('meaning shown only in its own language', () {
     expect(baqarah.meaningIn('en'), 'İnek');
     expect(baqarah.meaningIn('tr'), isEmpty);

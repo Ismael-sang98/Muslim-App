@@ -49,7 +49,8 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
   List<Verse>? _orderSource;
   List<String> _order = const [];
 
-  static const double _audioBarClearance = AppSpacing.space96 * 2;
+  static const double _audioBarClearance =
+      AppSpacing.space96 + AppSpacing.space40;
 
   Surah get _surah => widget.surah;
 
@@ -185,15 +186,32 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                 child: Stack(
                   children: [
                     Positioned.fill(child: _content(audioActive)),
-                    if (audioActive)
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: VerseAudioBar(
-                          onOpenVerse: () => unawaited(_openAudioVerse()),
-                        ),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: AnimatedSwitcher(
+                        duration: AppMotion.of(context, AppMotion.standard),
+                        switchInCurve: AppMotion.curve,
+                        switchOutCurve: AppMotion.exitCurve,
+                        transitionBuilder: (child, animation) =>
+                            SlideTransition(
+                              position: Tween<Offset>(
+                                begin: const Offset(0, 1),
+                                end: Offset.zero,
+                              ).animate(animation),
+                              child: FadeTransition(
+                                opacity: animation,
+                                child: child,
+                              ),
+                            ),
+                        child: audioActive
+                            ? VerseAudioBar(
+                                onOpenVerse: () => unawaited(_openAudioVerse()),
+                              )
+                            : const SizedBox.shrink(),
                       ),
+                    ),
                   ],
                 ),
               ),

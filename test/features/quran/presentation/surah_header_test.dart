@@ -40,4 +40,28 @@ void main() {
     );
     expect(find.text(SurahHeader.bismillah), findsNothing);
   });
+
+  testWidgets('no repeated Bismillah above Al-Fatihah, whose verse 1 it is', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      SurahHeader(surah: surah(1), fontSize: 24),
+      locale: const Locale('fr'),
+      theme: AppTheme.lightTheme,
+    );
+    expect(find.text(SurahHeader.bismillah), findsNothing);
+  });
+
+  testWidgets('the Bismillah sits centred between its rules', (tester) async {
+    await pumpApp(
+      tester,
+      SurahHeader(surah: surah(2), fontSize: 24),
+      locale: const Locale('fr'),
+      theme: AppTheme.lightTheme,
+    );
+    final text = tester.getCenter(find.text(SurahHeader.bismillah)).dx;
+    final header = tester.getCenter(find.byType(SurahHeader)).dx;
+    expect(text, moreOrLessEquals(header, epsilon: 0.5));
+  });
 }

@@ -59,3 +59,10 @@ const int quranSearchMinLength = 2;
 /// Whether [query] switches the Quran screen to search mode.
 bool isQuranSearchActive(String query) =>
     query.trim().length >= quranSearchMinLength;
+
+/// `m:ss` of a recitation position; a negative duration reads `0:00`.
+String formatPlaybackTime(Duration duration) {
+  final seconds = duration.isNegative ? 0 : duration.inSeconds;
+  final rest = (seconds % 60).toString().padLeft(2, '0');
+  return '${seconds ~/ 60}:$rest';
+}

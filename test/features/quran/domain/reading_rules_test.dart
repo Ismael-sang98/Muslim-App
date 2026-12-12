@@ -54,4 +54,11 @@ void main() {
     expect(isQuranSearchActive(' a '), isFalse);
     expect(isQuranSearchActive('al'), isTrue);
   });
+
+  test('formatPlaybackTime reads m:ss', () {
+    expect(formatPlaybackTime(Duration.zero), '0:00');
+    expect(formatPlaybackTime(const Duration(seconds: 9)), '0:09');
+    expect(formatPlaybackTime(const Duration(minutes: 2, seconds: 31)), '2:31');
+    expect(formatPlaybackTime(const Duration(seconds: -3)), '0:00');
+  });
 }

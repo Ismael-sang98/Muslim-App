@@ -157,7 +157,7 @@ L'application n'a **aucune authentification** ; il existe un seul rôle applicat
 1. Liste des 114 sourates (cache d'abord ; rafraîchissement silencieux si âge ≥ 30 jours ; validation stricte §5.10).
 2. Onglet Cüz : grille de 30 cüz ; tap ⇒ sourate de début du cüz.
 3. Recherche : active à ≥ 2 caractères ; filtrage local des noms de sourates ; requête API `/search` débouncée 350 ms (20 résultats) ; repli hors ligne sur les sourates en cache ; une saisie `S:V` affiche une carte « aller au verset » (numéro borné).
-4. Écran sourate : Bismillah sauf sourate 9 ; arabe (ScheherazadeNew) + traduction de la langue de l'app ; taille arabe 16–40 (pas 2, défaut 24) persistée ; taille traduction `round(fontSize × 15/24)` bornée [10, 22].
+4. Écran sourate : Bismillah en en-tête sauf sourate 9 et sourate 1 (dont le verset 1 *est* la Bismillah — pas de doublon) ; arabe (ScheherazadeNew) + traduction de la langue de l'app ; taille arabe 16–40 (pas 2, défaut 24) persistée ; taille traduction `round(fontSize × 15/24)` bornée [10, 22].
 5. Dernière lecture : sauvegardée à l'ouverture, au scroll (debounce 400 ms) et à la fermeture ; carte « Reprendre » sur l'écran Coran.
 6. Appui long sur un verset : favori, copier l'arabe, copier la traduction.
 7. Favoris : liste, ouverture au verset, suppression.
