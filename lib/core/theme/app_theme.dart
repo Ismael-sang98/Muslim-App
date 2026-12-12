@@ -51,6 +51,9 @@ abstract final class AppTheme {
       outline: p.glassBorder,
       outlineVariant: p.divider,
       surfaceContainerHighest: p.backgroundGradientTop,
+      inverseSurface: p.navBarBg,
+      onInverseSurface: AppColors.white,
+      inversePrimary: AppColors.brandGreenLight,
     );
     final fieldRadius = BorderRadius.circular(AppRadius.md);
     final controlShape = RoundedRectangleBorder(borderRadius: fieldRadius);
@@ -98,6 +101,21 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppRadius.xxl),
           ),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: p.navBarBg,
+        contentTextStyle: AppTypography.body.copyWith(color: AppColors.white),
+        actionTextColor: AppColors.brandGreenLight,
+        behavior: SnackBarBehavior.floating,
+        insetPadding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenMargin,
+          AppSpacing.space8,
+          AppSpacing.screenMargin,
+          AppSpacing.space16,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(

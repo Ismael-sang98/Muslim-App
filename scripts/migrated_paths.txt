@@ -24,3 +24,9 @@ lib/core/utils/turkish_text.dart
 # Slice 6 — settings, about, app update
 lib/features/settings/
 lib/features/app_update/
+# Slice 7 — Quran reading (audio files at the feature root follow in slice 8)
+lib/features/quran/domain/
+lib/features/quran/data/
+lib/features/quran/application/
+lib/features/quran/presentation/
+lib/core/utils/quran_cache_utils.dart

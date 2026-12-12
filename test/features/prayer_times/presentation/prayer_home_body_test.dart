@@ -12,7 +12,9 @@ import 'package:namaz_vakti/features/prayer_times/domain/data_freshness.dart';
 import 'package:namaz_vakti/features/prayer_times/domain/monthly_prayer_schedule.dart';
 import 'package:namaz_vakti/features/prayer_times/domain/prayer_data_state.dart';
 import 'package:namaz_vakti/features/prayer_times/presentation/widgets/prayer_home_body.dart';
-import 'package:namaz_vakti/features/quran/quran_provider.dart';
+import 'package:namaz_vakti/features/quran/application/daily_verse_provider.dart';
+import 'package:namaz_vakti/features/quran/application/quran_providers.dart';
+import 'package:namaz_vakti/features/quran/domain/verse.dart';
 
 import '../../../helpers/builders.dart';
 import '../../../helpers/fake_clock.dart';
@@ -63,10 +65,11 @@ void main() {
         exactAlarmGrantedProvider.overrideWith((_) async => exactAlarms),
         selectedQuranLanguageProvider.overrideWithValue('en'),
         dailyVerseProvider.overrideWith(
-          (_) async => <String, dynamic>{
-            'text_uthmani': 'بِسْمِ ٱللَّهِ',
-            'verse_key': '1:1',
-          },
+          (_) async => const Verse(
+            verseKey: '1:1',
+            verseNumber: 1,
+            arabic: 'بِسْمِ ٱللَّهِ',
+          ),
         ),
       ],
     );

@@ -1,9 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../config/app_env.dart';
 import '../config/quran_translation_id.dart';
 import 'app_exception.dart';
 import 'dio_factory.dart';
+import 'quran_audio_url.dart';
 
 class QuranApiService {
   static const String _baseUrl = 'https://api.quran.com/api/v4';
@@ -100,7 +102,6 @@ class QuranApiService {
     int recitationId = 7,
   }) async {
     return _request(() async {
-      const cdnBase = 'https://verses.quran.com/';
       final response = await _dio.get<Object?>(
         '/recitations/$recitationId/by_chapter/$chapterId',
         queryParameters: {'per_page': 300},
@@ -110,7 +111,8 @@ class QuranApiService {
       );
       return {
         for (final f in files)
-          f['verse_key'] as String: '$cdnBase${f['url'] as String}',
+          if (f['verse_key'] is String && verseAudioUrl(f['url']) != null)
+            f['verse_key'] as String: verseAudioUrl(f['url'])!,
       };
     });
   }

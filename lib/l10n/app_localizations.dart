@@ -1545,6 +1545,108 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Güncelle'**
   String get updateNow;
+
+  /// No description provided for @versesCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} ayet'**
+  String versesCount(int count);
+
+  /// No description provided for @verseLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{surah} · {number}. ayet'**
+  String verseLabel(String surah, int number);
+
+  /// No description provided for @textSize.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazı boyutu'**
+  String get textSize;
+
+  /// No description provided for @decreaseTextSize.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazıyı küçült'**
+  String get decreaseTextSize;
+
+  /// No description provided for @increaseTextSize.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazıyı büyüt'**
+  String get increaseTextSize;
+
+  /// No description provided for @revelationMakkah.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekki'**
+  String get revelationMakkah;
+
+  /// No description provided for @revelationMadinah.
+  ///
+  /// In tr, this message translates to:
+  /// **'Medeni'**
+  String get revelationMadinah;
+
+  /// No description provided for @juzNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'{number}. Cüz'**
+  String juzNumber(int number);
+
+  /// No description provided for @noResultsFor.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{query}\" için sonuç bulunamadı.'**
+  String noResultsFor(String query);
+
+  /// No description provided for @removedFromFavorites.
+  ///
+  /// In tr, this message translates to:
+  /// **'Favorilerden çıkarıldı'**
+  String get removedFromFavorites;
+
+  /// No description provided for @undo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri al'**
+  String get undo;
+
+  /// No description provided for @readingProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'{surah} suresinde ilerleme: %{percent}'**
+  String readingProgress(String surah, int percent);
+
+  /// No description provided for @playVerse.
+  ///
+  /// In tr, this message translates to:
+  /// **'{number}. ayeti dinle'**
+  String playVerse(int number);
+
+  /// No description provided for @pauseAudio.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duraklat'**
+  String get pauseAudio;
+
+  /// No description provided for @resumeAudio.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam et'**
+  String get resumeAudio;
+
+  /// No description provided for @stopAudio.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durdur'**
+  String get stopAudio;
+
+  /// No description provided for @bismillahTranslation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rahmân ve Rahîm olan Allah\'ın adıyla.'**
+  String get bismillahTranslation;
 }
 
 class _AppLocalizationsDelegate

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,8 +7,9 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/pressable_scale.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../quran/quran_provider.dart';
-import '../../../quran/surah_screen.dart';
+import '../../../quran/application/daily_verse_provider.dart';
+import '../../../quran/application/quran_providers.dart';
+import '../../../quran/presentation/quran_navigation.dart';
 
 /// Verse of the day (docs/01 §5.11): Arabic on 4 lines, translation on 3;
 /// a tap opens the surah at that verse. Hidden while loading or on error.
@@ -22,12 +21,9 @@ class DailyVerseCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final verse = ref.watch(dailyVerseProvider).valueOrNull;
     if (verse == null) return const SizedBox.shrink();
-    final arabic = verse['text_uthmani'] as String? ?? '';
-    final translation = translationText(
-      verse,
+    final translation = verse.translationIn(
       ref.watch(selectedQuranLanguageProvider),
     );
-    final verseKey = verse['verse_key'] as String? ?? '';
 
     return PressableScale(
       child: Semantics(
@@ -39,12 +35,17 @@ class DailyVerseCard extends ConsumerWidget {
             type: MaterialType.transparency,
             child: InkWell(
               borderRadius: BorderRadius.circular(AppRadius.xl),
-              onTap: () => _open(context, ref, verseKey),
+              onTap: () => openSurahById(
+                context,
+                ref,
+                verse.surahId,
+                verseNumber: verse.verseNumber,
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.cardPadding),
                 child: _VerseBody(
-                  verseKey: verseKey,
-                  arabic: arabic,
+                  verseKey: verse.verseKey,
+                  arabic: verse.arabic,
                   translation: translation,
                 ),
               ),
@@ -52,31 +53,6 @@ class DailyVerseCard extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-
-  void _open(BuildContext context, WidgetRef ref, String verseKey) {
-    final parts = verseKey.split(':');
-    if (parts.length != 2) return;
-    final surahId = int.tryParse(parts[0]);
-    final verseNumber = int.tryParse(parts[1]);
-    if (surahId == null || verseNumber == null) return;
-    unawaited(
-      ref.read(chaptersProvider.future).then((chapters) {
-        final matches = chapters.where((c) => c['id'] == surahId);
-        if (matches.isEmpty || !context.mounted) return;
-        unawaited(
-          Navigator.push(
-            context,
-            MaterialPageRoute<void>(
-              builder: (_) => SurahScreen(
-                chapter: matches.first,
-                targetVerseNumber: verseNumber,
-              ),
-            ),
-          ),
-        );
-      }),
     );
   }
 }

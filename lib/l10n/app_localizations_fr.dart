@@ -825,4 +825,74 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get updateNow => 'Mettre à jour';
+
+  @override
+  String versesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count versets',
+      one: '1 verset',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String verseLabel(String surah, int number) {
+    return '$surah · Verset $number';
+  }
+
+  @override
+  String get textSize => 'Taille du texte';
+
+  @override
+  String get decreaseTextSize => 'Réduire le texte';
+
+  @override
+  String get increaseTextSize => 'Agrandir le texte';
+
+  @override
+  String get revelationMakkah => 'Mecquoise';
+
+  @override
+  String get revelationMadinah => 'Médinoise';
+
+  @override
+  String juzNumber(int number) {
+    return 'Juz $number';
+  }
+
+  @override
+  String noResultsFor(String query) {
+    return 'Aucun résultat pour « $query ».';
+  }
+
+  @override
+  String get removedFromFavorites => 'Retiré des favoris';
+
+  @override
+  String get undo => 'Annuler';
+
+  @override
+  String readingProgress(String surah, int percent) {
+    return 'Progression dans $surah : $percent %';
+  }
+
+  @override
+  String playVerse(int number) {
+    return 'Écouter le verset $number';
+  }
+
+  @override
+  String get pauseAudio => 'Pause';
+
+  @override
+  String get resumeAudio => 'Reprendre';
+
+  @override
+  String get stopAudio => 'Arrêter';
+
+  @override
+  String get bismillahTranslation =>
+      'Au nom d\'Allah, le Tout Miséricordieux, le Très Miséricordieux.';
 }

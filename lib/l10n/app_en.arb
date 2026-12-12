@@ -264,5 +264,22 @@
   "updateAvailableTitle": "Update available",
   "updateAvailableBody": "New version: v{latest}\nCurrent version: v{current}",
   "updateLater": "Later",
-  "updateNow": "Update"
+  "updateNow": "Update",
+  "versesCount": "{count, plural, =1{1 verse} other{{count} verses}}",
+  "verseLabel": "{surah} · Verse {number}",
+  "textSize": "Text size",
+  "decreaseTextSize": "Smaller text",
+  "increaseTextSize": "Larger text",
+  "revelationMakkah": "Meccan",
+  "revelationMadinah": "Medinan",
+  "juzNumber": "Juz {number}",
+  "noResultsFor": "No results for \"{query}\".",
+  "removedFromFavorites": "Removed from favorites",
+  "undo": "Undo",
+  "readingProgress": "Progress in {surah}: {percent}%",
+  "playVerse": "Listen to verse {number}",
+  "pauseAudio": "Pause",
+  "resumeAudio": "Resume",
+  "stopAudio": "Stop",
+  "bismillahTranslation": "In the name of Allah, the Entirely Merciful, the Especially Merciful."
 }

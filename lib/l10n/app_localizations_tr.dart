@@ -817,4 +817,67 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get updateNow => 'Güncelle';
+
+  @override
+  String versesCount(int count) {
+    return '$count ayet';
+  }
+
+  @override
+  String verseLabel(String surah, int number) {
+    return '$surah · $number. ayet';
+  }
+
+  @override
+  String get textSize => 'Yazı boyutu';
+
+  @override
+  String get decreaseTextSize => 'Yazıyı küçült';
+
+  @override
+  String get increaseTextSize => 'Yazıyı büyüt';
+
+  @override
+  String get revelationMakkah => 'Mekki';
+
+  @override
+  String get revelationMadinah => 'Medeni';
+
+  @override
+  String juzNumber(int number) {
+    return '$number. Cüz';
+  }
+
+  @override
+  String noResultsFor(String query) {
+    return '\"$query\" için sonuç bulunamadı.';
+  }
+
+  @override
+  String get removedFromFavorites => 'Favorilerden çıkarıldı';
+
+  @override
+  String get undo => 'Geri al';
+
+  @override
+  String readingProgress(String surah, int percent) {
+    return '$surah suresinde ilerleme: %$percent';
+  }
+
+  @override
+  String playVerse(int number) {
+    return '$number. ayeti dinle';
+  }
+
+  @override
+  String get pauseAudio => 'Duraklat';
+
+  @override
+  String get resumeAudio => 'Devam et';
+
+  @override
+  String get stopAudio => 'Durdur';
+
+  @override
+  String get bismillahTranslation => 'Rahmân ve Rahîm olan Allah\'ın adıyla.';
 }

@@ -22,7 +22,11 @@
   "selectDistrictIn": "{province} — İlçe Seç",
   "@selectDistrictIn": {
     "description": "District picker title with the province name.",
-    "placeholders": {"province": {"type": "String"}}
+    "placeholders": {
+      "province": {
+        "type": "String"
+      }
+    }
   },
   "darkMode": "Karanlık Mod",
   "lightMode": "Aydınlık Mod",
@@ -494,7 +498,82 @@
   "aboutRights": "Tüm hakları saklıdır",
   "updateAvailableTitle": "Güncelleme mevcut",
   "updateAvailableBody": "Yeni sürüm: v{latest}\nMevcut sürüm: v{current}",
-  "@updateAvailableBody": {"description": "Update dialog body.", "placeholders": {"latest": {"type": "String"}, "current": {"type": "String"}}},
+  "@updateAvailableBody": {
+    "description": "Update dialog body.",
+    "placeholders": {
+      "latest": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
   "updateLater": "Daha sonra",
-  "updateNow": "Güncelle"
+  "updateNow": "Güncelle",
+  "versesCount": "{count} ayet",
+  "@versesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "verseLabel": "{surah} · {number}. ayet",
+  "@verseLabel": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "textSize": "Yazı boyutu",
+  "decreaseTextSize": "Yazıyı küçült",
+  "increaseTextSize": "Yazıyı büyüt",
+  "revelationMakkah": "Mekki",
+  "revelationMadinah": "Medeni",
+  "juzNumber": "{number}. Cüz",
+  "@juzNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "noResultsFor": "\"{query}\" için sonuç bulunamadı.",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "removedFromFavorites": "Favorilerden çıkarıldı",
+  "undo": "Geri al",
+  "readingProgress": "{surah} suresinde ilerleme: %{percent}",
+  "@readingProgress": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "playVerse": "{number}. ayeti dinle",
+  "@playVerse": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "pauseAudio": "Duraklat",
+  "resumeAudio": "Devam et",
+  "stopAudio": "Durdur",
+  "bismillahTranslation": "Rahmân ve Rahîm olan Allah'ın adıyla."
 }

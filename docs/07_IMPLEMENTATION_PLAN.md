@@ -91,14 +91,14 @@
 - [x] [✓] `verify` vert ; recette : changer langue ⇒ notifications et widgets dans la nouvelle langue.
 
 ## Slice 7 — Coran : lecture
-- [ ] [V] Domain : `Surah`, `Verse`, `QuranFavorite` (+ `lang`), `LastRead`, `juzStartSurah` ; décodeurs `quran_cache_utils` déplacés en `data/`.
-- [ ] [DB] `QuranRepository` (chapitres, sourate LRU TX-09, verset du jour, recherche + repli hors ligne) ; `QuranUserDataRepository` (TX-07, compat favoris sans `lang`).
-- [ ] [S] URL audio verset durcie (absolue / `//` / relative) ; `translationFontSize` pur (§5.14) ; `translationText` pur.
-- [ ] [W] Éclatement de `quran_provider.dart` (723 l.) : `quran_providers.dart` (chapitres, sourate), `daily_verse_provider.dart`, `quran_search_notifier.dart`, `quran_reading_prefs_notifier.dart` ; `activeTabProvider` déplacé dans `app/`.
-- [ ] [UI] Découpage `quran_screen.dart` (928 l.) et `surah_screen.dart` (1326 l.) : `surah_list`, `juz_grid`, `quran_search_results`, `resume_reading_card` (libellé verset localisé — DEF-08), `verse_tile`, `verse_actions_sheet`, `surah_header`, `reading_position_tracker` ; `favorites_screen.dart` (traduction de la langue du favori — DEF-06).
-- [ ] [UI] Raffinement ADR 0004 : A− / A+ retirés de dessus les versets → action « Aa » (`textSize`) dans `AppTopBar` ouvrant un sheet ; bouton récitateur à icône de voix (`reciter`) ; notes `<sup>` retirées avec leur contenu dans `translationText` (verset du jour compris) ; « ayet » remplacé par `versesCount` ×3 ; `AppTopBar` sur Coran, sourate et Favoris.
-- [ ] [T] `DEF-06: favorite stores current-language translation`, validations §5.10, LRU §5.12, recherche hors ligne, URL audio (3 formes), `translationFontSize` (24→15, 16→10, 40→22).
-- [ ] [✓] `verify` vert ; recette : reprise de lecture, favoris en fr/en/tr, recherche hors ligne.
+- [x] [V] Domain : `Surah`, `Verse`, `QuranFavorite` (+ `lang`), `LastRead`, `juzStartSurah` ; décodeurs `quran_cache_utils` déplacés en `data/`.
+- [x] [DB] `QuranRepository` (chapitres, sourate LRU TX-09, verset du jour, recherche + repli hors ligne) ; `QuranUserDataRepository` (TX-07, compat favoris sans `lang`).
+- [x] [S] URL audio verset durcie (absolue / `//` / relative) ; `translationFontSize` pur (§5.14) ; `translationText` pur.
+- [x] [W] Éclatement de `quran_provider.dart` (723 l.) : `quran_providers.dart` (chapitres, sourate), `daily_verse_provider.dart`, `quran_search_notifier.dart`, `quran_reading_prefs_notifier.dart` ; `activeTabProvider` déplacé dans `app/`.
+- [x] [UI] Découpage `quran_screen.dart` (928 l.) et `surah_screen.dart` (1326 l.) : `surah_list`, `juz_grid`, `quran_search_results`, `resume_reading_card` (libellé verset localisé — DEF-08), `verse_tile`, `verse_actions_sheet`, `surah_header`, `reading_position_tracker` ; `favorites_screen.dart` (traduction de la langue du favori — DEF-06).
+- [x] [UI] Raffinement ADR 0004 : A− / A+ retirés de dessus les versets → action « Aa » (`textSize`) dans `AppTopBar` ouvrant un sheet ; bouton récitateur à icône de voix (`reciter`) ; notes `<sup>` retirées avec leur contenu dans `translationText` (verset du jour compris) ; « ayet » remplacé par `versesCount` ×3 ; `AppTopBar` sur Coran, sourate et Favoris.
+- [x] [T] `DEF-06: favorite stores current-language translation`, validations §5.10, LRU §5.12, recherche hors ligne, URL audio (3 formes), `translationFontSize` (24→15, 16→10, 40→22).
+- [x] [✓] `verify` vert ; recette : reprise de lecture, favoris en fr/en/tr, recherche hors ligne.
 
 ## Slice 8 — Coran : audio
 - [ ] [S] `QuranAudioHandler.claimControls(owner, callbacks)` / `releaseControls(owner)` (TX-10, DEF-04).

@@ -12,7 +12,7 @@ import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/legacy_dark_theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'full_surah_audio_provider.dart';
-import 'quran_provider.dart';
+import 'verse_audio_provider.dart';
 import 'quran_downloads_screen.dart';
 
 class QuranAudioScreen extends ConsumerStatefulWidget {

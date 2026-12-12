@@ -264,5 +264,22 @@
   "updateAvailableTitle": "Mise à jour disponible",
   "updateAvailableBody": "Nouvelle version : v{latest}\nVersion actuelle : v{current}",
   "updateLater": "Plus tard",
-  "updateNow": "Mettre à jour"
+  "updateNow": "Mettre à jour",
+  "versesCount": "{count, plural, =1{1 verset} other{{count} versets}}",
+  "verseLabel": "{surah} · Verset {number}",
+  "textSize": "Taille du texte",
+  "decreaseTextSize": "Réduire le texte",
+  "increaseTextSize": "Agrandir le texte",
+  "revelationMakkah": "Mecquoise",
+  "revelationMadinah": "Médinoise",
+  "juzNumber": "Juz {number}",
+  "noResultsFor": "Aucun résultat pour « {query} ».",
+  "removedFromFavorites": "Retiré des favoris",
+  "undo": "Annuler",
+  "readingProgress": "Progression dans {surah} : {percent} %",
+  "playVerse": "Écouter le verset {number}",
+  "pauseAudio": "Pause",
+  "resumeAudio": "Reprendre",
+  "stopAudio": "Arrêter",
+  "bismillahTranslation": "Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux."
 }

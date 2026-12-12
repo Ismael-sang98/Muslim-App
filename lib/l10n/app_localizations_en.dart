@@ -813,4 +813,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateNow => 'Update';
+
+  @override
+  String versesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verses',
+      one: '1 verse',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String verseLabel(String surah, int number) {
+    return '$surah · Verse $number';
+  }
+
+  @override
+  String get textSize => 'Text size';
+
+  @override
+  String get decreaseTextSize => 'Smaller text';
+
+  @override
+  String get increaseTextSize => 'Larger text';
+
+  @override
+  String get revelationMakkah => 'Meccan';
+
+  @override
+  String get revelationMadinah => 'Medinan';
+
+  @override
+  String juzNumber(int number) {
+    return 'Juz $number';
+  }
+
+  @override
+  String noResultsFor(String query) {
+    return 'No results for \"$query\".';
+  }
+
+  @override
+  String get removedFromFavorites => 'Removed from favorites';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String readingProgress(String surah, int percent) {
+    return 'Progress in $surah: $percent%';
+  }
+
+  @override
+  String playVerse(int number) {
+    return 'Listen to verse $number';
+  }
+
+  @override
+  String get pauseAudio => 'Pause';
+
+  @override
+  String get resumeAudio => 'Resume';
+
+  @override
+  String get stopAudio => 'Stop';
+
+  @override
+  String get bismillahTranslation =>
+      'In the name of Allah, the Entirely Merciful, the Especially Merciful.';
 }

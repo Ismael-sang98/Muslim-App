@@ -14,7 +14,7 @@ import '../../core/audio/full_surah_resume_data.dart';
 import '../../core/audio/quran_audio_handler.dart';
 import '../../core/hive/hive_service.dart';
 import '../../l10n/app_localizations.dart';
-import 'quran_provider.dart';
+import 'application/quran_providers.dart';
 
 class FullSurahTrack {
   final int chapterId;
@@ -780,12 +780,12 @@ final fullSurahTracksProvider = FutureProvider.autoDispose
       }
 
       return chapters.map((chapter) {
-        final chapterId = chapter['id'] as int;
+        final chapterId = chapter.id;
         final file = filesByChapter[chapterId];
         return FullSurahTrack(
           chapterId: chapterId,
-          name: chapter['name_simple'] as String? ?? 'Quran $chapterId',
-          arabicName: chapter['name_arabic'] as String? ?? '',
+          name: chapter.nameSimple,
+          arabicName: chapter.nameArabic,
           url: file?['audio_url'] as String?,
           fileSize: (file?['file_size'] as num?)?.toInt() ?? 0,
           format: file?['format'] as String? ?? 'mp3',

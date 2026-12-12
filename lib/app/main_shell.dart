@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/onboarding/application/onboarding_permissions.dart';
 import '../features/prayer_times/presentation/screens/prayer_home_screen.dart';
 import '../features/hub/hub_screen.dart';
-import '../features/quran/quran_screen.dart';
+import '../features/quran/presentation/screens/quran_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import 'app_tab.dart';
 import 'widgets/app_bottom_nav.dart';
